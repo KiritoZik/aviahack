@@ -9,7 +9,7 @@ case "$frontend_address" in
 esac
 base_url="http://$frontend_address"
 
-curl -fsS "$base_url/" | grep -q '<title>ArcticFlow — диспетчерская северного завоза</title>'
+curl -fsS "$base_url/" | grep -q '<title>ArcticFlow — мониторинг северного завоза</title>'
 expected_health=$(cat data/fixtures/health.json)
 curl -fsS "$base_url/api/v1/health" |
   docker compose exec -T backend python -c 'import json, sys; assert json.load(sys.stdin) == json.loads(sys.argv[1])' "$expected_health"

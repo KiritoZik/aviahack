@@ -1,25 +1,98 @@
 import { useId, useState } from "react";
-import type { Option, Risk } from "./contracts";
-import { BasinMap } from "./BasinMap";
+import type { Action, Option, Risk } from "./contracts";
+import { AtlasCanvas, AtlasSources, BasinMap, overviewReach, type AtlasReach } from "./BasinMap";
+import { basinData, yanaWaterway, type Position } from "./basin-data";
 import { Icon } from "./icons";
-import { nodeLabel, optionStatus } from "./presentation";
+import { modeLabel, nodeLabel, optionStatus, stamp } from "./presentation";
+import "./map.css";
 
-const river = "M-38 431C18 429 30 377 82 379S145 412 187 373C223 340 234 293 280 293S335 348 386 328C426 312 414 247 457 227S523 255 557 234C585 215 569 175 608 153S672 187 708 174C745 160 730 120 775 112S823 133 854 111C879 93 891 53 925 47S975 69 1021 25";
-const course = "M118 385C146 394 164 394 187 373C223 340 234 293 280 293S335 348 386 328C426 312 414 247 457 227S523 255 557 234C585 215 569 175 608 153S672 187 708 174C745 160 730 120 775 112C792 109 803 114 818 117";
-const hazard = "M449 231C487 205 523 255 557 234C575 221 571 202 579 184";
-const alternate = "M118 385C205 420 268 368 341 355C418 342 427 292 495 282C565 271 610 231 656 215S747 134 818 117";
-const tributaries = [
-  "M-11 149C76 173 64 238 145 242S194 303 251 312", "M273 -10C221 82 365 103 307 177S284 252 306 303",
-  "M519 -29C464 43 533 97 468 127S438 179 466 226", "M747 -26C777 45 735 63 754 117",
-  "M1010 257C905 192 947 135 854 111", "M1004 386C914 347 904 271 833 282S743 220 706 173",
-  "M478 470C512 410 573 424 590 356S625 257 573 215", "M248 470C252 420 322 407 331 335",
-  "M-45 297C75 309 63 364 82 379", "M733 469C697 407 754 347 700 322S640 300 632 251",
-];
-const contours = [
-  "M-60 55C72 57 43 144 150 155S187 267 255 241 345 151 413 196 438 329 534 320 696 207 734 279 699 397 827 392 953 333 1043 376",
-  "M-97 110C38 115 50 204 130 208S191 321 262 269 330 221 368 245 397 366 474 356 627 260 667 330 697 467 869 427 998 370 1092 412",
-  "M-110 -1C33 -21 142 47 183 94S209 197 279 168 371 74 441 113 506 205 577 183 638 111 700 161 744 292 817 307 948 253 1040 266",
-];
+const legId = (action: Action) => JSON.stringify([action.segment, action.origin, action.destination, action.mode, action.operation]);
+const legTitle = (action: Action) => action.origin === action.destination
+  ? nodeLabel(action.origin)
+  : `${nodeLabel(action.origin)} → ${nodeLabel(action.destination)}`;
+
+type Leg = {
+  id: string;
+  action: Action;
+  baseline?: Action;
+  alternative?: Action;
+  geometry?: Position[];
+};
+
+function collectLegs(basin: string, baseline: Action[], alternative: Action[]) {
+  const legs = new Map<string, Leg>();
+  const data = basinData[basin];
+
+  for (const [layer, actions] of [["baseline", baseline], ["alternative", alternative]] as const) {
+    for (const action of actions) {
+      const id = legId(action);
+      const existing = legs.get(id);
+      if (existing) {
+        existing[layer] = action;
+        continue;
+      }
+
+      const leg: Leg = { id, action, [layer]: action };
+      const isPublishedYana = basin === "Яна" && action.segment === yanaWaterway.segment;
+      const isControlCorridor = basin === "Индигирка" && action.segment === "demo-main-channel";
+      if (data && action.mode === "river" && action.origin !== action.destination && (isPublishedYana || isControlCorridor)) {
+        const origin = data.places.find(place => place.node === action.origin);
+        const destination = data.places.find(place => place.node === action.destination);
+        if (origin && destination) leg.geometry = overviewReach(data, origin, destination);
+      }
+
+      legs.set(id, leg);
+    }
+  }
+
+  return [...legs.values()];
+}
+
+function Scheme({ actions, activeId, select }: {
+  actions: Action[];
+  activeId?: string;
+  select: (id: string) => void;
+}) {
+  return <ol className="atlas-scheme">
+    {actions.map((action, index) => {
+      const id = legId(action);
+      return <li key={`${id}-${index}`}>
+        <button type="button" aria-pressed={id === activeId} onClick={() => select(id)}>
+          <Icon name={action.origin === action.destination ? "box" : "route"} size={16}/>
+          {legTitle(action)}
+        </button>
+      </li>;
+    })}
+  </ol>;
+}
+
+function ReachInspector({ leg, hasRisk, alternate, showRisk }: {
+  leg: Leg;
+  hasRisk: boolean;
+  alternate?: Option;
+  showRisk: () => void;
+}) {
+  const published = leg.action.segment === yanaWaterway.segment;
+  return <div className="atlas-inspector">
+    <div className="atlas-inspector-head">
+      <div>
+        <span className="atlas-inspector-label">{published ? yanaWaterway.label : leg.action.origin === leg.action.destination ? "Операция в пункте" : "Плечо рейса"}</span>
+        <h3>{legTitle(leg.action)}</h3>
+      </div>
+      {hasRisk && <button className="atlas-risk-button" type="button" onClick={showRisk}><Icon name="alert" size={16}/>К анализу риска</button>}
+    </div>
+    <p>{published
+      ? <>126 км по <a href={yanaWaterway.source}>перечню Росморречфлота</a>. На карте показана обзорная привязка между населёнными пунктами.</>
+      : leg.geometry
+        ? "Границы коридора — населённые пункты. Параметры рейса и ограничения взяты из учебного сценария."
+        : "Положение этапа задано только в учебной схеме."}</p>
+    <dl className="atlas-leg-schedule">
+      {leg.baseline && <div><dt>Исходный рейс</dt><dd>{stamp(leg.baseline.start)} → {stamp(leg.baseline.end)}</dd></div>}
+      {leg.alternative && <div><dt>{alternate?.label ?? "Вариант"}</dt><dd>{stamp(leg.alternative.start)} → {stamp(leg.alternative.end)}</dd></div>}
+      {leg.action.origin !== leg.action.destination && <div><dt>Вид транспорта</dt><dd>{modeLabel[leg.action.mode]}</dd></div>}
+    </dl>
+  </div>;
+}
 
 export function RouteMap({ basin, risk, alternateOption, basinView, onBasinViewChange, showRisk }: {
   basin: string;
@@ -29,60 +102,80 @@ export function RouteMap({ basin, risk, alternateOption, basinView, onBasinViewC
   onBasinViewChange: (value: boolean) => void;
   showRisk: () => void;
 }) {
-  const [zoom, setZoom] = useState(1);
-  const grid = useId();
-  const actions = risk?.baseline.actions ?? [];
-  const origin = actions[0]?.origin;
-  const destination = actions.at(-1)?.destination;
-  const hasRoute = Boolean(origin && destination);
-  const hasRisk = Boolean(hasRoute && risk?.shortfall_kg !== 0);
-  const hasAlternative = Boolean(hasRoute && alternateOption?.actions.length && alternateOption.status !== "excluded");
+  const inspectorId = useId();
+  const [picked, setPicked] = useState<string>();
+  const baseline = risk?.baseline.actions ?? [];
+  const alternate = alternateOption?.status !== "excluded" ? alternateOption : undefined;
+  const alternative = alternate?.actions ?? [];
+  const data = basinData[basin];
+  const legs = collectLegs(basin, baseline, alternative);
+  const riskLeg = risk?.status !== "fulfilled"
+    ? legs.find(leg => leg.baseline?.segment === risk?.segment)
+    : undefined;
+  const active = legs.find(leg => leg.id === picked) ?? riskLeg ?? legs[0];
+  const hasSharedLeg = legs.some(leg => leg.baseline && leg.alternative);
+  const hasSchematicAlternative = legs.some(leg => leg.alternative && !leg.geometry);
+  const hasSchematicBaseline = legs.some(leg => leg.baseline && !leg.geometry);
+  const reaches = legs.flatMap((leg): (AtlasReach & { label: string })[] => leg.geometry ? [{
+    id: leg.id,
+    label: legTitle(leg.action),
+    nodes: [leg.action.origin, leg.action.destination],
+    coordinates: leg.geometry,
+    layer: leg.baseline ? "baseline" : "alternative",
+    risk: riskLeg?.id === leg.id && leg.action.segment === yanaWaterway.segment,
+  }] : []);
+  const origin = baseline[0]?.origin;
+  const destination = baseline.at(-1)?.destination;
+  const hasGeography = Boolean(data && reaches.length);
+
   return <section className="panel route-panel" aria-labelledby="map-title">
     <div className="panel-header">
-      <div className="panel-title"><span className="heading-icon blue"><Icon name="map" /></span><div><h2 id="map-title">Маршрут поставки</h2><p>{origin && destination ? `${nodeLabel(origin)} → ${nodeLabel(destination)}` : "Схема выбранного коридора"}</p></div></div>
-      <div className="segmented" aria-label="Вид карты">
+      <div className="panel-title"><span className="heading-icon blue"><Icon name="map"/></span><div><h2 id="map-title" tabIndex={-1}>Маршрут поставки</h2><p>{origin && destination ? `${nodeLabel(origin)} → ${nodeLabel(destination)}` : basin}</p></div></div>
+      <div className="segmented" role="group" aria-label="Вид карты">
         <button type="button" aria-pressed={!basinView} onClick={() => onBasinViewChange(false)}>Рейс</button>
         <button type="button" aria-pressed={basinView} onClick={() => onBasinViewChange(true)}>Бассейн</button>
       </div>
     </div>
+
     {basinView ? <BasinMap basin={basin}/> : <>
-    <div className="map-frame">
-      <div className="map-drawing" style={{ transform: `scale(${zoom})` }}>
-        <svg viewBox="0 0 1000 460" preserveAspectRatio="none" className="route-drawing" role="img" aria-label={`${basin}. Условная маршрутная схема без масштаба`}>
-          <defs><pattern id={grid} width="49" height="46" patternUnits="userSpaceOnUse"><path d="M49 0H0V46" fill="none" stroke="#d7dee8" strokeWidth="1" strokeDasharray="2 4"/></pattern></defs>
-          <rect width="1000" height="460" fill="#edf2f2"/>
-          <g aria-hidden="true">
-            <path d="M0 0h520Q380 18 305 88T0 123Z M1000 460H554Q558 403 625 367T1000 323Z M1000 85Q812 21 753 82T651 193Q671 211 719 197T827 144 1000 183Z" fill="#e6edeb"/>
-            <rect width="1000" height="460" fill={`url(#${grid})`}/>
-            <g fill="none" stroke="#dce6e4" strokeWidth="1.1">{[0, 12, 24, 36, 48, 60].map(offset => <g key={offset} transform={`translate(${offset * 0.6} ${offset})`}>{contours.map(d => <path key={d} d={d}/>)}</g>)}</g>
-            <path d="M137 153c17-17 55-17 72-1s-6 26-28 25-60-9-44-24ZM770 341c25-25 55-27 79-19s4 26-18 25-71 16-61-6ZM593 65c16-16 51-8 54 3s-31 13-48 12-15-7-6-15Z" fill="#dae7ef"/>
-          </g>
-          <g fill="none" stroke="#d5e5f1" strokeWidth="5" strokeLinecap="round">{tributaries.map(d => <path key={d} d={d}/>)}</g>
-          <path d={river} fill="none" stroke="#d1e4f2" strokeWidth="25" strokeLinecap="round"/>
-          <path d={river} fill="none" stroke="#b6d2e8" strokeWidth="2" strokeLinecap="round"/>
-          {hasRoute && <g fill="none" strokeLinecap="round">
-            <path d={course} stroke="white" strokeWidth="9"/><path d={course} stroke="#3662d8" strokeWidth="5"/>
-            {hasAlternative && <path d={basin === "Яна" ? course : alternate} stroke="#177c6e" strokeWidth="5" strokeDasharray="9 8"/>}
-            {hasRisk && <><path d={hazard} stroke="white" strokeWidth="9"/><path d={hazard} stroke="#bd5b2a" strokeWidth="5" strokeDasharray="1 8"/></>}
-          </g>}
-        </svg>
-        <span className="river-label">р. {basin}</span>
-        {hasRoute && <>
-          <span className="map-marker origin"><i aria-hidden="true"/><span>{nodeLabel(origin!)}</span></span>
-          <span className="map-marker destination"><i aria-hidden="true"/><span>{nodeLabel(destination!)}</span></span>
-          {hasRisk && <button className="map-issue" type="button" onClick={showRisk} title={risk?.segment}><Icon name="alert" size={16}/><span>Участок риска</span></button>}
-        </>}
-      </div>
-      <span className="map-label">Схема без масштаба</span>
-      <div className="map-tools" aria-label="Масштаб схемы">
-        <button type="button" onClick={() => setZoom(Math.min(1.6, zoom + .2))} disabled={zoom >= 1.59} aria-label="Увеличить"><Icon name="plus" size={17}/></button>
-        <button type="button" onClick={() => setZoom(Math.max(1, zoom - .2))} disabled={zoom <= 1} aria-label="Уменьшить"><Icon name="minus" size={17}/></button>
-        <button type="button" onClick={() => setZoom(1)} aria-label="Сбросить масштаб"><Icon name="reset" size={17}/></button>
-      </div>
-    </div>
-    <div className="map-footer">
-      {hasRoute ? <><span><i className="line-key"/>Исходный рейс</span>{hasRisk && <span><i className="line-key orange"/>Участок риска</span>}{hasAlternative && <span><i className="line-key green"/>{alternateOption?.label} · {basin === "Яна" ? "тот же участок" : optionStatus[alternateOption!.status]}</span>}</> : <span>Плечи для этого среза отсутствуют</span>}
-    </div>
+      {hasGeography && data && <figure className="atlas-figure">
+        <AtlasCanvas key={basin} basin={basin} data={data} reaches={reaches} selected={active?.id} onSelect={setPicked} route/>
+        <div className="atlas-legend">
+          <span><i className="atlas-key atlas-key--river"/>Обобщённое русло</span>
+          <span><i className="atlas-key atlas-key--baseline"/>Исходный рейс</span>
+          {reaches.some(reach => reach.risk) && <span><i className="atlas-key atlas-key--risk"/>Участок риска</span>}
+          {reaches.some(reach => reach.layer === "alternative") && <span><i className="atlas-key atlas-key--alternative"/>Выбранный вариант</span>}
+        </div>
+        <AtlasSources data={data}/>
+      </figure>}
+      {hasSchematicBaseline && <div className="atlas-schematic-section">
+        <h3>Исходный рейс · схема без масштаба</h3>
+        <Scheme actions={baseline} activeId={active?.id} select={setPicked}/>
+      </div>}
+      {reaches.length > 0 && <div className="atlas-segment-controls" role="group" aria-label="Участки на карте">
+        {reaches.map(reach => <button key={reach.id} type="button" aria-pressed={reach.id === active?.id} aria-controls={inspectorId}
+          onClick={() => setPicked(reach.id)}>
+          <Icon name={reach.risk ? "alert" : "route"} size={16}/>
+          {reach.risk ? yanaWaterway.label : reach.label}
+        </button>)}
+      </div>}
+      {alternate && <div className="atlas-comparison">
+        <div>
+          <h3>Сравнение с исходным рейсом</h3>
+          <p><strong>{alternate.label}</strong> · {optionStatus[alternate.status]}</p>
+          {hasSharedLeg && <p>{legs.every(leg => leg.baseline && leg.alternative) ? "Оба рейса проходят по одному коридору." : "Общие плечи используют одну линию на карте."}</p>}
+        </div>
+        {hasSchematicAlternative && <div className="atlas-comparison-scheme">
+          <h4>Схема варианта без масштаба</h4>
+          <Scheme actions={alternative} activeId={active?.id} select={setPicked}/>
+        </div>}
+      </div>}
+      {active ? <div id={inspectorId} role="region" aria-label="Сведения об участке" aria-live="polite">
+        <ReachInspector leg={active} hasRisk={riskLeg?.id === active.id} alternate={alternate} showRisk={showRisk}/>
+      </div> : <div className="atlas-empty">
+        <p>Для выбранного пункта и груза в этом срезе нет моделируемого рейса.</p>
+        {data && <button type="button" className="small-button" onClick={() => onBasinViewChange(true)}>Открыть бассейн</button>}
+      </div>}
     </>}
   </section>;
 }

@@ -1,89 +1,148 @@
-import { useId, useState } from "react";
-import type { Evidence } from "./contracts";
+import { useState } from "react";
+import type { Evidence, ForecastDay } from "./contracts";
 import { Icon } from "./icons";
-import { evidenceLabel, number, stamp } from "./presentation";
+import { date, evidenceLabel, number, stamp } from "./presentation";
 
-type ForecastDay = { date: string; estimate: number; conservative: number | null };
+function SourceLink({ source }: { source: string }) {
+  return /^https?:\/\//i.test(source)
+    ? <a href={source} className="source-link" target="_blank" rel="noreferrer">Открыть источник <Icon name="external" size={14}/></a>
+    : <span className="muted">{source}</span>;
+}
 
 export function EvidenceDetails({ item }: { item: Evidence }) {
-  const webLink = /^https?:\/\//i.test(item.source_ref);
   return <article className="evidence-item">
-    <div><span className="badge blue">{evidenceLabel[item.kind]}</span><h3>{item.measure}</h3></div>
+    <div><span className={`badge ${item.kind === "forecast" ? "blue" : "neutral"}`}>{evidenceLabel[item.kind]}</span><h3>{item.measure}</h3></div>
     <p>{item.value}{item.unit !== "категория" ? ` · ${item.unit}` : ""}</p>
     {item.quality && <p className="muted">{item.quality}</p>}
     <dl className="evidence-meta">
       <div><dt>Участок</dt><dd>{item.segment}</dd></div>
-      <div><dt>Период</dt><dd>{stamp(item.period.start)} — {stamp(item.period.end)}</dd></div>
-      <div><dt>Выпуск</dt><dd>{stamp(item.issued_at)}</dd></div>
-      <div><dt>Доступно с</dt><dd>{stamp(item.known_at)}</dd></div>
+      <div><dt>Период</dt><dd><time dateTime={item.period.start}>{stamp(item.period.start)}</time> — <time dateTime={item.period.end}>{stamp(item.period.end)}</time></dd></div>
+      <div><dt>Выпуск</dt><dd><time dateTime={item.issued_at}>{stamp(item.issued_at)}</time></dd></div>
+      <div><dt>Доступно с</dt><dd><time dateTime={item.known_at}>{stamp(item.known_at)}</time></dd></div>
     </dl>
-    {webLink ? <a href={item.source_ref} className="source-link" target="_blank" rel="noreferrer">Источник <Icon name="external" size={14}/></a> : <span className="muted">Источник · {item.source_ref}</span>}
+    <SourceLink source={item.source_ref}/>
   </article>;
 }
 
-function ForecastChart({ days, unit, measure }: { days: ForecastDay[]; unit: string; measure: string }) {
-  const fill = useId();
-  const values = days.flatMap(day => day.conservative === null ? [day.estimate] : [day.estimate, day.conservative]);
-  const rawMin = Math.min(...values);
-  const rawMax = Math.max(...values);
-  const unitStep = Math.pow(10, Math.floor(Math.log10(Math.max(1, rawMax - rawMin) / 3)));
-  const step = Math.max(1, Math.ceil((rawMax - rawMin) / 3 / unitStep) * unitStep);
-  const min = Math.floor(rawMin / step) * step - step;
-  const max = Math.max(min + step * 3, Math.ceil(rawMax / step) * step + step);
+export function RiskEvidence({ items, sources }: { items: Evidence[]; sources: string[] }) {
+  if (!sources.length) return null;
+  return <div className="risk-evidence">
+    <h3>Публикации из источников расчёта</h3>
+    {sources.map(source => {
+      const reports = items.filter(item => item.source_ref === source);
+      return <div className="risk-evidence-source" key={source}>
+        {reports.map(item => <article className="risk-evidence-item" key={`${item.measure}-${item.segment}-${item.issued_at}`}>
+          <span className={`badge ${item.kind === "forecast" ? "blue" : "neutral"}`}>{evidenceLabel[item.kind]}</span>
+          <strong>{item.measure}</strong>
+          <p>Выпуск <time dateTime={item.issued_at}>{stamp(item.issued_at)}</time> · доступно с <time dateTime={item.known_at}>{stamp(item.known_at)}</time></p>
+        </article>)}
+        <SourceLink source={source}/>
+      </div>;
+    })}
+  </div>;
+}
+
+const shortDay = (day: string) => day.slice(5).split("-").reverse().join(".");
+
+function yScale(values: number[]) {
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const roughStep = Math.max((high - low) / 4, 1);
+  const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+  const step = ([1, 2, 2.5, 5, 10].find(factor => factor * magnitude >= roughStep) ?? 10) * magnitude;
+  const min = (Math.floor(low / step) - 1) * step;
+  const max = (Math.ceil(high / step) + 1) * step;
   const ticks = Array.from({ length: Math.round((max - min) / step) + 1 }, (_, index) => min + index * step);
-  const x = (index: number) => 57 + 551 * (days.length > 1 ? index / (days.length - 1) : .5);
-  const y = (value: number) => 146 - 121 * (value - min) / (max - min);
-  const points = days.map((day, index) => `${x(index)},${y(day.estimate)}`);
-  const conservative = days.map((day, index) => day.conservative === null ? null : `${x(index)},${y(day.conservative)}`);
-  const completeStress = conservative.every(Boolean);
+  return { ticks, top: (value: number) => 100 * (max - value) / (max - min) };
+}
+
+function ForecastChart({ days, item }: { days: ForecastDay[]; item: Evidence }) {
+  const [picked, setPicked] = useState(days[0].day);
+  const selected = days.find(day => day.day === picked) ?? days[0];
+  const hasCautious = days.some(day => day.cautious_cm !== null);
+  const showsCautious = hasCautious || /глубин/i.test(item.measure);
+  const values = days.flatMap(day => day.cautious_cm === null ? [day.estimate_cm] : [day.estimate_cm, day.cautious_cm]);
+  const { ticks, top } = yScale(values);
+  const left = (index: number) => 100 * (index + 0.5) / days.length;
+  const estimateLine = days.map((day, index) => `${left(index)},${top(day.estimate_cm)}`).join(" ");
+  const cautiousLine = days.map((day, index) => day.cautious_cm === null ? "" :
+    `${index > 0 && days[index - 1].cautious_cm !== null ? "L" : "M"} ${left(index)},${top(day.cautious_cm)}`).join(" ");
+  const display = (value: number) => `${number.format(value)} ${item.unit}`;
   return <>
-    <div className="chart-plot"><svg viewBox="0 0 640 181" role="img" aria-label={`${measure}, ${unit}. Дневные значения доступны в таблице.`}>
-      <defs><linearGradient id={fill} x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox"><stop offset="0" stopColor="#c8d9ff" stopOpacity=".72"/><stop offset="1" stopColor="#e9f0ff" stopOpacity=".2"/></linearGradient></defs>
-      <text x="19" y="16" className="chart-label">{unit}</text>
-      {ticks.map(tick => <g key={tick}><line x1="56" x2="609" y1={y(tick)} y2={y(tick)} className="chart-rule"/><text x="45" y={y(tick) + 4} textAnchor="end" className="chart-label">{number.format(tick)}</text></g>)}
-      <polygon points={`${x(0)},146 ${points.join(" ")} ${x(days.length - 1)},146`} fill={`url(#${fill})`}/>
-      {completeStress && <polyline points={conservative.join(" ")} className="chart-stress"/>}
-      <polyline points={points.join(" ")} className="chart-series"/>
-      {days.map((day, index) => <g key={`${day.date}-${index}`}>
-        <circle cx={x(index)} cy={y(day.estimate)} r="4" className="chart-point"><title>{day.date} · {day.estimate} {unit}</title></circle>
-        {day.conservative !== null && <circle cx={x(index)} cy={y(day.conservative)} r="3" className="stress-point"><title>{day.date} · осторожная оценка {day.conservative} {unit}</title></circle>}
-        <text x={x(index)} y="168" textAnchor="middle" className="chart-label chart-day">{day.date}</text>
-      </g>)}
-    </svg></div>
-    <div className="chart-legend"><span><i className="line-key"/>Точечная оценка</span>{conservative.some(Boolean) && <span><i className="line-key orange"/>Осторожный сценарий</span>}</div>
+    <div className="forecast-grid">
+      <div className="forecast-visual">
+        <p className="forecast-axis-title">{item.measure}, {item.unit}</p>
+        <div className="forecast-chart" role="group" aria-label={`${item.measure}. Выберите дату для дневной оценки.`}>
+          <div className="forecast-axis" aria-hidden="true">{ticks.map(tick => <span key={tick} style={{ top: `${top(tick)}%` }}>{number.format(tick)}</span>)}</div>
+          <div className="forecast-plot">
+            {ticks.map(tick => <i className="forecast-gridline" aria-hidden="true" key={tick} style={{ top: `${top(tick)}%` }}/>) }
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <polyline points={estimateLine} className="forecast-estimate" vectorEffect="non-scaling-stroke"/>
+              {hasCautious && <path d={cautiousLine} className="forecast-cautious" vectorEffect="non-scaling-stroke"/>}
+            </svg>
+            {days.map(day => <button key={day.day} type="button" className="forecast-day" aria-pressed={day === selected}
+              aria-label={`${date(day.day)}, точечная оценка ${display(day.estimate_cm)}${day.cautious_cm === null ? "" : `, осторожная ${display(day.cautious_cm)}`}`}
+              onClick={() => setPicked(day.day)}>
+              <span className="forecast-dot" style={{ top: `${top(day.estimate_cm)}%` }}/>
+              {day.cautious_cm !== null && <span className="forecast-dot cautious" style={{ top: `${top(day.cautious_cm)}%` }}/>}
+              <time dateTime={day.day}>{shortDay(day.day)}</time>
+            </button>)}
+          </div>
+        </div>
+        <div className="forecast-legend"><span><i/>Точечная оценка</span>{hasCautious && <span><i className="cautious"/>Осторожный сценарий</span>}</div>
+      </div>
+      <aside className="forecast-readout" aria-live="polite" aria-atomic="true">
+        <span className="forecast-readout-label">На <time dateTime={selected.day}>{date(selected.day)}</time></span>
+        <p className="forecast-value">{display(selected.estimate_cm)}</p>
+        <p className="muted">Точечная оценка</p>
+        {showsCautious && <div className="forecast-readout-row"><span>Осторожный сценарий</span><strong>{selected.cautious_cm === null ? "Нет оценки" : display(selected.cautious_cm)}</strong></div>}
+        {selected.historical_mae_cm !== null && <details className="detail forecast-calibration"><summary>Точность по архиву</summary>
+          <dl><div><dt>Средняя абсолютная ошибка</dt><dd>{display(selected.historical_mae_cm)}</dd></div>
+          {selected.persistence_mae_cm !== null && <div><dt>Ошибка инерционного прогноза</dt><dd>{display(selected.persistence_mae_cm)}</dd></div>}
+          <div><dt>Проверено прогнозов</dt><dd>{number.format(selected.n)}</dd></div></dl>
+        </details>}
+      </aside>
+    </div>
     <details className="detail chart-details"><summary>Дневные значения</summary>
-      <div className="table-wrap"><table><thead><tr><th>Дата</th><th>Оценка, {unit}</th>{conservative.some(Boolean) && <th>Осторожная оценка, {unit}</th>}</tr></thead>
-      <tbody>{days.map((day, index) => <tr key={`${day.date}-${index}`}><th scope="row">{day.date}</th><td>{number.format(day.estimate)}</td>{conservative.some(Boolean) && <td>{day.conservative === null ? "—" : number.format(day.conservative)}</td>}</tr>)}</tbody></table></div>
+      <div className="table-wrap"><table><thead><tr><th scope="col">Дата</th><th scope="col">Точечная оценка, {item.unit}</th>{hasCautious && <th scope="col">Осторожная оценка, {item.unit}</th>}</tr></thead>
+      <tbody>{days.map(day => <tr key={day.day}><th scope="row"><time dateTime={day.day}>{shortDay(day.day)}</time></th><td>{number.format(day.estimate_cm)}</td>{hasCautious && <td>{day.cautious_cm === null ? "Нет оценки" : number.format(day.cautious_cm)}</td>}</tr>)}</tbody></table></div>
     </details>
   </>;
 }
 
-export function Forecast({ items }: { items: Evidence[] }) {
+export function Forecast({ items, onShowRisk }: { items: Evidence[]; onShowRisk?: () => void }) {
   const [chosen, setChosen] = useState<string>();
   const numeric = new Map<string, { item: Evidence; days: ForecastDay[] }>();
   const sorted = items.filter(item => item.kind === "forecast").sort((a, b) => Date.parse(b.issued_at) - Date.parse(a.issued_at));
   for (const item of sorted) {
-    const days = item.daily?.map(day => ({ date: day.day.slice(5).split("-").reverse().join("."), estimate: day.estimate_cm, conservative: day.cautious_cm })) ?? [];
-    if (days.length && !numeric.has(item.measure)) numeric.set(item.measure, { item, days });
+    const key = `${item.measure}/${item.segment}`;
+    if (item.daily?.length && !numeric.has(key)) {
+      numeric.set(key, { item, days: [...item.daily].sort((a, b) => a.day.localeCompare(b.day)) });
+    }
   }
-  const labels = [...numeric.keys()];
-  const defaultMeasure = labels.find(label => /глубин/i.test(label)) ?? labels[0];
+  const keys = [...numeric.keys()];
+  const defaultMeasure = keys.find(key => /глубин/i.test(key)) ?? keys[0];
   const selected = chosen && numeric.has(chosen) ? chosen : defaultMeasure;
   const series = numeric.get(selected);
-  const calibration = series?.item.daily?.[2];
+  const sources = series ? [series.item, ...items.filter(item => item !== series.item)] : items;
+  const duplicate = (measure: string) => [...numeric.values()].filter(entry => entry.item.measure === measure).length > 1;
   return <section className="panel forecast-panel" id="forecast" aria-labelledby="forecast-title">
     <div className="panel-header">
-      <div className="panel-title"><span className="heading-icon blue"><Icon name="chart"/></span><div><h2 id="forecast-title" tabIndex={-1}>Прогноз по участку</h2><p>{series ? `${series.days.length} дней · выпуск ${stamp(series.item.issued_at)}` : "Выпуски, доступные к срезу"}</p></div></div>
-      {series && <span className="badge blue">Модельный</span>}
+      <div className="panel-title"><span className="heading-icon blue"><Icon name="chart"/></span><div><h2 id="forecast-title" tabIndex={-1}>Прогноз по участку</h2>{series && <p>{series.item.segment.replace(/\s*\(№[^)]*\)$/, "")}</p>}</div></div>
+      {onShowRisk && <button className="small-button forecast-risk-link" type="button" onClick={onShowRisk}>К риску поставки <Icon name="arrow" size={16}/></button>}
     </div>
     <div className="panel-body">
       {series ? <>
-        <div className="segmented" aria-label="Величина прогноза">{labels.map(label => <button key={label} type="button" aria-pressed={selected === label} onClick={() => setChosen(label)}>{/глубин/i.test(label) ? "Глубина" : /уров/i.test(label) ? "Уровень воды" : label}</button>)}</div>
-        <ForecastChart days={series.days} unit={series.item.unit} measure={series.item.measure}/>
-        <p className="forecast-note"><Icon name="info" size={17}/>{series.item.quality || "Сценарные оценки по выбранному участку."}</p>
-        {calibration && calibration.historical_mae_cm !== null && <p className="forecast-note">Средняя абсолютная ошибка на 3-и сутки: {number.format(calibration.historical_mae_cm)} см{calibration.persistence_mae_cm !== null && `, инерционный прогноз ${number.format(calibration.persistence_mae_cm)} см`} · {calibration.n} выпусков в проверке.</p>}
-      </> : <p className="muted">Числовой ряд прогноза для этого среза отсутствует.{items.length > 0 && " Доступные публикации приведены ниже."}</p>}
-      {items.length > 0 && <details className="detail"><summary>Источники и доступность <span className="count">{items.length}</span></summary>{items.map((item, index) => <EvidenceDetails key={`${item.source_ref}-${item.measure}-${index}`} item={item}/>)}</details>}
+        {keys.length > 1 && <div className="forecast-toolbar">
+          <div className="segmented forecast-switch" role="group" aria-label="Величина прогноза">{keys.map(key => {
+            const item = numeric.get(key)!.item;
+            const label = /глубин/i.test(item.measure) ? "Глубина" : /уров/i.test(item.measure) ? "Уровень воды" : item.measure;
+            return <button key={key} type="button" aria-pressed={selected === key} onClick={() => setChosen(key)}>{label}{duplicate(item.measure) && ` · ${item.segment}`}</button>;
+          })}</div>
+        </div>}
+        <ForecastChart key={`${selected}/${series.item.issued_at}`} days={series.days} item={series.item}/>
+      </> : <p className="analytics-empty">Числовой прогноз для этого среза отсутствует.</p>}
+      {sources.length > 0 && <details className="detail" open={!series}><summary>{series ? "Источники и методика" : "Публикации и наблюдения"} <span className="count">{sources.length}</span></summary>{sources.map((item, index) => <EvidenceDetails key={`${item.source_ref}-${item.measure}-${index}`} item={item}/>)}</details>}
     </div>
   </section>;
 }

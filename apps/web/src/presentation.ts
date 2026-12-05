@@ -34,4 +34,4 @@ export const optionStatus: Record<Option["status"], string> = {
   feasible: "Допустим по сценарию", conditional: "Нужно подтверждение", excluded: "Исключён",
 };
 export const modeLabel = { river: "Река", sea: "Море", air: "Авиация", road: "Автодорога" };
-export const evidenceLabel = { observation: "Наблюдение", forecast: "Прогноз", historical_outcome: "Поздняя публикация" };
+export const evidenceLabel = { observation: "Наблюдение", forecast: "Прогноз", historical_outcome: "Архивная публикация" };
