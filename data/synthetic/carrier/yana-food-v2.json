@@ -7,7 +7,7 @@
     "case": "yana-shared-replay-v2",
     "rates": "yana-study-rates-v1",
     "policy": "yana-critical-and-priority-ii-v1",
-    "algorithm": "carrier-exact-v3",
+    "algorithm": "carrier-exact-v4",
     "weather_policy": "yana-study-wind-8-ms-v1"
   },
   "dispatch_wind_limits": {"Яна · Усть-Куйга — Северный (№ 1399, 126 км)": 8.0},

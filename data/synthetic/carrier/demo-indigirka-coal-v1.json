@@ -7,7 +7,7 @@
     "case": "indigirka-shared-replay-v1",
     "rates": "indigirka-study-rates-v1",
     "policy": "indigirka-independent-stock-v1",
-    "algorithm": "carrier-exact-v3"
+    "algorithm": "carrier-exact-v4"
   },
   "unit_kg": 1000,
   "shortfall_rates": {"1": 20},

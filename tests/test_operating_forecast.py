@@ -10,6 +10,7 @@ from contracts.event_replan import ReachDepthEvent
 from forecast.hydrometeo import hydrometeo_view
 from forecast.operating import build_operating_scenarios, read_operating_archive, select_weather, water_conditions
 from forecast.waterway import waterway_evidence, waterway_outcomes
+from logistics.routing.event_constraints import assess_path
 from logistics.routing.event_replan import solve_event_replan
 from logistics.routing.event_replan_fixture import prepare_carrier_case
 
@@ -235,6 +236,51 @@ class OperatingForecastTests(unittest.TestCase):
         control = next(row for row in data.scenarios if row.use_for_dispatch)
         intervals = [row.validity for row in control.conditions if row.wind_m_s is not None]
         self.assertEqual(min(interval.start for interval in intervals), first)
+
+    def test_operating_depth_applies_until_its_actual_horizon(self):
+        from arcticflow.monitoring.carrier_replay import DEMO_OBSERVATION, input_pair, replay_observation
+
+        bundle = self.yana.model_copy(deep=True)
+        start = datetime.fromisoformat("2026-09-28T13:00:00Z")
+        horizon = start + timedelta(hours=1)
+        end = start + timedelta(hours=12)
+        for demand in bundle.allocation.demands:
+            leg = demand.shipment.baseline.legs[0]
+            leg.start, leg.end = start, end
+        observation = replay_observation(DEMO_OBSERVATION)
+        _, changed = input_pair(bundle, observation.known_at, observation, [])
+        dispatch = next(scenario for scenario in changed.scenarios if scenario.use_for_dispatch)
+        shared = next(trip for trip in changed.trips if trip.path.id == "yana-shared-voyage")
+        resources = {resource.id: resource for resource in changed.fleet}
+        limits = assess_path(changed, shared, resources, dispatch)
+        depth_limits = [limit for limit in limits.limits if limit.limit_kind == "depth"]
+        self.assertEqual([(limit.start, limit.end, limit.depth_cm, limit.status) for limit in depth_limits], [
+            (start, horizon, 80, "forecast"), (horizon, end, 104, "observed"),
+        ])
+        self.assertEqual(limits.max_kg, 0)
+
+    def test_passport_depth_does_not_override_a_deeper_sounding_in_gefs_scenarios(self):
+        from arcticflow.monitoring.carrier_replay import input_pair
+
+        bundle = load_bundle("demo-indigirka-coal-v1")
+        cutoff = utc("00:00:00")
+        _, baseline = input_pair(bundle, cutoff, None, [])
+        direct = baseline.trips[0]
+        leg = direct.path.legs[0]
+        manual = ReachDepthEvent(event_id="new-sounding", segment=leg.segment, validity=Period(start=leg.start, end=leg.end),
+                                 measured_at=cutoff, known_at=cutoff, source_ref="Глубже учебного паспорта", depth_cm=200)
+        # 180 cm of draft plus 20 cm reserve requires the entire newly measured depth.
+        direct = direct.model_copy(update={"empty_draft_cm": 180, "full_draft_cm": 180})
+        data = baseline.model_copy(update={"trips": [direct, *baseline.trips[1:]], "events": [manual]})
+        resources = {resource.id: resource for resource in data.fleet}
+        for scenario in data.scenarios:
+            with self.subTest(scenario=scenario.scenario_id):
+                assessed = assess_path(data, direct, resources, scenario)
+                limit = next(row for row in assessed.limits if row.limit_kind == "depth")
+                self.assertEqual((limit.depth_cm, limit.source_ref, limit.status), (200, manual.source_ref, "observed"))
+                self.assertFalse(assessed.blocked)
+        chosen = solve_event_replan(data).plans[0]
+        self.assertEqual((chosen.delivered_kg, chosen.shortfall_cost_rub), (90_000, 0))
 
     def test_water_depth_and_station_level_have_horizons_1_3_and_5_by_local_date(self):
         for scenario_id, segment, field in (

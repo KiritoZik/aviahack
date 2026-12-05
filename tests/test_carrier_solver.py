@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from contracts.decision import Bundle, Evidence, Period, Receipt
 from contracts.event_replan import DepthCondition, OperatingScenario
 from logistics.evaluation.economics import project
+from logistics.routing.event_constraints import assess_path
 from logistics.routing.event_replan import solve_event_replan
 from logistics.routing.event_replan_fixture import prepare_carrier_case
 import test_event_replan as replay_tests
@@ -91,8 +92,163 @@ class CarrierSolverTests(unittest.TestCase):
             demand.planned_kg = 1000
         data.as_of = utc(22)
         result = solve_event_replan(data)
-        self.assertEqual([plan.delivered_kg for plan in result.plans], [5000, 2000, 5000])
-        self.assertEqual([plan.delivered_kg for plan in result.same_volume_plans], [5000, 5000, 5000])
+        self.assertEqual(result.hard_floor_kg, {1: 1000, 2: 1000})
+        self.assertEqual({
+            plan.strategy: (plan.delivered_kg, plan.remaining_kg, plan.acceptance_at,
+                            plan.direct_cost_rub, plan.shortfall_cost_rub, plan.total_cost_rub)
+            for plan in result.plans
+        }, {
+            "critical": (5000, 0, utc(23, "12:00:00"), 115_000, 0, 115_000),
+            "direct_cost": (2000, 3000, utc(23, "12:00:00"), 73_000, 60_000, 133_000),
+            "total_cost": (5000, 0, utc(23, "12:00:00"), 115_000, 0, 115_000),
+        })
+        self.assertEqual(result.comparison_volume_kg, 5000)
+        self.assertEqual([(plan.delivered_kg, plan.direct_cost_rub) for plan in result.same_volume_plans],
+                         [(5000, 115_000)] * 3)
+        self.assertEqual({effect.strategy: effect.modeled_effect_rub for effect in result.effects},
+                         {"critical": 6000, "direct_cost": -12_000, "total_cost": 6000})
+
+    def test_depth_forecast_applies_only_to_its_reach_validity_and_cutoff(self):
+        data = self.yana_input()
+        leg = data.trips[0].path.legs[0]
+        condition = DepthCondition(
+            segment=leg.segment, validity=Period(start=leg.start, end=utc(23, "01:00:00")),
+            known_at=data.as_of, source_ref="Прогноз на первый час", depth_cm=93,
+        )
+        dispatch = OperatingScenario(
+            scenario_id="partial-depth", weight=1, known_at=data.as_of,
+            calibration_status="synthetic", conditions=[], use_for_dispatch=True,
+        )
+        cases = (
+            ("without", [], (8000, 7000, 169_000, 589_000)),
+            ("partial", [condition], (4000, 11000, 68_000, 1_688_000)),
+            ("full", [condition.model_copy(update={"validity": Period(start=leg.start, end=leg.end)})],
+             (4000, 11000, 68_000, 1_688_000)),
+            ("neighbor", [condition.model_copy(update={"segment": "Соседний участок"})],
+             (8000, 7000, 169_000, 589_000)),
+            ("future", [condition.model_copy(update={"known_at": utc(22, "02:00:01")})],
+             (8000, 7000, 169_000, 589_000)),
+        )
+        for label, conditions, expected in cases:
+            with self.subTest(case=label):
+                result = solve_event_replan(data.model_copy(update={
+                    "scenarios": [dispatch.model_copy(update={"conditions": conditions})],
+                }))
+                plan = next(plan for plan in result.plans if plan.strategy == "critical")
+                self.assertEqual((plan.delivered_kg, plan.remaining_kg, plan.direct_cost_rub, plan.total_cost_rub), expected)
+                if label == "partial":
+                    self.assertEqual([move.path_id for move in plan.moves], ["yana-reserve"])
+                    check = next(check for check in result.trips if check.path_id == "yana-shared-voyage")
+                    depths = [limit for limit in check.leg_limits if limit.limit_kind == "depth"]
+                    self.assertEqual([(limit.start, limit.end, limit.depth_cm) for limit in depths], [
+                        (leg.start, condition.validity.end, 93), (condition.validity.end, leg.end, 104),
+                    ])
+                    self.assertEqual(depths[0].source_ref, condition.source_ref)
+                    self.assertEqual(depths[0].known_at, data.as_of)
+
+    def test_adjacent_soundings_cover_the_leg_and_explain_the_assigned_load(self):
+        data = self.yana_input()
+        leg = data.trips[0].path.legs[0]
+        boundary = utc(23, "01:00:00")
+        first = data.events[-1].model_copy(update={
+            "validity": Period(start=leg.start, end=boundary), "source_ref": "Первый промер",
+        })
+        second = first.model_copy(update={
+            "event_id": "second-sounding", "validity": Period(start=boundary, end=data.events[-1].validity.end),
+            "depth_cm": 103.5, "source_ref": "Второй промер",
+        })
+        result = solve_event_replan(data.model_copy(update={"events": [first, second]}))
+        shared = next(move for move in result.plans[0].moves if move.path_id == "yana-shared-voyage")
+        self.assertEqual(shared.kg, 4000)
+        self.assertEqual([(limit.start, limit.end, limit.source_ref, limit.depth_cm,
+                           limit.required_depth_cm, limit.spare_cm) for limit in shared.leg_limits], [
+            (leg.start, boundary, "Первый промер", 104, 103.2, 0.8),
+            (boundary, leg.end, "Второй промер", 103.5, 103.2, 0.3),
+        ])
+        for limit in shared.leg_limits:
+            self.assertEqual((limit.leg_start, limit.leg_end), (leg.start, leg.end))
+        self.assertEqual([(action.start, action.end) for action in shared.actions], [(leg.start, leg.end)])
+
+    def test_historical_preview_keeps_the_pre_upgrade_result_digest(self):
+        from arcticflow.monitoring.carrier_ledger import digest
+        from arcticflow.monitoring.carrier_replay import calculate_preview
+
+        data = self.yana_input()
+        leg = data.trips[0].path.legs[0]
+        condition = DepthCondition(
+            segment=leg.segment, validity=Period(start=leg.start, end=utc(23, "01:00:00")),
+            known_at=data.as_of, source_ref="Прогноз на первый час", depth_cm=93,
+        )
+        scenario = OperatingScenario(
+            scenario_id="partial-depth", weight=1, known_at=data.as_of,
+            calibration_status="synthetic", conditions=[condition], use_for_dispatch=True,
+        )
+        after = data.model_copy(update={"revision": "partial-depth", "scenarios": [scenario]})
+        # Digest of the full Preview on audit commit 5ffb9dd, where the short forecast was ignored.
+        expected = "3d7d88f91995f748e290b0c5864dd810dafb4f9378110dc9c502a57b390f6cbb"
+        for algorithm in ("carrier-exact-v2", "carrier-exact-v3"):
+            with self.subTest(algorithm=algorithm):
+                archived = calculate_preview(data, after, None, algorithm=algorithm)
+                self.assertEqual(digest(archived.model_dump(mode="json")), expected)
+        current = calculate_preview(data, after, None)
+        self.assertEqual(current.after.plans[0].delivered_kg, 4000)
+
+    def test_forecast_does_not_replace_missing_mandatory_sounding(self):
+        data = self.yana_input()
+        leg = data.trips[0].path.legs[0]
+        boundary, resumed = utc(23, "01:00:00"), utc(23, "02:00:00")
+        first = data.events[-1].model_copy(update={"validity": Period(start=leg.start, end=boundary)})
+        last = first.model_copy(update={
+            "event_id": "later-interval", "validity": Period(start=resumed, end=data.events[-1].validity.end),
+        })
+        full_forecast = DepthCondition(
+            segment=leg.segment, validity=Period(start=leg.start, end=leg.end),
+            known_at=data.as_of, source_ref="Прогноз на всё плечо", depth_cm=135,
+        )
+        dispatch = OperatingScenario(
+            scenario_id="depth-without-basis", weight=1, known_at=data.as_of,
+            calibration_status="synthetic", conditions=[full_forecast], use_for_dispatch=True,
+        )
+        resources = {resource.id: resource for resource in data.fleet}
+        for events, expected in (([], (leg.start, leg.end)), ([first, last], (boundary, resumed))):
+            with self.subTest(soundings=len(events)):
+                limits = assess_path(data.model_copy(update={"events": events}), data.trips[0], resources, dispatch)
+                self.assertTrue(limits.unknown_depth)
+                missing = [limit for limit in limits.limits if limit.limit_kind == "depth" and limit.status == "unknown"]
+                self.assertEqual([(limit.start, limit.end) for limit in missing], [expected])
+                self.assertIsNone(missing[0].depth_cm)
+                self.assertIn("промер", missing[0].reason.lower())
+
+    def test_partial_depth_bound_can_exclude_a_leg_with_unknown_depth_elsewhere(self):
+        data = self.yana_input()
+        leg = data.trips[0].path.legs[0]
+        hour = Period(start=leg.start, end=utc(23, "01:00:00"))
+        for observed, depth, indivisible, status in (
+            (True, 93, False, "excluded"),
+            (False, 93, False, "excluded"),
+            (False, 99, False, "conditional"),
+            (False, 99, True, "excluded"),
+        ):
+            with self.subTest(observed=observed, depth=depth, indivisible=indivisible):
+                events = [data.events[-1].model_copy(update={"depth_cm": depth, "validity": hour})] if observed else []
+                forecast = DepthCondition(segment=leg.segment, validity=hour, known_at=data.as_of,
+                                          source_ref="Прогноз на час", depth_cm=depth)
+                scenarios = [] if observed else [OperatingScenario(
+                    scenario_id="partial", known_at=data.as_of, weight=1, use_for_dispatch=True,
+                    calibration_status="synthetic", conditions=[forecast],
+                )]
+                lots = [d.shipment.lot for d in data.manifest.demands] if indivisible else []
+                result = solve_event_replan(data.model_copy(update={
+                    "events": events, "scenarios": scenarios, "indivisible_lots": lots,
+                }))
+                check = next(t for t in result.trips if t.path_id == "yana-shared-voyage")
+                self.assertEqual(check.status, status)
+                self.assertEqual(check.leg_limits[1].status, "unknown")
+                if not observed:
+                    self.assertIsNone(check.leg_limits[0].depth_cm)
+                    self.assertEqual(check.leg_limits[0].status, "unknown")
+                    self.assertEqual(check.leg_limits[0].source_ref, forecast.source_ref)
+                    self.assertEqual(check.leg_limits[0].max_kg, 357 if depth == 93 else 2500)
 
     def test_one_fixed_plan_is_evaluated_under_every_known_scenario(self):
         data = self.yana_input()
@@ -178,6 +334,33 @@ class CarrierSolverTests(unittest.TestCase):
         self.assertEqual(critical.retained_moves, [selected])
         self.assertEqual([move.path_id for move in critical.moves], ["yana-reserve"])
         self.assertEqual(critical.direct_cost_rub, 68_000)
+
+    def test_retained_booking_stays_held_when_current_dispatch_depth_fails(self):
+        data = self.yana_input()
+        selected = solve_event_replan(data).plans[0].moves[0]
+        leg = data.trips[0].path.legs[0]
+        hour = Period(start=leg.start, end=utc(23, "01:00:00"))
+        shallow = DepthCondition(segment=leg.segment, validity=hour, known_at=data.as_of,
+                                 source_ref="Прогноз на час", depth_cm=93)
+        dispatch = OperatingScenario(
+            scenario_id="dispatch", known_at=data.as_of, weight=1, use_for_dispatch=True,
+            calibration_status="synthetic", conditions=[shallow],
+        )
+        input_at_cutoff = data.model_copy(update={"locked_moves": [selected], "scenarios": [dispatch]})
+        result = solve_event_replan(input_at_cutoff)
+        critical = result.plans[0]
+        self.assertEqual((critical.delivered_kg, critical.remaining_kg, critical.total_cost_rub), (4000, 11000, 1_688_000))
+        self.assertEqual([(m.path_id, m.kg) for m in critical.moves], [("yana-reserve", 4000)])
+        retained, = critical.retained_moves
+        self.assertEqual(retained.reservations, selected.reservations)
+        self.assertEqual(retained.assignments, selected.assignments)
+        limit = retained.leg_limits[0]
+        self.assertEqual((limit.start, limit.end, limit.leg_start), (hour.start, hour.end, leg.start))
+        self.assertEqual((limit.depth_cm, limit.required_depth_cm, limit.spare_cm), (93, 103.2, -10.2))
+        self.assertEqual(limit.source_ref, shallow.source_ref)
+        legacy = solve_event_replan(input_at_cutoff, legacy_full_leg_depth=True).plans[0]
+        self.assertEqual(legacy.delivered_kg, 8000)
+        self.assertEqual(legacy.retained_moves, [selected])
 
     def test_future_closure_changes_consequences_of_retained_voyage(self):
         data = self.yana_input()

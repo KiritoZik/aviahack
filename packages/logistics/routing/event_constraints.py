@@ -50,28 +50,71 @@ def _leg_conditions(
     ]
 
 
-def _available_depth(
+def _known_soundings(data: EventReplanInput, leg: Leg) -> list[ReachDepthEvent]:
+    return [
+        item for item in data.events
+        if item.segment == leg.segment and max(item.known_at, item.measured_at) <= data.as_of
+        and overlaps(leg.start, leg.end, item.validity)
+    ]
+
+
+def _sounding_order(item: ReachDepthEvent):
+    return item.known_at, item.measured_at, item.event_id
+
+
+def _depth_conditions(conditions: list[DepthCondition]) -> list[DepthCondition]:
+    return [item for item in conditions if item.depth_cm is not None and item.status != "unknown"]
+
+
+def _forecast_order(item: DepthCondition):
+    return item.depth_cm, item.known_at, item.source_ref
+
+
+def _whole_leg_depth(
     data: EventReplanInput, trip: EventTrip, leg: Leg, conditions: list[DepthCondition],
 ) -> tuple[ReachDepthEvent | None, DepthCondition | None, Fraction | None]:
-    event = max(
-        (item for item in data.events if item.segment == leg.segment
-         and max(item.known_at, item.measured_at) <= data.as_of
-         and overlaps(leg.start, leg.end, item.validity)),
-        key=lambda item: (item.known_at, item.measured_at, item.event_id), default=None,
-    )
+    """Historical v2/v3 assessment used for exact replay of stored runs."""
+    event = max(_known_soundings(data, leg), key=_sounding_order, default=None)
     measured = None
     if event and event.validity.start <= leg.start and leg.end <= event.validity.end:
         measured = fraction(event.depth_cm)
     elif not event and trip.use_scenario_depth and leg.depth_m is not None:
         measured = fraction(leg.depth_m) * 100
-    depths = [item for item in conditions if item.depth_cm is not None and item.status != "unknown"]
+    depths = _depth_conditions(conditions)
     if measured is None:
         return event, None, None
     if depths and _covering(depths, leg):
-        forecast = min(depths, key=lambda item: (item.depth_cm, item.known_at, item.source_ref))
+        forecast = min(depths, key=_forecast_order)
         if fraction(forecast.depth_cm) < measured:
             return event, forecast, fraction(forecast.depth_cm)
     return event, None, measured
+
+
+def _depth_intervals(data: EventReplanInput, trip: EventTrip, leg: Leg, conditions: list[DepthCondition]):
+    soundings = _known_soundings(data, leg)
+    # Passport rows describe the same fallback already attached to this leg.
+    forecasts = _depth_conditions([item for item in conditions if not item.passport_depth])
+    boundaries = {leg.start, leg.end}
+    for item in [*soundings, *forecasts]:
+        boundaries.update((max(leg.start, item.validity.start), min(leg.end, item.validity.end)))
+    ordered = sorted(boundaries)
+    scenario_depth = fraction(leg.depth_m) * 100 if trip.use_scenario_depth and leg.depth_m is not None else None
+    for start, end in zip(ordered, ordered[1:]):
+        event = max(
+            (item for item in soundings if item.validity.start <= start and end <= item.validity.end),
+            key=_sounding_order, default=None,
+        )
+        basis = fraction(event.depth_cm) if event else scenario_depth
+        forecast = min(
+            (item for item in forecasts if item.validity.start <= start and end <= item.validity.end),
+            key=_forecast_order, default=None,
+        )
+        if basis is None or forecast is None:
+            yield start, end, event, forecast, basis
+        elif fraction(forecast.depth_cm) < basis:
+            yield start, end, event, forecast, fraction(forecast.depth_cm)
+        else:
+            yield start, end, event, None, basis
 
 
 def _curve(trip: EventTrip, resource: str) -> tuple[Fraction, Fraction]:
@@ -155,7 +198,10 @@ def assess_path(
     scenario: OperatingScenario | None,
     *,
     remaining_only: bool = False,
+    legacy_full_leg_depth: bool = False,
 ) -> PathLimits:
+    if not legacy_full_leg_depth and scenario is not None and scenario.known_at > data.as_of:
+        scenario = None
     uses = resource_uses(trip.path, resources)
     preparation = timedelta(hours=trip.path.mobilize_h)
     latest = min(trip.path.legs[0].start, *(use.start for use in uses.values())) - preparation
@@ -195,29 +241,53 @@ def assess_path(
             assessed_legs.append(leg)
             continue
         conditions = _leg_conditions(scenario, leg, data.as_of)
-        event, forecast, depth = _available_depth(data, trip, leg, conditions)
-        if event and (limiting_event is None or event.known_at > limiting_event.known_at):
-            limiting_event = event
         draft = required_depth_cm(trip, leg, resources, 0)
         margin = fraction(leg.margin_m) * 100
-        max_kg = _draft_capacity(trip, leg, resources, depth) if depth is not None else None
-        if max_kg is not None:
-            capacities.append(max_kg)
-        source = forecast.source_ref if forecast else event.source_ref if event else trip.source_ref
-        known_at = forecast.known_at if forecast else event.known_at if event else data.manifest.known_at
-        status = forecast.status if forecast else "observed" if event else "scenario"
-        limits.append(EventLegLimit(
-            **common, limit_kind="depth", max_kg=max_kg, depth_cm=float(depth) if depth is not None else None,
-            required_depth_cm=float(draft), margin_cm=float(margin),
-            spare_cm=float(depth - draft) if depth is not None else None,
-            source_ref=source, known_at=known_at, status=status if depth is not None else "unknown",
-            reason=f"Глубина {float(depth):g} см, запас под килем {float(margin):g} см, "
-            f"предел массы по осадке {max_kg // data.unit_kg * data.unit_kg:g} кг"
-            if depth is not None else "Нет промера, покрывающего весь интервал перехода",
-        ))
+        if legacy_full_leg_depth:
+            intervals = [(leg.start, leg.end, *_whole_leg_depth(data, trip, leg, conditions))]
+        else:
+            intervals = _depth_intervals(data, trip, leg, conditions)
+        leg_depths = []
+        for start, end, event, forecast, depth in intervals:
+            if event and (limiting_event is None or event.known_at > limiting_event.known_at):
+                limiting_event = event
+            leg_depths.append(depth)
+            upper_depth = depth if depth is not None or forecast is None else fraction(forecast.depth_cm)
+            max_kg = _draft_capacity(trip, leg, resources, upper_depth) if upper_depth is not None else None
+            if max_kg is not None:
+                capacities.append(max_kg)
+                if not legacy_full_leg_depth:
+                    blocked |= upper_depth < draft
+            source = forecast.source_ref if forecast else event.source_ref if event else trip.source_ref
+            known_at = forecast.known_at if forecast else event.known_at if event else data.manifest.known_at
+            status = forecast.status if forecast else "observed" if event else "scenario"
+            if depth is not None:
+                reason = (f"Глубина {float(depth):g} см, запас под килем {float(margin):g} см, "
+                          f"предел массы по осадке {max_kg // data.unit_kg * data.unit_kg:g} кг")
+            elif legacy_full_leg_depth:
+                reason = "Нет промера, покрывающего весь интервал перехода"
+            else:
+                reason = ("Нет промера или разрешённой глубины из паспорта плеча на этот период"
+                          if trip.use_scenario_depth else "Нет обязательного промера на этот период перехода")
+                if forecast is None:
+                    source, known_at = None, None
+                else:
+                    reason += (f". Прогноз {forecast.depth_cm:g} см ограничивает допустимую массу "
+                               f"величиной {max_kg:g} кг")
+            parent = ({"leg_start": original.start, "leg_end": original.end}
+                      if not legacy_full_leg_depth and (start, end) != (original.start, original.end) else {})
+            limits.append(EventLegLimit(
+                segment=leg.segment, start=start, end=end, **parent, limit_kind="depth", max_kg=max_kg,
+                depth_cm=float(depth) if depth is not None else None,
+                required_depth_cm=float(draft), margin_cm=float(margin),
+                spare_cm=float(depth - draft) if depth is not None else None,
+                source_ref=source, known_at=known_at, status=status if depth is not None else "unknown",
+                reason=reason,
+            ))
         environmental, denied = _environmental_limits(leg, conditions, reports, required_winds.get(leg.segment))
         blocked |= denied
         limits.extend(environmental)
+        depth = None if None in leg_depths else min(leg_depths)
         assessed_legs.append(leg.model_copy(update={
             "draft_m": float((draft - margin) / 100),
             "depth_m": float(depth / 100) if depth is not None else None,

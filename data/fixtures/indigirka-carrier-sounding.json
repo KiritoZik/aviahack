@@ -1,0 +1,18 @@
+{
+  "scenario_id": "demo-indigirka-coal-v1",
+  "point": "belaya-gora",
+  "cargo": "coal",
+  "observation": {
+    "schema_version": 2,
+    "segment": "demo-unsurveyed",
+    "observed_at": "2026-09-21T23:00:00Z",
+    "published_at": "2026-09-21T23:30:00Z",
+    "known_at": "2026-09-22T00:00:00Z",
+    "validity": {
+      "start": "2026-09-24T18:00:00Z",
+      "end": "2026-09-26T00:00:00Z"
+    },
+    "depth_cm": 175,
+    "source_ref": "Учебный промер запасной протоки Индигирки"
+  }
+}

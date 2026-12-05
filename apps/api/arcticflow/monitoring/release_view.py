@@ -2,7 +2,6 @@ from datetime import datetime
 
 from contracts.decision import Bundle, Evidence, Leg, Period, Receipt
 from logistics.routing.event_replan_fixture import CarrierCaseUnavailable, prepare_carrier_case
-from sqlalchemy import select
 from fastapi import HTTPException
 
 from arcticflow.monitoring import carrier_ledger as ledger
@@ -17,29 +16,35 @@ def sounding_evidence(events, legs):
     reports = []
     for event in events:
         segment = event["segment"]
-        start = datetime.fromisoformat(event["observed_at"])
-        if segment not in ends or ends[segment] <= start:
+        observed_at = datetime.fromisoformat(event["observed_at"])
+        if segment not in ends:
             continue
+        period = event.get("validity")
+        if period is None:
+            if ends[segment] <= observed_at:
+                continue
+            period = Period(start=observed_at, end=ends[segment])
         reports.append(Evidence(
             kind="observation", segment=segment, measure="dispatcher_sounding_depth", unit="cm",
             value=f'{event["depth_cm"]:g}', issued_at=event["published_at"], known_at=event["known_at"],
-            period=Period(start=start, end=ends[segment]), source_ref=event["source_ref"],
-            quality="Учебный промер диспетчера. Действие ограничено интервалом учебных рейсов.",
+            period=period, source_ref=event["source_ref"],
+            observed_at=observed_at if event.get("schema_version") == 2 else None,
+            quality=("Учебный промер диспетчера. Период действия указан в документе."
+                     if event.get("schema_version") == 2 else
+                     "Учебный промер диспетчера. Действие ограничено интервалом учебных рейсов."),
         ))
     return reports
 
 
 def current_soundings(connection, bundle, as_of):
-    r = ledger.records.c
-    events = connection.scalars(select(r.payload).where(r.stage == "event", r.known_at <= as_of)
-                                .order_by(r.known_at, r.created_at, r.id)).all()
+    events = ledger.sounding_events(connection, as_of)
     if not events:
         return []
     try:
         case = prepare_carrier_case(bundle)
     except CarrierCaseUnavailable:
         return []
-    return sounding_evidence(events, (leg for trip in case.trips for leg in trip.path.legs))
+    return sounding_evidence(events, case.river_legs)
 
 
 def release_view(connection, scenario_id, as_of, revision=None, snapshot_id=None, point=None, cargo=None):

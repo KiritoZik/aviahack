@@ -32,6 +32,7 @@ export interface Evidence {
   source_ref: string;
   quality: string;
   daily?: ForecastDay[] | null;
+  observed_at?: string;
 }
 
 export interface StationLevelForecast {

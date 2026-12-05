@@ -101,7 +101,8 @@ def check():
     call("carrier/execution-events", timed(path_id=path["path_id"], occurred_at=minute), status=422)
     # A specific approach report can document early arrival. It does not settle the lot.
     actual = (end - timedelta(minutes=20)).isoformat()
-    arrival = timed(kind="arrival", path_id=path["path_id"], occurred_at=actual, node="ust-kuyga", source_ref="Сообщение о прибытии")
+    arrival_known = (datetime.fromisoformat(actual) + timedelta(minutes=5)).isoformat()
+    arrival = timed(kind="arrival", known_at=arrival_known, path_id=path["path_id"], occurred_at=actual, node="ust-kuyga", source_ref="Сообщение о прибытии")
     call("carrier/execution-events", arrival)
     view = "scenarios/yana-food-v2/snapshot"
     filt = {"point": "ust-kuyga", "cargo": "food"}
@@ -109,6 +110,11 @@ def check():
         state = call(view, as_of=at, **filt, **extra)
         row = next(r for r in state["lot_states"] if r["lot_id"] == lot)
         return row["accepted_kg"], row["remaining_kg"]
+
+    limit_path = "carrier/decisions/" + decision["id"] + "/acceptance-limit"
+    assert call(limit_path, lot_id=lot, as_of=early["as_of"], occurred_at=minute) == 0
+    assert call(limit_path, lot_id=lot, as_of=arrival_known, occurred_at=actual, known_at=actual) == 0
+    assert call(limit_path, lot_id=lot, as_of=arrival_known, occurred_at=actual, known_at=arrival_known) == 2000
 
     first = timed(occurred_at=actual, path_id=path["path_id"], known_at=end.isoformat())
     act = call("carrier/execution-events", first)
@@ -141,6 +147,29 @@ def check():
     call("carrier/execution-events", transfer)
     after = call(f"scenarios/{river}/snapshot", **params)["lot_states"][0]
     assert prior["accepted_kg"] == after["accepted_kg"] and after["locations_kg"][leg["destination"]] == 2000
+    assert (chosen["plan"]["delivered_kg"], chosen["plan"]["total_cost_rub"]) == (90000, 300000)
+    limit_path = f"carrier/decisions/{chosen['id']}/acceptance-limit"
+    lot_id = move["assignments"][0]["lot"]
+    at = "2026-09-26T14:00:00Z"
+    assert call(limit_path, lot_id=lot_id, as_of="2026-09-22T00:00:00Z", occurred_at=at) == 90000
+    assert call(limit_path, lot_id=lot_id, as_of="2026-09-23T00:00:00Z", occurred_at=at) == 80000
+    receipt = timed(decision_id=chosen["id"], lot_id=lot_id, occurred_at=at, accepted_kg=2000, source_ref="Уголь 2 т")
+    accepted = call("carrier/execution-events", receipt)
+    assert accepted == call("carrier/execution-events", receipt)
+    assert call(limit_path, lot_id=lot_id, as_of=at, occurred_at=at) == 78000
+    call("carrier/execution-events", receipt | {"source_ref": "Уголь сверх остатка", "accepted_kg": 88000}, status=409)
+
+    def try_receipt(number):
+        try:
+            return call("carrier/execution-events", receipt | {"source_ref": f"Приёмка остатка {number}", "accepted_kg": 78000})
+        except AssertionError as error:
+            assert error.args[0][1] == 409, error
+            return None
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sum(r is not None for r in pool.map(try_receipt, [1, 2])) == 1
+    assert call(limit_path, lot_id=lot_id, as_of=at, occurred_at=at) == 0
+    reproduce(chosen["planning_run_id"])
     check_paid_outcome(decision)
     print("Яна 0/8 → 2/6 → 8/0 т; одна из двух конкурирующих броней; повтор и досрочное прибытие; перевалка Индигирки.")
 

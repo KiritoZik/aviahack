@@ -44,7 +44,7 @@ def work_once(engine, identifier=None):
 
     with engine.begin() as connection:
         finished = connection.execute(update(jobs).where(owner, jobs.c.lease_token == token).values(
-            status="succeeded", error=None, lease_until=None, lease_token=None))
+            status="succeeded", lease_until=None, lease_token=None))
         if finished.rowcount:
             ledger.append_record(connection, "run", job["actor"], run.model_dump(mode="json"), parent_id=job["snapshot_id"])
     return True

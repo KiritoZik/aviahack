@@ -85,6 +85,7 @@ class Evidence(Record):
     source_ref: str
     quality: str
     daily: list[ForecastDay] | None = Field(default=None, exclude_if=lambda value: value is None)
+    observed_at: UTC | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class PaidExpense(Record):

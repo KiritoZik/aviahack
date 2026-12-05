@@ -87,12 +87,14 @@ class EventReplanTests(unittest.TestCase):
     def test_missing_partial_and_closed_observation_are_reported(self):
         newest = self.data.events[-1]
         newest.validity = Period(start=utc(23, "01:00:00"), end=utc(24, "01:00:00"))
+        original_period = self.data.events[0].validity
+        self.data.events = [newest]
         lacking = self.solve(utc(22, "02:00:00"))
         self.assertEqual(lacking.status, "conditional")
         self.assertEqual(lacking.plans, [])
         self.assertEqual([trip.max_kg for trip in lacking.trips], [None, None])
         self.assertIsNone(lacking.hard_floor_kg)
-        newest.validity = self.data.events[0].validity
+        newest.validity = original_period
         newest.depth_cm = 80
         closed = self.solve(utc(22, "02:00:00"))
         self.assertEqual(closed.status, "closed")

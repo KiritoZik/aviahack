@@ -21,6 +21,7 @@ jobs:
       - run: ./scripts/smoke.sh
       - run: ./scripts/check-upgrade.sh
       - run: docker compose exec -T backend python - < tests/postgres_replanning.py
+      - run: docker compose stop worker && docker compose exec -T backend python - < tests/postgres_job_retry.py
   dispatcher:
     runs-on: ubuntu-latest
     env:

@@ -40,7 +40,7 @@ class _Candidate:
     lot_reasons: list[list[str]]
 
 
-def _candidate(data, trip, physical, resources, requested, total_remaining, protected):
+def _candidate(data, trip, physical, resources, requested, total_remaining, protected, *, legacy):
     capacities, per_lot, statuses = [], [], []
     for demand, kg, outstanding in zip(data.manifest.demands, requested, total_remaining):
         shipment = demand.shipment
@@ -64,11 +64,13 @@ def _candidate(data, trip, physical, resources, requested, total_remaining, prot
         option = assess(physical.path, shipment, resources, data.as_of, cap, protected)
         environmental = [limit.reason for limit in physical.limits if limit.limit_kind in {"wind", "ice"}]
         status = option.status
-        if physical.blocked:
+        possible_kg = min(option.kg, physical.max_kg)
+        minimum_kg = kg if shipment.lot in data.indivisible_lots else data.unit_kg
+        if physical.blocked or (not legacy and possible_kg < minimum_kg):
             status = "excluded"
         elif status == "feasible" and physical.conditional:
             status = "conditional"
-        cargo_kg = min(option.kg, physical.max_kg) if status == "feasible" else 0
+        cargo_kg = possible_kg if status == "feasible" else 0
         if shipment.lot in data.indivisible_lots and cargo_kg < kg:
             cargo_kg = 0
             per_lot.append(["Деление партии запрещено, целая партия в рейс не помещается", *option.reasons])
@@ -109,6 +111,23 @@ def _passage_status(limits, mass, *, legacy_v2):
     if legacy_v2:
         return "excluded" if limits.unknown_depth else "feasible"
     return "conditional" if limits.conditional else "feasible"
+
+
+def _loaded_leg_limits(trip, resources, mass, limits):
+    sailing = [leg for leg in trip.path.legs if leg.operation == "sail"]
+    drafts = {(leg.segment, leg.start): required_depth_cm(trip, leg, resources, mass) for leg in sailing}
+    loaded_limits = []
+    for limit in limits:
+        if limit.limit_kind != "depth":
+            loaded_limits.append(limit)
+            continue
+        required = drafts[(limit.segment, limit.leg_start or limit.start)]
+        loaded_limits.append(limit.model_copy(update={
+            "required_depth_cm": float(required),
+            "spare_cm": float(fraction(limit.depth_cm) - required) if limit.depth_cm is not None else None,
+        }))
+    draft = max(drafts[(leg.segment, leg.start)] - fraction(leg.margin_m) * 100 for leg in sailing)
+    return float(draft), loaded_limits
 
 
 def _stock_origin(data, candidate, i):
@@ -188,7 +207,10 @@ class _Tally:
     scenario_costs: list[ScenarioCost]
 
 
-def solve_event_replan(data: EventReplanInput, *, legacy_v2: bool = False) -> EventReplanResult:
+def solve_event_replan(
+    data: EventReplanInput, *, legacy_v2: bool = False, legacy_full_leg_depth: bool = False,
+) -> EventReplanResult:
+    legacy = legacy_v2 or legacy_full_leg_depth
     if data.manifest.known_at > data.as_of:
         raise ValueError("Утверждённый манифест ещё не доступен к срезу")
     receipts = sorted(
@@ -213,7 +235,6 @@ def solve_event_replan(data: EventReplanInput, *, legacy_v2: bool = False) -> Ev
                     accepted[i] += sum(a.kg for a in move.assignments if a.lot == shipment.lot)
         return [min(got, kg) for got, kg in zip(accepted, requested)]
 
-    retained_by_deadline = retained_delivery(data.locked_moves)
     open_kg = [
         max(0, kg - retained_at_lot[d.shipment.lot])
         for d, kg in zip(demands, requested)
@@ -223,32 +244,48 @@ def solve_event_replan(data: EventReplanInput, *, legacy_v2: bool = False) -> Ev
     scenarios = [item for item in data.scenarios if item.known_at <= data.as_of]
     operational = next((item for item in scenarios if item.use_for_dispatch), None)
     trips = sorted(data.trips, key=lambda t: (t.reserve, t.path.id))
+
+    def path_limits(trip, scenario, *, remaining_only=False):
+        return assess_path(data, trip, resources, scenario, remaining_only=remaining_only,
+                           legacy_full_leg_depth=legacy)
+
     candidates = [
-        _candidate(data, trip, assess_path(data, trip, resources, operational), resources, open_kg, requested, protected)
+        _candidate(data, trip, path_limits(trip, operational), resources, open_kg, requested, protected, legacy=legacy)
         for trip in trips
     ]
-    scenario_limits = [
-        [assess_path(data, trip, resources, scenario) for trip in trips]
-        for scenario in scenarios
-    ]
+    scenario_limits = [[path_limits(trip, scenario) for trip in trips] for scenario in scenarios]
     trips_by_id = {trip.path.id: trip for trip in trips}
 
-    def retained_status(move, scenario):
+    def assess_retained(move, scenario, *, explain=False):
         trip = move.trip_configuration or trips_by_id.get(move.path_id)
         if trip is None or any(rid not in resources for leg in trip.path.legs for rid in leg.resources):
-            return "feasible" if legacy_v2 else "conditional"
-        limits = assess_path(data, trip, resources, scenario, remaining_only=True)
+            return ("feasible" if legacy_v2 else "conditional"), move
+        limits = path_limits(trip, scenario, remaining_only=True)
         # Reconciliation changes outstanding obligations, while the booked
         # physical load still determines the draft until dispatch is amended.
         loaded_kg = move.kg if legacy_v2 else move.booked_kg or move.kg
-        return _passage_status(limits, loaded_kg, legacy_v2=legacy_v2)
+        status = _passage_status(limits, loaded_kg, legacy_v2=legacy_v2)
+        if explain:
+            draft, loaded_limits = _loaded_leg_limits(trip, resources, loaded_kg, limits.limits)
+            move = move.model_copy(update={"draft_cm": draft, "leg_limits": loaded_limits})
+        return status, move
+
+    retained = data.locked_moves
+    deliverable_retained = retained
+    conditional_retained = []
+    if not legacy:
+        assessments = [assess_retained(move, operational, explain=True) for move in retained]
+        retained = [move for _, move in assessments]
+        deliverable_retained = [move for status, move in assessments if status == "feasible"]
+        conditional_retained = [move for status, move in assessments if status == "conditional"]
+    retained_by_deadline = retained_delivery(deliverable_retained)
 
     retained_by_scenario = []
     for scenario in scenarios:
-        statuses = [(move, retained_status(move, scenario)) for move in data.locked_moves]
+        statuses = [assess_retained(move, scenario) for move in data.locked_moves]
         retained_by_scenario.append((
-            retained_delivery(move for move, status in statuses if status == "feasible"),
-            retained_delivery(move for move, status in statuses if status == "conditional"),
+            retained_delivery(move for status, move in statuses if status == "feasible"),
+            retained_delivery(move for status, move in statuses if status == "conditional"),
         ))
     conflicts = [
         {k for k, other in enumerate(candidates) if k != j and common_path_conflict(candidate.physical, other.physical)}
@@ -337,26 +374,12 @@ def solve_event_replan(data: EventReplanInput, *, legacy_v2: bool = False) -> Ev
             if not mass:
                 continue
             trip = candidate.trip
-            sailing = [leg for leg in trip.path.legs if leg.operation == "sail"]
-            drafts = {
-                (leg.segment, leg.start): required_depth_cm(trip, leg, resources, mass)
-                for leg in sailing
-            }
-            move_limits = []
-            for limit in candidate.check.leg_limits:
-                key = (limit.segment, limit.start)
-                if limit.limit_kind == "depth":
-                    required = drafts[key]
-                    move_limits.append(limit.model_copy(update={
-                        "required_depth_cm": float(required),
-                        "spare_cm": float(fraction(limit.depth_cm) - required) if limit.depth_cm is not None else None,
-                    }))
-                else:
-                    move_limits.append(limit)
+            sailing = next(leg for leg in trip.path.legs if leg.operation == "sail")
+            draft, move_limits = _loaded_leg_limits(trip, resources, mass, candidate.check.leg_limits)
             moves.append(EventMove(
-                path_id=trip.path.id, label=trip.path.label, resource_id=sailing[0].resources[0],
+                path_id=trip.path.id, label=trip.path.label, resource_id=sailing.resources[0],
                 kg=mass, volume_m3=float(sum(grid[i][j] * density[i] for i in order)),
-                draft_cm=float(max(drafts[(leg.segment, leg.start)] - fraction(leg.margin_m) * 100 for leg in sailing)),
+                draft_cm=draft,
                 latest_start=candidate.check.latest_start, acceptance_at=candidate.check.acceptance_at,
                 assignments=[EventAssignment(lot=demands[i].shipment.lot, kg=grid[i][j]) for i in order if grid[i][j]],
                 actions=[Action.model_validate(leg.model_dump(include=set(Action.model_fields))) for leg in trip.path.legs],
@@ -373,10 +396,10 @@ def solve_event_replan(data: EventReplanInput, *, legacy_v2: bool = False) -> Ev
             shortfall_cost_rub=round(tally.penalty), total_cost_rub=round(tally.direct) + round(tally.penalty),
             latest_start=min((move.latest_start for move in moves), default=None),
             acceptance_at=max(
-                (move.acceptance_at for move in [*moves, *data.locked_moves]),
+                (move.acceptance_at for move in [*moves, *deliverable_retained]),
                 default=None,
             ),
-            retained_moves=data.locked_moves,
+            retained_moves=retained,
             scenario_costs=tally.scenario_costs,
         )
 
@@ -399,11 +422,12 @@ def solve_event_replan(data: EventReplanInput, *, legacy_v2: bool = False) -> Ev
                       default=data.as_of)
         volume = sum(tally.delivered)
         stable = tuple(tuple(grid[i]) for i in order)
-        costs = tally.direct, tally.direct + tally.penalty
+        direct_cost = tally.direct
+        total_cost = direct_cost + tally.penalty
         scores = (
-            (floor, coverage, tally.exposure, costs[1], arrival, stable),
-            (floor, costs[0], coverage, arrival, tally.exposure, stable),
-            (floor, costs[1], coverage, arrival, tally.exposure, stable),
+            (floor, coverage, tally.exposure, total_cost, arrival, stable),
+            (floor, direct_cost, coverage, arrival, tally.exposure, stable),
+            (floor, total_cost, coverage, arrival, tally.exposure, stable),
         )
         comparable = by_volume.setdefault(volume, {})
         for strategy, score in zip(strategies, scores):
@@ -478,7 +502,7 @@ def solve_event_replan(data: EventReplanInput, *, legacy_v2: bool = False) -> Ev
     status = (
         "fulfilled" if not sum(requested)
         else ("partial" if plans[0].remaining_kg else "proposal") if plans
-        else "conditional" if any(c.check.status == "conditional" for c in candidates)
+        else "conditional" if any(c.check.status == "conditional" for c in candidates) or any(retained_delivery(conditional_retained))
         else "closed"
     )
     hard_floor = None if status == "conditional" else {

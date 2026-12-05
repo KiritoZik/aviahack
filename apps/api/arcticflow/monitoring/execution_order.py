@@ -4,6 +4,9 @@ from datetime import datetime
 
 from fastapi import HTTPException
 
+from arcticflow.monitoring.carrier_replay import ExecutionRequest
+from arcticflow.monitoring.facts import lot_states, with_executions
+
 
 def _time(row, field):
     return datetime.fromisoformat(row[field])
@@ -58,7 +61,9 @@ def verify_operation(inputs, decision, request, registered, shipment):
     assigned = {}
     # Revalidate later documents when a backdated act is inserted. Existing
     # allocations stay on their original paths, including early arrivals.
-    for row in sorted([*previous, new], key=lambda r: (_time(r, "occurred_at"), _time(r, "known_at"), r["source_ref"])):
+    ordered = sorted([*previous, new], key=lambda r: (
+        _time(r, "occurred_at"), _time(r, "known_at"), r is new, r["source_ref"]))
+    for index, row in enumerate(ordered):
         left = row["accepted_kg"]
         allocation = row.get("path_allocations_kg") or {}
         eligible = allocation.keys() if allocation else ([row["path_id"]] if row.get("path_id") else sorted(masses, key=lambda k: paths[k].legs[-1].end))
@@ -71,6 +76,16 @@ def verify_operation(inputs, decision, request, registered, shipment):
                 if paths[key].legs[0].start <= at:
                     accessible = masses[key]
             space = accessible - claimed[key]
+            if row is new:
+                # A backdated receipt may use only capacity still free at every
+                # later signed allocation on this path, even if another path has room.
+                committed = claimed[key]
+                for later in ordered[index + 1:]:
+                    amount_later = (later.get("path_allocations_kg") or {}).get(key, 0)
+                    if amount_later:
+                        committed += amount_later
+                        later_capacity = capacity(key, _time(later, "occurred_at"), _time(later, "known_at"))
+                        space = min(space, later_capacity - committed)
             amount = allocation.get(key, min(left, max(0, space)))
             if amount > space and amount:
                 raise HTTPException(422, "carrier_acceptance_precedes_shipment")
@@ -134,3 +149,66 @@ def verify_operation(inputs, decision, request, registered, shipment):
             path_debits[key][path.legs[0].origin] = amount
             debits[path.legs[0].origin] += amount
     return node, dict(assigned), dict(debits), path_debits
+
+def unaccepted_assignment(decision, lot_id, registered):
+    assigned = sum(a.kg for m in decision.plan.moves for a in m.assignments if a.lot == lot_id)
+    return assigned - sum(r["accepted_kg"] for r in registered if r.get("kind", "final") == "final")
+
+
+def verify_stock(bundle, related, event):
+    """Check stock at insertion and all later boundaries a backdated document can affect."""
+    known = _time(event, "known_at")
+    cuts = {known, *(r.known_at for r in bundle.receipts if r.lot == event["lot_id"] and r.known_at >= known),
+            *(_time(r, "known_at") for r in related if _time(r, "known_at") >= known)}
+    for cut in cuts:
+        try:
+            lot_states(with_executions(bundle, [*related, event], cut), cut)
+        except ValueError as exc:
+            raise HTTPException(409, "carrier_stock_insufficient") from exc
+
+
+def acceptance_limit(inputs, decision, bundle, related, lot_id, as_of, occurred_at, known_at=None):
+    """Maximum final receipt using only documents visible at the selected cutoff."""
+    shipment = next((d.shipment for d in inputs.manifest.demands if d.shipment.lot == lot_id), None)
+    if shipment is None:
+        raise HTTPException(422, "carrier_lot_not_in_decision")
+    known = known_at or max(occurred_at, as_of)
+    if known < occurred_at or min(as_of, occurred_at) < decision.as_of:
+        return 0
+    visible = with_executions(bundle, related, as_of)
+    balance = next((r for r in lot_states(visible, as_of) if r.lot_id == lot_id), None)
+    if balance is None:
+        return 0
+    registered = [r for r in related if r["decision_id"] == decision.id]
+    upper = min(balance.remaining_kg, unaccepted_assignment(decision, lot_id, registered))
+    # Reuse the write path for arrivals, intermediate stock and allocations to paths.
+    # Usually the entire upper bound fits. On constrained paths feasibility is monotone in kg.
+    documents = {r.act_id for r in visible.receipts}
+    probe_ref = "Предварительный расчёт"
+    while probe_ref in documents:
+        probe_ref += "·"
+
+    def fits(kg):
+        request = ExecutionRequest(decision_id=decision.id, lot_id=lot_id, accepted_kg=kg, occurred_at=occurred_at,
+                                   published_at=known, known_at=known, source_ref=probe_ref)
+        try:
+            node, _, debits, _ = verify_operation(inputs, decision, request, registered, shipment)
+            event = dict(request.model_dump(mode="json"), scenario_id=decision.scenario_id, node=node,
+                         debits_kg=debits, origin_node=next(iter(debits)) if len(debits) == 1 else None)
+            verify_stock(visible, related, event)
+        except HTTPException as error:
+            if error.detail not in ("carrier_acceptance_precedes_shipment", "carrier_stock_insufficient"):
+                raise
+            return False
+        return True
+
+    if upper <= 0 or fits(upper):
+        return max(upper, 0)
+    low, high = 0, upper - 1
+    while low < high:
+        middle = (low + high + 1) // 2
+        if fits(middle):
+            low = middle
+        else:
+            high = middle - 1
+    return low

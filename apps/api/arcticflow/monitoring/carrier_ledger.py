@@ -2,7 +2,7 @@ import json
 from datetime import UTC, datetime
 from hashlib import sha256
 
-from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String, Table, and_, or_, select, update
+from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String, Table, select, update
 from sqlalchemy.dialects.postgresql import insert as postgres_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
@@ -67,19 +67,10 @@ def read_record(connection, stage: str, identifier: str) -> dict | None:
     return connection.scalar(select(records.c.payload).where(records.c.stage == stage, records.c.id == identifier))
 
 
-def latest_event(connection, as_of: datetime, before_id: str | None = None) -> dict | None:
-    query = select(records.c.payload).where(records.c.stage == "event", records.c.known_at <= as_of)
-    if before_id is not None:
-        anchor = connection.execute(
-            select(records.c.known_at, records.c.created_at)
-            .where(records.c.stage == "event", records.c.id == before_id)
-        ).one()
-        query = query.where(or_(
-            records.c.known_at < anchor.known_at,
-            and_(records.c.known_at == anchor.known_at, records.c.created_at < anchor.created_at),
-            and_(records.c.known_at == anchor.known_at, records.c.created_at == anchor.created_at, records.c.id < before_id),
-        ))
-    return connection.scalar(query.order_by(records.c.known_at.desc(), records.c.created_at.desc(), records.c.id.desc()).limit(1))
+def sounding_events(connection, as_of: datetime) -> list[dict]:
+    r = records.c
+    return list(connection.scalars(select(r.payload).where(r.stage == "event", r.known_at <= as_of)
+                                   .order_by(r.known_at, r.created_at, r.id)))
 
 
 def executions(connection, as_of: datetime | None = None) -> list[dict]:

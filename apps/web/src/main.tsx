@@ -551,6 +551,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
         onCutoff={chooseCutoff}
         onOverview={() => go("dispatch")}
         onDiagnosis={() => go("diagnostics")}
+        onRefresh={() => setRetry(value => value + 1)}
         onAcceptance={(knownAt, lotId) => {
           if (Date.parse(knownAt) > Date.parse(asOf)) showCutoff(knownAt);
           setLot(lotId);

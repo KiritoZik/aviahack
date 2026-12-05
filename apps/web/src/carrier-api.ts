@@ -1,7 +1,7 @@
 import type { Action } from "./contracts";
 
 export const carrierPlanLabels = {
-  critical: "Приоритет критических грузов",
+  critical: "Критические обязательства",
   direct_cost: "Минимум прямых затрат",
   total_cost: "Минимум полной стоимости",
   baseline: "Исходный план",
@@ -16,9 +16,24 @@ export interface ObservationInput {
   depth_cm: number;
 }
 
+export interface ManualSoundingInput extends ObservationInput {
+  schema_version: 2;
+  segment: string;
+  validity: { start: string; end: string };
+}
+
+export interface SoundingReach {
+  segment: string;
+  start: string;
+  end: string;
+  trips: string[];
+}
+
 export interface CarrierEvent extends ObservationInput {
   id: string;
   segment: string;
+  schema_version?: 2;
+  validity?: ManualSoundingInput["validity"];
   origin_class: "synthetic";
   availability_basis: "replay_clock";
   received_at: string | null;
@@ -35,6 +50,8 @@ export interface Lot {
 }
 
 export interface CarrierLimit {
+  leg_start?: string;
+  leg_end?: string;
   segment: string;
   start: string;
   end: string;
@@ -215,6 +232,8 @@ const carrierErrors: Record<string, string> = {
   carrier_acceptance_precedes_decision: "Приёмка указана раньше среза решения.",
   carrier_acceptance_precedes_shipment: "К этому времени прибытие к получателю ещё не подтверждено. Укажите время после планового прибытия или приложите подтверждение досрочного прибытия.",
   carrier_document_already_imported: "Этот документ по партии уже есть в импортированных актах.",
+  carrier_event_conflict: "Промер с тем же участком, источником и временем уже зарегистрирован с другими данными.",
+  carrier_event_wrong_corridor: "Участок промера отсутствует в доступных маршрутах на выбранную дату.",
   carrier_execution_conflict: "Акт с таким документом уже зарегистрирован с другими данными.",
   carrier_manifest_already_assigned: "По этим партиям уже есть начатые или подтверждённые операции. Пересчитайте срез.",
   carrier_no_manifest_for_selection: "На этот срез нет манифеста общего рейса для выбранного получателя и груза.",

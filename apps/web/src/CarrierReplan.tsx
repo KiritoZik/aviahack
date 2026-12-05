@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { CarrierRequestError, carrierPlanLabels, carrierRequest, decisionUrl, getStoredReplay, readCarrierToken, saveCarrierToken } from "./carrier-api";
-import type { Acceptance, Calculation, CarrierLimit, CarrierLink, Decision, Demo, ObservationInput, Plan, PlanKind, PlanningJob, PlanningRun, Preview, WorkingResult } from "./carrier-api";
+import type { Acceptance, Calculation, CarrierLimit, CarrierLink, Decision, Demo, ManualSoundingInput, ObservationInput, Plan, PlanKind, PlanningJob, PlanningRun, Preview, SoundingReach, WorkingResult } from "./carrier-api";
 import { Contingency } from "./Contingency";
 import type { Snapshot } from "./contracts";
 import { LotExecution, selectedLotState } from "./LotExecution";
@@ -33,13 +33,115 @@ function localClock(value?: string | null) {
   return value ? new Date(value).toISOString().slice(0, 19) : undefined;
 }
 
-function SourceFields({ observation, time }: { observation?: ObservationInput; time?: string | null }) {
+function SourceFields({ observation, time, onTime, onKnown }: { observation?: Omit<ObservationInput, "depth_cm">; time?: string | null; onTime?: (value: string) => void; onKnown?: (value: string) => void }) {
   return <>
-    <label className="carrier-replan-field">{observation ? "Время промера, UTC" : "Время приёмки, UTC"}<input name={observation ? "observed_at" : "occurred_at"} type="datetime-local" step="1" defaultValue={localClock(observation?.observed_at ?? time)} required/></label>
+    <label className="carrier-replan-field">{observation ? "Время промера, UTC" : "Время приёмки, UTC"}<input name={observation ? "observed_at" : "occurred_at"} type="datetime-local" step="1" defaultValue={localClock(observation?.observed_at ?? time)} onChange={event => onTime?.(event.target.value)} required/></label>
     <label className="carrier-replan-field">Опубликовано, UTC<input name="published_at" type="datetime-local" step="1" defaultValue={localClock(observation?.published_at ?? time)} required/></label>
-    <label className="carrier-replan-field">Доступно с, UTC<input name="known_at" type="datetime-local" step="1" defaultValue={localClock(observation?.known_at ?? time)} required/></label>
+    <label className="carrier-replan-field">Доступно с, UTC<input name="known_at" type="datetime-local" step="1" defaultValue={localClock(observation?.known_at ?? time)} onChange={event => onKnown?.(event.target.value)} required/></label>
     <label className="carrier-replan-field">{observation ? "Источник промера" : "Источник или номер акта"}<input name="source_ref" maxLength={500} defaultValue={observation?.source_ref} required/></label>
   </>;
+}
+
+function ReceiptFields({ decision, lotId, token, asOf, saving, refresh }: {
+  decision: Decision; lotId: string; token: string; asOf: string; saving: boolean; refresh: number;
+}) {
+  const planned = decision.plan.acceptance_at;
+  const initialTime = planned && Date.parse(planned) > Date.parse(asOf) ? planned : asOf;
+  const [clock, setClock] = useState(localClock(initialTime) ?? "");
+  const [known, setKnown] = useState(localClock(initialTime) ?? "");
+  const dates = clock + "/" + known;
+  const [result, setResult] = useState<{ dates: string; kg?: number; error?: string }>();
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (!clock || !known) return;
+    const controller = new AbortController();
+    const query = new URLSearchParams({ as_of: asOf, occurred_at: new Date(clock + "Z").toISOString(), lot_id: lotId, known_at: new Date(known + "Z").toISOString() });
+    carrierRequest<number>(`/decisions/${encodeURIComponent(decision.id)}/acceptance-limit?${query}`, token, undefined, controller.signal)
+      .then(kg => { if (!controller.signal.aborted) setResult({ dates, kg }); })
+      .catch(error => { if (!controller.signal.aborted) setResult({ dates, error: message(error) }); });
+    return () => controller.abort();
+  }, [decision.id, token, lotId, asOf, clock, known, dates, retry, refresh]);
+  const current = result?.dates === dates ? result : undefined;
+  return <>
+    <label className="carrier-replan-field">Принято, кг<input name="accepted_kg" type="number" min="1" max={current?.kg} step="1" required/></label>
+    <SourceFields time={initialTime} onTime={setClock} onKnown={setKnown}/>
+    <div className="carrier-replan-actions carrier-replan-wide">
+      <button className="button primary" disabled={!current?.kg || saving} type="submit">{saving ? "Запись…" : "Записать приёмку"}</button>
+      {current?.error ? <span role="alert">{current.error} <button type="button" onClick={() => setRetry(i => i + 1)}>Проверить предел</button></span>
+        : <span role="status">{current?.kg == null ? "Проверка допустимого количества…" : `По документам на срезе можно принять ${tonnes(current.kg)}`}</span>}
+    </div>
+  </>;
+}
+
+function ManualSoundingForm({ scenarioId, asOf, demo, disabled, onSubmit, onError }: {
+  scenarioId: string; asOf: string; demo?: ObservationInput; disabled: boolean;
+  onSubmit: (observation: ManualSoundingInput) => void; onError: (message: string) => void;
+}) {
+  const [reaches, setReaches] = useState<SoundingReach[]>();
+  const [failure, setFailure] = useState("");
+  const [reload, setReload] = useState(0);
+  const [receiptNumber, setReceiptNumber] = useState(0);
+  const [segment, setSegment] = useState("");
+  const reach = reaches?.find(item => item.segment === segment) ?? reaches?.[0];
+  const initial = demo ?? { observed_at: asOf, published_at: asOf, known_at: asOf, source_ref: "" };
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({ scenario_id: scenarioId, as_of: asOf });
+    carrierRequest<{ reaches: SoundingReach[] }>(`/sounding-reaches?${params}`, undefined, undefined, controller.signal)
+      .then(result => {
+        if (!controller.signal.aborted) setReaches(result.reaches);
+      }).catch(error => {
+        if (!controller.signal.aborted) setFailure(message(error));
+      });
+    return () => controller.abort();
+  }, [scenarioId, asOf, reload]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    try {
+      const { occurred_at: observed_at, ...source } = sourceDates(form, "observed_at");
+      const depth_cm = Number(value(form, "depth_cm"));
+      const start = utc(value(form, "valid_from"));
+      const end = utc(value(form, "valid_until"));
+      if (!value(form, "depth_cm") || !Number.isFinite(depth_cm) || depth_cm < 0 || depth_cm > 1000) {
+        throw new Error("Укажите глубину в сантиметрах.");
+      }
+      if (!start || !end || start < observed_at || end <= start) {
+        throw new Error("Период действия должен начаться не раньше измерения и иметь более позднее окончание.");
+      }
+      if (reach) onSubmit({ schema_version: 2, segment: reach.segment, validity: { start, end }, observed_at, ...source, depth_cm });
+    } catch (error) {
+      onError(message(error));
+    }
+  }
+
+  return <details className="carrier-replan-disclosure">
+    <summary>Добавить учебный промер</summary>
+    {failure && <p role="alert" className="inline-error">{failure} <button type="button" className="small-button" onClick={() => {
+      setFailure("");
+      setReload(value => value + 1);
+    }}>Повторить загрузку участков</button></p>}
+    {!reaches && !failure && <p className="carrier-replan-context" role="status">Загружаем участки…</p>}
+    {reaches?.length === 0 && <p className="carrier-replan-context">На этом срезе участки манифеста ещё недоступны.</p>}
+    {reach && <form className="carrier-replan-block" onSubmit={submit}>
+      <fieldset className="carrier-replan-form" disabled={disabled}>
+        <label className="carrier-replan-field">Участок<select name="segment" value={reach.segment} onChange={event => setSegment(event.target.value)} required>
+          {reaches?.map(item => <option key={item.segment} value={item.segment}>
+            {item.segment.startsWith("demo-") ? `${item.trips[0]} · ${item.segment}` : item.segment}
+          </option>)}
+        </select></label>
+        <label className="carrier-replan-field">Новая глубина, см<input name="depth_cm" type="number" min="0" max="1000" step="any" defaultValue={demo?.depth_cm} required/></label>
+        <SourceFields observation={initial}/>
+        <label className="carrier-replan-field">Действует с, UTC<input name="valid_from" type="datetime-local" step="1" defaultValue={localClock(initial.observed_at)} required/></label>
+        <label className="carrier-replan-field">Действует до, UTC<input key={reach.segment} name="valid_until" type="datetime-local" step="1"
+          defaultValue={Date.parse(reach.end) > Date.parse(initial.observed_at) ? localClock(reach.end) : undefined} required/></label>
+        <p className="carrier-replan-context carrier-replan-wide">По расписанию переходы на участке проходят с {stamp(reach.start)} по {stamp(reach.end)}. Время окончания в период действия не входит.</p>
+        <div className="carrier-replan-actions carrier-replan-wide"><button className="button primary" type="submit">Записать промер и рассчитать</button></div>
+      </fieldset>
+    </form>}
+  </details>;
 }
 
 function displayTime(time: string | null) {
@@ -51,6 +153,7 @@ const metrics = [
   { label: "Дефицит I категории", value: (plan: Plan) => tonnes(plan.critical_shortfall_kg) },
   { label: "Общий остаток", value: (plan: Plan) => tonnes(plan.remaining_kg) },
   { label: "Прямые затраты", value: (plan: Plan) => <>{rub(plan.direct_cost_rub)}{Boolean(plan.retained_moves?.length) && <small>Новые рейсы</small>}</> },
+  { label: "Последствия остатка", value: (plan: Plan) => plan.shortfall_cost_rub == null ? "Нет данных" : rub(plan.shortfall_cost_rub) },
   { label: "Полные затраты", value: (plan: Plan) => rub(plan.total_cost_rub) },
   { label: "Крайний старт", value: (plan: Plan) => displayTime(plan.latest_start) },
   { label: "Последняя приёмка", value: (plan: Plan) => displayTime(plan.acceptance_at ?? null) },
@@ -132,6 +235,7 @@ function Assignments({ plan }: { plan: Plan }) {
       </li>)}</ol>}
       {Boolean(move.leg_limits?.length) && <details className="carrier-replan-disclosure">
         <summary>Ограничения для этой загрузки</summary>
+        <p>При загрузке {tonnes(move.booked_kg ?? move.kg)} · осадка {number.format(move.draft_cm)} см</p>
         <LegLimits limits={move.leg_limits ?? []}/>
       </details>}
     </li>)}
@@ -182,7 +286,6 @@ function Comparison({ result, plan, lot, onLot, onStrategy, canChoose }: {
   const titleId = useId();
   const { event, before, after } = result.preview;
   const trips = after.trips.filter(trip => trip.reasons.length > 0 || trip.leg_limits?.length || trip.event_source_ref);
-  const previous = before.trips.find(trip => trip.depth_cm !== null && trip.event_source_ref !== null);
   const beforePlan = selectedPlan(before, plan.strategy);
   const whenBefore = event ? "До промера" : "Исходное сравнение";
   const whenAfter = event ? "После промера" : "На закреплённом срезе";
@@ -190,16 +293,18 @@ function Comparison({ result, plan, lot, onLot, onStrategy, canChoose }: {
   const showUnknown = after.status === "conditional";
   const isOriginal = plan.strategy === "baseline";
   const moreKg = plan.delivered_kg - after.baseline.delivered_kg;
-  const savedRub = after.baseline.total_cost_rub - plan.total_cost_rub;
+  const effect = after.effects?.find(row => row.strategy === plan.strategy);
+  const savedRub = effect?.modeled_effect_rub ?? 0;
   const summary = !showUnknown && !isOriginal && moreKg > 0
     ? `Ещё ${tonnes(moreKg)} к сроку${savedRub > 0 ? ` · полные затраты ниже на ${rub(savedRub)}` : ""}`
-    : changes[after.status];
+    : after.status === "proposal" || after.status === "partial"
+      ? plan.remaining_kg ? `Остаётся ${tonnes(plan.remaining_kg)}` : changes.proposal
+      : changes[after.status];
   const columns = [
     { heading: whenBefore, caption: isOriginal ? "Исходный план" : "Выбранная политика", plan: before.status === "conditional" ? undefined : beforePlan },
     { heading: whenAfter, caption: isOriginal ? "Исходный план" : "Выбранная политика", plan: showUnknown ? undefined : plan },
   ];
   const equalVolume = after.same_volume_plans ?? [];
-  const effect = after.effects?.find(row => row.strategy === plan.strategy);
   const scenarios = plan.scenario_costs ?? [];
   const scenarioWeight = scenarios.reduce((sum, item) => sum + item.weight, 0);
   return <section className="panel carrier-replan-card carrier-replan-results" aria-labelledby={titleId}>
@@ -210,9 +315,15 @@ function Comparison({ result, plan, lot, onLot, onStrategy, canChoose }: {
         if (strategy) onStrategy(strategy);
       }}>{[...after.plans, after.baseline].map(item => <option key={item.strategy} value={item.strategy}>{planLabel(item.strategy)}</option>)}</select></label>}
     </div>
+    {plan.strategy !== "baseline" && <p className="carrier-replan-context">
+      Сначала обеспечиваются защищённые приоритеты. {plan.strategy === "critical"
+        ? "Далее выбирается наибольшая масса к сроку по очереди приоритетов."
+        : plan.strategy === "direct_cost" ? "Далее выбираются наименьшие прямые расходы."
+        : "Далее выбирается минимум прямых расходов и взвешенных последствий остатка."}
+    </p>}
     <div className="carrier-replan-event">
       <Icon name="waves" size={17}/>
-      {event ? <><span>Глубина <strong>{previous?.depth_cm != null && `${number.format(previous.depth_cm)} → `}{number.format(event.depth_cm)} см</strong></span><span>Доступно с {displayTime(event.known_at)}</span></>
+      {event ? <><span>Промер · {event.segment} · <strong>{number.format(event.depth_cm)} см</strong></span><span>Доступно с {displayTime(event.known_at)}</span></>
         : <span>Условия на {displayTime(result.preview.as_of)}</span>}
     </div>
     <div className="carrier-replan-outcomes">
@@ -221,7 +332,7 @@ function Comparison({ result, plan, lot, onLot, onStrategy, canChoose }: {
     </div>
     <div className="carrier-replan-disclosures">
       <details className="carrier-replan-disclosure" open>
-        <summary><Icon name="ship" size={17}/>Рейсы и партии<span>{plan.moves.length ? `${plan.moves.length} ${plan.moves.length === 1 ? "рейс" : "рейса"}` : "Без назначений"}</span></summary>
+        <summary><Icon name="ship" size={17}/>Рейсы и партии<span>{plan.moves.length || plan.retained_moves?.length ? [plan.moves.length && `Новые: ${plan.moves.length}`, plan.retained_moves?.length && `Сохранённые: ${plan.retained_moves.length}`].filter(Boolean).join(" · ") : "Без назначений"}</span></summary>
         <AffectedLots before={after.baseline} after={plan} lot={lot} onLot={onLot}/>
         <Assignments plan={plan}/>
       </details>
@@ -250,6 +361,7 @@ function Comparison({ result, plan, lot, onLot, onStrategy, canChoose }: {
         <summary><Icon name="layers" size={17}/>Источники и ограничения по участкам</summary>
         {event && <dl className="carrier-replan-detail">
           <div><dt>Участок</dt><dd>{event.segment}</dd></div>
+          {event.validity && <div><dt>Период действия</dt><dd>{displayTime(event.validity.start)} — {displayTime(event.validity.end)}</dd></div>}
           <div><dt>Измерено</dt><dd>{displayTime(event.observed_at)}</dd></div>
           <div><dt>Опубликовано</dt><dd>{displayTime(event.published_at)}</dd></div>
           <div><dt>Срез расчёта</dt><dd>{displayTime(result.preview.as_of)}</dd></div>
@@ -262,7 +374,7 @@ function Comparison({ result, plan, lot, onLot, onStrategy, canChoose }: {
           <p><strong>{trip.label}</strong> · {trip.max_kg === null ? "Предел пути по массе неизвестен" : `Предел пути по массе ${tonnes(trip.max_kg)}`}</p>
           <ul className="carrier-replan-reasons">{trip.reasons.map((reason, index) => <li key={`${reason}-${index}`}>{reason}</li>)}</ul>
           {trip.event_source_ref && <SourceLink source={trip.event_source_ref}/>}
-          {Boolean(trip.leg_limits?.length) && <LegLimits limits={trip.leg_limits ?? []}/>}
+          {Boolean(trip.leg_limits?.length) && <><p>Требуемая глубина и запас для порожнего судна · 0 т</p><LegLimits limits={trip.leg_limits ?? []}/></>}
         </div>)}
         {after.search && <p className="carrier-replan-context">Перебрано вариантов загрузки: {number.format(after.search.enumerated)}. Шаг {number.format(after.search.loading_unit_kg)} кг.</p>}
       </details>
@@ -286,6 +398,7 @@ type CarrierProps = {
   onOverview: () => void;
   onDiagnosis: () => void;
   onAcceptance: (knownAt: string, lot: string) => void;
+  onRefresh: () => void;
 };
 
 function message(error: unknown) {
@@ -311,7 +424,7 @@ async function loadRun(runId: string, token: string, signal: AbortSignal, onJob:
 
 export function CarrierReplan({
   scenarioId, basin, point, pointLabel, cargo, asOf, snapshot, lot, link,
-  onLot, onLink, onCutoff, onOverview, onDiagnosis, onAcceptance,
+  onLot, onLink, onCutoff, onOverview, onDiagnosis, onAcceptance, onRefresh,
 }: CarrierProps) {
   const titleId = useId();
   const isYana = scenarioId === yanaId;
@@ -329,6 +442,7 @@ export function CarrierReplan({
   const [savedDecision, setSavedDecision] = useState<Decision>();
   const [execution, setExecution] = useState<{ decisionId: string; asOf: string; items: Acceptance[] }>();
   const [reload, setReload] = useState(0);
+  const [receiptNumber, setReceiptNumber] = useState(0);
   const [job, setJob] = useState<PlanningJob>();
   const [readError, setReadError] = useState<{ id: string; message: string }>();
   const [executionError, setExecutionError] = useState<{ id: string; asOf: string; message: string }>();
@@ -350,20 +464,13 @@ export function CarrierReplan({
     && snapshot.lot_states?.some(row => row.point === point && row.cargo === cargo));
   const scope = `${scenarioId}/${point}/${cargo}/${asOf}`;
   const showExample = exampleScope === scope;
-  const displayExample = isYana && (showExample || !link && Date.parse(demo?.as_of ?? "") === Date.parse(asOf));
+  const displayExample = isYana && !linkedDecisionId && (showExample || !link && Date.parse(demo?.as_of ?? "") === Date.parse(asOf));
   const preview = displayExample ? example : run?.preview;
   const runAtCutoff = run && Date.parse(run.preview.as_of) === Date.parse(asOf);
   const selectedStrategy = preview === run?.preview ? decision?.strategy ?? workStrategy : exampleStrategy;
   const plan = preview && (selectedPlan(preview.after, selectedStrategy) ?? preview.after.plans[0] ?? preview.after.baseline);
-  const assignedByLot = new Map<string, number>();
-  for (const move of decision?.plan.moves ?? []) {
-    for (const assignment of move.assignments) {
-      assignedByLot.set(assignment.lot, (assignedByLot.get(assignment.lot) ?? 0) + assignment.kg);
-    }
-  }
-  const remainingForAcceptance = (lotId: string) => (assignedByLot.get(lotId) ?? 0) - (facts ?? []).reduce((sum, fact) =>
-    sum + (fact.lot_id === lotId && (!fact.kind || fact.kind === "final") ? fact.accepted_kg : 0), 0);
-  const lotsForAcceptance = decision?.plan.rows.filter(row => remainingForAcceptance(row.lot) > 0) ?? [];
+  const lotsForAcceptance = decision?.plan.rows.filter(row =>
+    decision.plan.moves.some(move => move.assignments.some(assignment => assignment.lot === row.lot && assignment.kg > 0))) ?? [];
   const focusedLot = lot ?? (snapshot ? selectedLotState(snapshot)?.lot_id : undefined);
   const selectedLot = focusedLot ? lotsForAcceptance.find(row => row.lot === focusedLot) : undefined;
 
@@ -451,7 +558,13 @@ export function CarrierReplan({
     try {
       await request(controller.signal);
     } catch (failure) {
-      if (!controller.signal.aborted) setError(message(failure));
+      if (!controller.signal.aborted) {
+        setError(message(failure));
+        if (action === "acceptance" && failure instanceof CarrierRequestError) {
+          setReload(i => i + 1);
+          onRefresh();
+        }
+      }
     } finally {
       if (mutation.current === controller) mutation.current = null;
       if (!controller.signal.aborted || mutation.current === null) setBusy(undefined);
@@ -469,14 +582,14 @@ export function CarrierReplan({
     });
   }
 
-  function calculate(observation?: ObservationInput) {
+  function calculate(observation?: ManualSoundingInput) {
     if (!token || !canCalculate) return;
     void perform("calculate", async signal => {
       if (observation && Date.parse(observation.known_at) > Date.parse(asOf)) {
         throw new Error("Этот промер станет доступен после выбранного среза. Выберите более позднее время.");
       }
-      const event_id = observation ? (await carrierRequest<{ id: string }>("/events", token, observation, signal)).id : undefined;
-      const saved = await carrierRequest<{ id: string }>("/snapshots", token, { scenario_id: scenarioId, point, cargo, as_of: asOf, event_id }, signal);
+      if (observation) await carrierRequest("/events", token, observation, signal);
+      const saved = await carrierRequest<{ id: string }>("/snapshots", token, { scenario_id: scenarioId, point, cargo, as_of: asOf }, signal);
       const job = await carrierRequest<PlanningJob>("/jobs", token, { snapshot_id: saved.id }, signal);
       setJob(job);
       setWorkStrategy("critical");
@@ -489,17 +602,13 @@ export function CarrierReplan({
     });
   }
 
-  function recordObservation(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    try {
-      const { occurred_at: observed_at, ...source } = sourceDates(form, "observed_at");
-      const depth_cm = Number(value(form, "depth_cm"));
-      if (!value(form, "depth_cm") || !Number.isFinite(depth_cm) || depth_cm < 0 || depth_cm > 1000) throw new Error("Укажите глубину в сантиметрах.");
-      calculate({ observed_at, ...source, depth_cm });
-    } catch (failure) {
-      setError(message(failure));
-    }
+  function retryCalculation() {
+    if (!linkedRunId || !token) return;
+    void perform("calculate", async signal => {
+      const updated = await carrierRequest<PlanningJob>(`/jobs/${encodeURIComponent(linkedRunId)}/retry`, token, {}, signal);
+      setJob(updated);
+      setReload(value => value + 1);
+    });
   }
 
   function recordDecision(event: FormEvent<HTMLFormElement>) {
@@ -530,7 +639,8 @@ export function CarrierReplan({
       }, signal);
       const updatedAsOf = Date.parse(fact.known_at) > Date.parse(asOf) ? fact.known_at : asOf;
       setExecution({ decisionId: decision.id, asOf: updatedAsOf, items: [...facts.filter(item => item.id !== fact.id), fact] });
-      formElement.reset();
+      setReload(i => i + 1);
+      setReceiptNumber(i => i + 1);
       onAcceptance(fact.known_at, fact.lot_id);
       setStatus("Конечная приёмка записана. Обновлён факт исполнения.");
     });
@@ -594,21 +704,16 @@ export function CarrierReplan({
           setReadError(undefined);
         }}>Закрыть доступ</button>
       </div>}
-      {token && isYana && demo && !decision && <details className="carrier-replan-disclosure">
-        <summary>Добавить учебный промер</summary>
-        {!previewAtCutoff && <p className="carrier-replan-context">
-          Промер доступен с {stamp(demo.observation.known_at)}. <button className="small-button" type="button" onClick={() => onCutoff(demo.observation.known_at)}>Открыть этот срез</button>
-        </p>}
-        <form className="carrier-replan-block" onSubmit={recordObservation}>
-          <fieldset className="carrier-replan-form" disabled={Boolean(busy) || resolving}>
-            <label className="carrier-replan-field">Новая глубина, см<input name="depth_cm" type="number" min="0" max="1000" step="any" defaultValue={demo.observation.depth_cm} required/></label>
-            <SourceFields observation={demo.observation}/>
-            <div className="carrier-replan-actions carrier-replan-wide"><button className="button primary" type="submit" disabled={!canCalculate || !previewAtCutoff}>Записать промер и рассчитать</button></div>
-          </fieldset>
-        </form>
-      </details>}
+      {token && canCalculate && (!isYana || demo || demoError) && <ManualSoundingForm
+        key={`${scenarioId}/${asOf}`}
+        scenarioId={scenarioId} asOf={asOf}
+        demo={isYana && Date.parse(demo?.as_of ?? "") === Date.parse(asOf) ? demo?.observation : undefined}
+        disabled={Boolean(busy) || resolving} onSubmit={calculate} onError={setError}/>}
       {resolving && <p className="carrier-replan-context" role="status">{job?.id === linkedRunId && job?.status === "queued" ? "Расчёт в очереди…" : "Загрузка расчёта…"}</p>}
-      {readError?.id === linkedRecordId && readError && <p role="alert" className="inline-error">{readError.message} <button type="button" className="small-button" onClick={() => setReload(value => value + 1)}>Повторить загрузку</button></p>}
+      {readError?.id === linkedRecordId && readError && <p role="alert" className="inline-error">{readError.message} {job?.id === linkedRunId && job?.status === "failed"
+        ? <button type="button" className="small-button" disabled={Boolean(busy)} onClick={retryCalculation}>Повторить расчёт на этом снимке</button>
+        : <button type="button" className="small-button" onClick={() => setReload(value => value + 1)}>Повторить загрузку</button>}</p>}
+      {job?.id === linkedRunId && job?.status === "succeeded" && job.error && <p>Причина предыдущего сбоя: {job.error}</p>}
       {decision && <p className="carrier-replan-context"><strong>{planLabel(decision.strategy)}</strong> · {decision.reason} · срез {stamp(decision.as_of)}</p>}
       {link?.previousDecision && <a className="small-button" href={decisionUrl(link.previousDecision, scenarioId, asOf, point, cargo, lot)}>Открыть предыдущее решение и акты</a>}
       {link && <details className="carrier-replan-disclosure carrier-replan-identifiers">
@@ -662,11 +767,10 @@ export function CarrierReplan({
         : selectedLot ? <form onSubmit={recordAcceptance}>
           <fieldset className="carrier-replan-form" disabled={Boolean(busy)}>
             <label className="carrier-replan-field">Партия<select name="lot_id" value={selectedLot.lot} onChange={event => onLot(event.target.value)}>{lotsForAcceptance.map(row => <option value={row.lot} key={row.lot}>{row.cargo_label}</option>)}</select></label>
-            <label className="carrier-replan-field">Принято, кг<input name="accepted_kg" type="number" min="1" max={remainingForAcceptance(selectedLot.lot)} step="1" required/></label>
-            <SourceFields time={decision.plan.acceptance_at}/>
-            <div className="carrier-replan-actions carrier-replan-wide"><button className="button primary" type="submit">{busy === "acceptance" ? "Запись…" : "Записать приёмку"}</button></div>
+            <ReceiptFields key={`${decision.id}/${asOf}/${selectedLot.lot}/${receiptNumber}`} decision={decision} lotId={selectedLot.lot} token={token}
+              asOf={asOf} saving={busy === "acceptance"} refresh={reload}/>
           </fieldset>
-        </form> : <p className="carrier-replan-status">{focusedLot && !assignedByLot.has(focusedLot)
+        </form> : <p className="carrier-replan-status">{focusedLot && !lotsForAcceptance.some(row => row.lot === focusedLot)
           ? "В сохранённом решении для выбранной партии нет назначенного объёма."
           : !lotsForAcceptance.length ? "Весь объём назначений принят." : "Объём по выбранной партии принят. Для записи выберите партию с остатком."}</p>}
       {Boolean(facts?.length) && <ul className="carrier-replan-facts" aria-label="Операции по решению">{facts?.map(fact => <li key={fact.id}>

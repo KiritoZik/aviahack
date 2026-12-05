@@ -147,6 +147,7 @@ def water_conditions(
                 known_at=depth_known_at or bundle.known_at,
                 source_ref=f"{bundle.id} · учебный паспорт плеча {leg.segment}",
                 depth_cm=leg.depth_m * 100 if leg.depth_m is not None else None,
+                passport_depth=True,
                 status="scenario" if leg.depth_m is not None else "unknown",
                 note=(
                     "Глубина из учебного паспорта плеча."

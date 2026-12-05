@@ -194,6 +194,138 @@ class CarrierApiTests(unittest.TestCase):
             frozen = self.expect(self.client.get(endpoint, params=params | {"snapshot_id": captured["id"]}))
             self.assertEqual(soundings(frozen), soundings(current))
 
+    def test_manual_sounding_uses_its_reach_validity_and_cutoff(self):
+        import json
+        from arcticflow.api import decisions
+        from arcticflow.monitoring import carrier_ledger as ledger
+
+        fixture = json.loads((ROOT / "data/fixtures/indigirka-carrier-sounding.json").read_text())
+        observation = fixture.pop("observation")
+        scenario_id = fixture.pop("scenario_id")
+        cutoff = observation["known_at"]
+        early = "2026-09-21T23:59:59Z"
+        reaches = self.expect(self.client.get(BASE + "/sounding-reaches", params={"scenario_id": scenario_id, "as_of": cutoff}))
+        self.assertIn(observation["segment"], {reach["segment"] for reach in reaches["reaches"]})
+        self.assertNotIn("demo-berth", {reach["segment"] for reach in reaches["reaches"]})
+        self.post("/events", observation | {"segment": "demo-berth"}, 422)
+        self.post("/events", observation | {"validity": {"start": cutoff, "end": cutoff}}, 422)
+        self.post("/events", observation | {"validity": {"start": early, "end": cutoff},
+                                            "observed_at": cutoff, "published_at": cutoff}, 422)
+        event = self.post("/events", observation)
+        self.assertEqual(self.post("/events", observation), event)
+        self.post("/events", observation | {"depth_cm": 176}, 409)
+        self.assertEqual(event["validity"], observation["validity"])
+        self.assertEqual(event["schema_version"], 2)
+
+        with self.engine.connect() as conn:
+            queued = [ledger.read_record(conn, "snapshot", sid) for sid in conn.scalars(select(ledger.jobs.c.snapshot_id))]
+            self.assertEqual([row["scenario_id"] for row in queued], [scenario_id])
+            self.assertEqual(queued[0]["event_id"], event["id"])
+            self.assertEqual(queued[0]["after_input"]["events"][0]["validity"], observation["validity"])
+
+        self.post("/snapshots", {"event_id": event["id"], "as_of": cutoff}, 422)
+        self.assertIsNone(self.snapshot(cutoff)["event_id"])
+        old = self.post("/snapshots", {"scenario_id": scenario_id, "as_of": early, "event_id": event["id"]})
+        self.assertIsNone(old["event_id"])
+        view = self.post("/snapshots", {"scenario_id": scenario_id, "as_of": cutoff, **fixture})
+        result = self.planning_run(view)["preview"]
+        self.assertEqual(result["event"]["id"], event["id"])
+
+        def route_depths(calculation):
+            return {limit["segment"]: limit for trip in calculation["trips"] for limit in trip["leg_limits"]
+                    if limit["limit_kind"] == "depth"}
+        self.assertIsNone(route_depths(result["before"])[observation["segment"]]["depth_cm"])
+        depths = route_depths(result["after"])
+        self.assertEqual(depths[observation["segment"]]["depth_cm"], 175)
+        self.assertEqual(depths[observation["segment"]]["source_ref"], observation["source_ref"])
+        self.assertEqual(depths["demo-shallow"]["depth_cm"], 180)
+
+        latter = self.post("/events", observation | {
+            "segment": "demo-main-channel", "source_ref": "Второй промер", "depth_cm": 120,
+            "known_at": "2026-09-22T00:00:01Z",
+            "validity": {"start": "2026-09-25T00:00:00Z", "end": "2026-09-26T12:00:00Z"},
+        })
+        new = self.post("/snapshots", {"scenario_id": scenario_id, "as_of": latter["known_at"], **fixture})
+        self.assertEqual((new["event_id"], new["prior_event_id"]), (latter["id"], event["id"]))
+        latest = self.planning_run(new)["preview"]
+        self.assertEqual(route_depths(latest["after"])[observation["segment"]]["depth_cm"], 175)
+        self.assertEqual(route_depths(latest["after"])["demo-main-channel"]["depth_cm"], 120)
+        self.assertEqual(self.planning_run(view)["preview"], result)
+
+        with patch.object(decisions, "engine", self.engine):
+            url = f"/api/v1/scenarios/{scenario_id}/snapshot"
+            def observations(at):
+                report = self.expect(self.client.get(url, params=fixture | {"as_of": at}))
+                return [item for item in report["evidence"] if item["measure"] == "dispatcher_sounding_depth"]
+            self.assertEqual(observations(early), [])
+            captured, = observations(cutoff)
+            self.assertEqual(captured["period"], observation["validity"])
+            self.assertEqual(captured["observed_at"], observation["observed_at"])
+            self.assertEqual(len(observations(latter["known_at"])), 2)
+
+    def test_manual_sounding_can_precede_manifest(self):
+        from arcticflow.monitoring import carrier_ledger as ledger
+
+        scenario = "yana-food-v2"
+        segment = self.demo["preview"]["event"]["segment"]
+        early = "2026-09-21T23:59:59Z"
+        ready = "2026-09-22T00:00:00Z"
+        observation = self.observation | {
+            "schema_version": 2, "segment": segment, "source_ref": "Промер до публикации манифеста",
+            "observed_at": "2026-09-21T23:00:00Z", "published_at": "2026-09-21T23:30:00Z", "known_at": early,
+            "validity": {"start": "2026-09-23T00:00:00Z", "end": "2026-09-24T06:00:00Z"},
+        }
+        saved = self.post("/events", observation)
+        self.assertEqual(self.post("/events", observation), saved)
+        with self.engine.connect() as conn:
+            self.assertEqual(list(conn.scalars(select(ledger.jobs.c.id))), [])
+        early_response = self.post("/snapshots", {"scenario_id": scenario, "as_of": early}, 422)
+        self.assertIn("Манифест перевозчика", early_response["detail"])
+        frozen = self.snapshot(ready)
+        self.assertEqual(frozen["event_id"], saved["id"])
+        run = self.planning_run(frozen)
+        self.assertEqual(run["preview"]["event"], saved)
+        preview = self.expect(self.client.post(BASE + "/preview", params={"as_of": ready}, json=observation))
+        self.assertEqual(preview["event"]["id"], saved["id"])
+
+    def test_manual_preview_uses_all_visible_documents_at_cutoff(self):
+        import json
+
+        fixture = json.loads((ROOT / "data/fixtures/indigirka-carrier-sounding.json").read_text())
+        first = fixture["observation"]
+        event = self.post("/events", first)
+        later = first | {
+            "segment": "demo-main-channel", "source_ref": "Промер основного участка", "depth_cm": 120,
+            "known_at": "2026-09-22T00:00:01Z",
+            "validity": {"start": "2026-09-25T00:00:00Z", "end": "2026-09-26T12:00:00Z"},
+        }
+        self.post("/events", later)
+        future = first | {
+            "segment": "demo-feeder", "source_ref": "Поздний промер подхода", "depth_cm": 80,
+            "known_at": "2026-09-22T00:00:02Z",
+            "validity": {"start": "2026-09-24T00:00:00Z", "end": "2026-09-24T12:00:00Z"},
+        }
+        self.post("/events", future)
+
+        def depths(calculation):
+            return {limit["segment"]: limit["depth_cm"] for trip in calculation["trips"] for limit in trip["leg_limits"]
+                    if limit["limit_kind"] == "depth"}
+        params = {"scenario_id": fixture["scenario_id"], "as_of": later["known_at"]}
+        preview = self.expect(self.client.post(BASE + "/preview", params=params, json=first))
+        self.assertEqual(preview["event"]["id"], event["id"])
+        self.assertEqual(depths(preview["before"])["demo-main-channel"], 120)
+        self.assertEqual(depths(preview["before"])["demo-feeder"], 180)
+        self.assertIsNone(depths(preview["before"])[first["segment"]])
+        self.assertEqual(depths(preview["after"]), depths(preview["before"]) | {first["segment"]: first["depth_cm"]})
+
+        reference = self.expect(self.client.post(BASE + "/preview", params=params | {"reference": True}, json=first))
+        self.assertEqual(depths(reference["before"])["demo-main-channel"], 180)
+        self.assertEqual(depths(reference["after"])[first["segment"]], first["depth_cm"])
+        hidden = self.expect(self.client.post(BASE + "/preview", params=params, json=future))
+        self.assertIsNone(hidden["event"])
+        self.assertEqual(hidden["before"], hidden["after"])
+        self.assertEqual(depths(hidden["before"]), depths(preview["after"]))
+
     def test_event_and_booking_schedule_every_related_manifest(self):
         import json
         import shutil

@@ -32,15 +32,16 @@ import json, sys
 paths = json.load(sys.stdin)["paths"]
 pilot = "/api/v1/scenarios/{scenario_id}/pilot-log"
 carrier = "/api/v1/carrier/"
-protected_writes = {carrier + part for part in ("events", "snapshots", "jobs", "planning-runs", "decisions", "execution-events")}
-assert {"/api/v1/scenarios", pilot, carrier + "demo", carrier + "preview", carrier + "planning-runs/{run_id}"} <= paths.keys()
+protected_writes = {carrier + part for part in ("events", "snapshots", "jobs", "jobs/{identifier}/retry", "planning-runs", "decisions", "execution-events")}
+public_carrier = {carrier + part for part in ("demo", "preview", "sounding-reaches")}
+assert {"/api/v1/scenarios", pilot, carrier + "planning-runs/{run_id}"} | public_carrier <= paths.keys()
 assert protected_writes <= paths.keys()
 for name, operations in paths.items():
     expected = {"get", "post"} if name == pilot else {"post"} if name in protected_writes | {carrier + "preview"} else {"get"}
     assert set(operations) == expected, name
-    if name == pilot or (name.startswith(carrier) and name not in {carrier + "demo", carrier + "preview"}):
+    if name == pilot or (name.startswith(carrier) and name not in public_carrier):
         assert all(operation["security"] == [{"LocalPilot": []}] for operation in operations.values()), name
-    if name in {carrier + "demo", carrier + "preview"}:
+    if name in public_carrier:
         assert all("security" not in operation for operation in operations.values()), name
 '
 docker compose exec -T backend python -c "import forecast; from logistics import risks, routing, evaluation"

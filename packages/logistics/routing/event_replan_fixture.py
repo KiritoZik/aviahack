@@ -61,6 +61,10 @@ class CarrierCase:
     specification: _CaseFile
 
     @property
+    def river_legs(self):
+        return [leg for trip in self.trips for leg in trip.path.legs if leg.mode == "river" and leg.operation == "sail"]
+
+    @property
     def versions(self) -> dict[str, str]:
         geographical = {"basin": self.basin, "weather_region": self.weather_region}
         return self.specification.versions | {key: value for key, value in geographical.items() if value is not None}

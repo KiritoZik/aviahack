@@ -49,6 +49,7 @@ class DepthCondition(Record):
     source_ref: str
     depth_cm: Depth | None = None
     level_cm: float | None = None
+    passport_depth: bool = Field(default=False, exclude_if=lambda value: not value)
     ice_status: Literal["clear", "limited", "unknown"] = "unknown"
     status: Literal["forecast", "scenario", "unknown"] = "forecast"
     wind_m_s: Depth | None = None
@@ -227,6 +228,8 @@ class EventPlan(Record):
 class EventLegLimit(Period):
     segment: str
     limit_kind: Literal["depth", "ice", "wind", "transfer"]
+    leg_start: UTC | None = Field(default=None, exclude_if=lambda value: value is None)
+    leg_end: UTC | None = Field(default=None, exclude_if=lambda value: value is None)
     depth_cm: Depth | None = None
     required_depth_cm: Depth | None = None
     margin_cm: Depth | None = None

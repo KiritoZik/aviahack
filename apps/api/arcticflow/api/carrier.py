@@ -12,22 +12,22 @@ from arcticflow.api.decisions import Revision
 from arcticflow.api.pilot import pilot_actor
 from arcticflow.db import engine
 from arcticflow.monitoring import carrier_ledger as ledger
-from arcticflow.monitoring.affected import supports_event
-from logistics.routing.event_replan_fixture import YANA_CORRIDOR
+from arcticflow.monitoring.affected import is_published_reach
 from arcticflow.monitoring.carrier_replay import (
     ALGORITHM_VERSION, Job, BASE_OBSERVATION, DEMO_OBSERVATION, LABEL, POLICY_VERSION, SCENARIO_ID,
-    ConfirmedCosts, DecisionRequest, Demo, ExecutionRequest, Observation, Preview, ReplayDecision,
-    ReplayExecution, ReplayObservation, ReplaySnapshot, Run, RunRequest, SnapshotRequest, StoredReplay,
+    ConfirmedCosts, DecisionRequest, Demo, ExecutionRequest, ManualSounding, Observation, Preview, ReplayDecision,
+    ReplayExecution, ReplayObservation, ReplaySnapshot, Run, RunRequest, SnapshotRequest, SoundingReaches, StoredReplay,
     calculate_preview, replay_observation,
 )
 from arcticflow.monitoring.catalog import outcome_payload
 from arcticflow.monitoring.commitments import mandatory_moves, occupied_intervals, reserve_moves, verify_unassigned_mass
-from arcticflow.monitoring.execution_order import verify_operation
+from arcticflow.monitoring.execution_order import acceptance_limit, unaccepted_assignment, verify_operation, verify_stock
 from arcticflow.monitoring.facts import lot_states, with_executions
 from arcticflow.monitoring.planning_worker import work_once
 from arcticflow.monitoring.scheduling import (
     enqueue_affected, freeze, job_status, load_source, prepare, public_snapshot, queue_run, required_record,
 )
+from arcticflow.monitoring.soundings import observations_at, preview_observations, reaches_at
 
 router = APIRouter(prefix="/api/v1/carrier", tags=["carrier-replay"])
 Actor = Annotated[str, Depends(pilot_actor)]
@@ -43,27 +43,40 @@ def database(*, write=False):
 
 
 def require_new_observation(bundle: Bundle, observation: ReplayObservation) -> None:
+    if observation.validity is not None:
+        if not any(observation.segment == reach.segment for reach in reaches_at(bundle)):
+            raise HTTPException(422, "carrier_event_wrong_corridor")
+        return
     if observation.observed_at < BASE_OBSERVATION.known_at:
         raise HTTPException(422, "carrier_observation_precedes_replay")
     # Validate that the replay fixture can use this sounding before admitting it to the ledger.
     prepare(bundle, observation.known_at, observation, [])
 
 
+@router.get("/sounding-reaches", response_model=SoundingReaches)
+def sounding_reaches(scenario_id: str, as_of: UTC):
+    with database() as connection:
+        source = load_source(connection, scenario_id)
+        return SoundingReaches(source_revision=source["digest"],
+                               reaches=reaches_at(Bundle.model_validate(source["bundle"]), as_of))
+
+
 @router.post("/preview", response_model=Preview)
-def preview_observation(observation: Observation, as_of: UTC | None = None, reference: bool = False):
+def preview_observation(observation: ManualSounding | Observation, as_of: UTC | None = None,
+                        reference: bool = False, scenario_id: str = SCENARIO_ID):
     cutoff = as_of or observation.known_at
     event = replay_observation(observation)
     visible = event if event.known_at <= cutoff else None
     with database() as connection:
-        bundle = Bundle.model_validate(load_source(connection)["bundle"])
+        bundle = Bundle.model_validate(load_source(connection, scenario_id)["bundle"])
         executions = [] if reference else ledger.executions(connection, cutoff)
         locked = [] if reference else mandatory_moves(connection, bundle, cutoff, executions)
         reservations = {} if reference else occupied_intervals(connection, cutoff)
-        saved = ledger.read_record(connection, "event", event.id) if visible else None
-        previous = None if reference else ledger.latest_event(connection, min(event.known_at, cutoff), before_id=event.id if saved else None)
+        history = () if reference else observations_at(connection, bundle, cutoff)
     require_new_observation(bundle, event)
-    prior = ReplayObservation.model_validate(previous) if previous else None
-    before, after = prepare(bundle, cutoff, visible, executions, prior, locked, reservations)
+    earlier, later = preview_observations(history, visible)
+    before, after = prepare(bundle, cutoff, visible, executions, locked_moves=locked, reservations=reservations,
+                            earlier_observations=earlier, later_observations=later)
     return calculate_preview(before, after, visible)
 
 
@@ -79,7 +92,7 @@ def demo():
 
 
 @router.post("/events", response_model=ReplayObservation)
-def register_observation(observation: Observation, actor: Actor):
+def register_observation(observation: ManualSounding | Observation, actor: Actor):
     event = replay_observation(observation, datetime.now(timezone.utc))
     submitted = observation.model_dump(mode="json")
     with database(write=True) as connection:
@@ -89,9 +102,13 @@ def register_observation(observation: Observation, actor: Actor):
             if any(existing[key] != value for key, value in submitted.items()):
                 raise HTTPException(409, "carrier_event_conflict")
             return existing
-        require_new_observation(Bundle.model_validate(load_source(connection)["bundle"]), event)
+        if event.validity is None:
+            require_new_observation(Bundle.model_validate(load_source(connection)["bundle"]), event)
         ledger.append_record(connection, "event", actor, event.model_dump(mode="json"), known_at=event.known_at)
-        enqueue_affected(connection, event.known_at, actor, segments={event.segment})
+        targets = enqueue_affected(connection, event.known_at, actor, segments={event.segment}, trigger_sounding=event.id)
+        # A published reach can have a measured depth before any of its manifests becomes available.
+        if not targets and (event.validity is None or not is_published_reach(connection, event.segment)):
+            raise HTTPException(422, "carrier_event_wrong_corridor")
     return event
 
 
@@ -128,6 +145,15 @@ def get_snapshot_run(identifier: str, actor: Actor, response: Response,
 def submit_job(request: RunRequest, actor: Actor):
     with database(write=True) as connection:
         return queue_run(connection, request.snapshot_id, actor)
+
+
+@router.post("/jobs/{identifier}/retry", response_model=Job)
+def retry_job(identifier: str, actor: Actor):
+    with database(write=True) as connection:
+        jobs = ledger.jobs
+        connection.execute(jobs.update().where(jobs.c.id == identifier, jobs.c.status == "failed").values(
+            status="queued", lease_token=None, lease_until=None))
+        return job_status(connection, identifier)
 
 
 @router.get("/jobs/{identifier}", response_model=Job)
@@ -198,6 +224,20 @@ def decision_executions(identifier: str, actor: Actor, as_of: UTC | None = None)
         return [r for r in ledger.executions(connection, as_of) if r["decision_id"] == identifier]
 
 
+@router.get("/decisions/{identifier}/acceptance-limit", response_model=int)
+def read_acceptance_limit(identifier: str, lot_id: str, as_of: UTC, occurred_at: UTC, actor: Actor, response: Response,
+                          known_at: UTC | None = None):
+    with database() as connection:
+        decision = ReplayDecision.model_validate(required_record(connection, "decision", identifier))
+        snap = required_record(connection, "snapshot", decision.snapshot_id)
+        inputs = EventReplanInput.model_validate(snap["after_input"])
+        bundle = Bundle.model_validate(load_source(connection, decision.scenario_id)["bundle"])
+        rows = [r for r in ledger.executions(connection, as_of)
+                if r.get("scenario_id", SCENARIO_ID) == decision.scenario_id and r["lot_id"] == lot_id]
+        response.headers["Cache-Control"] = "no-store"
+        return acceptance_limit(inputs, decision, bundle, rows, lot_id, as_of, occurred_at, known_at)
+
+
 @router.post("/decisions", response_model=ReplayDecision)
 def register_decision(request: DecisionRequest, actor: Actor):
     identifier = ledger.record_id("decision", request.planning_run_id)
@@ -213,8 +253,9 @@ def register_decision(request: DecisionRequest, actor: Actor):
         snapshot = required_record(connection, "snapshot", run.snapshot_id)
         source = load_source(connection, snapshot["scenario_id"], lock=True)
         bundle = Bundle.model_validate(source["bundle"])
-        newest_event = ledger.latest_event(connection, run.preview.as_of) if supports_event(bundle, YANA_CORRIDOR) else None
-        newest_event_id = newest_event["id"] if newest_event else None
+        observations = observations_at(connection, bundle, run.preview.as_of)
+        event = observations[-1] if observations else None
+        newest_event_id = event.id if event else None
         if (
             snapshot["policy_version"] != POLICY_VERSION
             or snapshot.get("versions", {}).get("algorithm") != ALGORITHM_VERSION
@@ -224,9 +265,9 @@ def register_decision(request: DecisionRequest, actor: Actor):
         executions = ledger.executions(connection, run.preview.as_of)
         current_locks = mandatory_moves(connection, bundle, run.preview.as_of, executions)
         # Rebuild only the dated inputs; the exact search already ran in the worker.
-        event = ReplayObservation.model_validate(snapshot["event"]) if snapshot["event"] else None
         _, checked = prepare(bundle, run.preview.as_of, event, executions, locked_moves=current_locks,
-                             reservations=occupied_intervals(connection, run.preview.as_of))
+                             reservations=occupied_intervals(connection, run.preview.as_of),
+                             earlier_observations=observations[:-1])
         if checked.revision != snapshot["after_input"]["revision"]:
             raise HTTPException(409, "carrier_snapshot_stale")
         result = run.preview.after
@@ -281,33 +322,25 @@ def register_execution(request: ExecutionRequest, actor: Actor):
                    and item.get("scenario_id", SCENARIO_ID) == decision.scenario_id]
         bundle = Bundle.model_validate(load_source(connection, decision.scenario_id, lock=True)["bundle"])
         lot_docs = [r for r in bundle.receipts if (r.lot, r.point, r.cargo) == (shipment.lot, shipment.point, shipment.cargo)]
-        imported = {r.act_id: r for r in lot_docs if r.kind == "final" and r.node == shipment.point}
         if any(r.act_id == request.source_ref and r.kind == request.kind for r in lot_docs):
             raise HTTPException(409, "carrier_document_already_imported")
-        finals = [r for r in related if r.get("kind", "final") == "final" and r["source_ref"] not in imported]
         registered = [item for item in related if item["decision_id"] == request.decision_id]
-        planned = sum(a.kg for m in decision.plan.moves for a in m.assignments if a.lot == shipment.lot)
-        if request.kind == "final" and (
-            sum(r["accepted_kg"] for r in registered if r.get("kind", "final") == "final") + request.accepted_kg > planned
-            or sum(r.kg for r in imported.values()) + sum(r["accepted_kg"] for r in finals) + request.accepted_kg > shipment.mass_kg
-        ):
-            raise HTTPException(409, "carrier_acceptance_exceeds_lot")
+        if request.kind == "final":
+            # A backdated write must respect every already signed document.
+            end = datetime.max.replace(tzinfo=timezone.utc)
+            state = with_executions(bundle, related, end)
+            balance = next((r for r in lot_states(state, end) if r.lot_id == shipment.lot), None)
+            if balance is None:
+                raise HTTPException(409, "carrier_lot_unavailable_in_release")
+            if request.accepted_kg > min(balance.remaining_kg, unaccepted_assignment(decision, shipment.lot, registered)):
+                raise HTTPException(409, "carrier_acceptance_exceeds_lot")
         node, allocations, debits, path_debits = verify_operation(inputs, decision, request, registered, shipment)
         event = ReplayExecution(
             **request.model_dump(exclude={"node"}), node=node, origin_node=next(iter(debits)) if len(debits) == 1 else None,
             path_allocations_kg=allocations, debits_kg=debits, path_debits_kg=path_debits, scenario_id=decision.scenario_id,
             id=identifier, actor=actor, point=shipment.point, cargo=shipment.cargo, received_at=datetime.now(timezone.utc),
         )
-        # Check all affected availability boundaries. A backdated document must
-        # conserve each node even before a later transfer becomes known.
-        payload = event.model_dump(mode="json")
-        cuts = {event.known_at, *(r.known_at for r in bundle.receipts if r.lot == shipment.lot and r.known_at >= event.known_at),
-                *(datetime.fromisoformat(r["known_at"]) for r in related if datetime.fromisoformat(r["known_at"]) >= event.known_at)}
-        for cut in cuts:
-            try:
-                lot_states(with_executions(bundle, [*related, payload], cut), cut)
-            except ValueError as exc:
-                raise HTTPException(409, "carrier_stock_insufficient") from exc
+        verify_stock(bundle, related, event.model_dump(mode="json"))
         ledger.append_record(connection, "execution", actor, event.model_dump(mode="json"), parent_id=decision.id, known_at=event.known_at)
         ledger.advance_workspace(connection)
         moves = [m for m in decision.plan.moves if any(a.lot == shipment.lot for a in m.assignments)]

@@ -1,6 +1,13 @@
+import os
 import unittest
+from contextlib import ExitStack
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 
 from contracts.decision import Bundle
 from forecast.hydrometeo import HydroArchive, hydrometeo_view
@@ -121,3 +128,67 @@ class HydrometeoTests(unittest.TestCase):
                     )
                 )
         self.assertEqual(self.archive.coverage.labelled_river_ice_seasons, 0)
+
+
+class ResearchArchiveIsolationTests(unittest.TestCase):
+    def test_worker_and_operating_api_do_not_depend_on_research_archive(self):
+        directory = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(patch.dict(os.environ, {
+            "ARCTICFLOW_SQLITE_PATH": str(directory / "default.sqlite3"),
+        }))
+        from arcticflow.api import carrier, decisions, hydrometeo, main
+        from arcticflow.monitoring import carrier_ledger, seed
+        from arcticflow.monitoring.planning_worker import work_once
+
+        with TestClient(main.app) as client:
+            archive = ROOT / "data/processed/hydrometeo-v1.json"
+            missing_archive = directory / archive.name
+            scenarios = ("yana-food-v2", "demo-indigirka-coal-v1")
+            outputs = []
+            for index, archive_path in enumerate((archive, missing_archive)):
+                with ExitStack() as stack:
+                    engine = create_engine(f"sqlite+pysqlite:///{directory / f'carrier-{index}.sqlite3'}")
+                    stack.callback(engine.dispose)
+                    stack.enter_context(patch.dict(os.environ, {
+                        "ARCTICFLOW_HYDROMETEO_PATH": str(archive_path),
+                        "ARCTICFLOW_PILOT_TOKEN": "isolated-research-test-key",
+                        "ARCTICFLOW_PILOT_ACTOR": "research-test-operator",
+                    }))
+                    for module in (carrier, decisions, hydrometeo):
+                        stack.enter_context(patch.object(module, "engine", engine))
+                    carrier_ledger.records.metadata.create_all(engine)
+                    seed.load(ROOT / "data/synthetic/catalog.json", engine)
+                    auth = {"Authorization": "Bearer isolated-research-test-key"}
+                    results = {}
+                    for scenario_id in scenarios:
+                        with self.subTest(scenario=scenario_id, archive=archive_path):
+                            operation = {"scenario_id": scenario_id, "as_of": EARLY.isoformat()}
+                            snapshot = self.expect(client.post(
+                                "/api/v1/carrier/snapshots", json=operation, headers=auth,
+                            ))
+                            job = self.expect(client.post(
+                                "/api/v1/carrier/jobs", json={"snapshot_id": snapshot["id"]}, headers=auth,
+                            ))
+                            self.assertEqual(job["status"], "queued")
+                            work_once(engine, job["id"])
+                            run = self.expect(client.get(
+                                f"/api/v1/carrier/planning-runs/{job['id']}", headers=auth,
+                            ))
+                            url = f"/api/v1/scenarios/{scenario_id}/hydrometeo"
+                            params = {"as_of": operation["as_of"], "snapshot_id": snapshot["id"]}
+                            operating = self.expect(client.get(url, params=params))
+                            self.assertIsNone(operating["research"])
+                            self.assertIsNone(operating["discharge_m3s"])
+                            self.assertIsNotNone(operating["weather_forecast"])
+                            research = client.get(url, params=params | {"retrospective": True})
+                            if archive_path == archive:
+                                self.assertTrue(self.expect(research)["research"]["discharge"]["benchmark"])
+                            else:
+                                self.assertEqual(self.expect(research, 503)["detail"], "hydrometeo_archive_unavailable")
+                            results[scenario_id] = (snapshot, run, operating)
+                    outputs.append(results)
+            self.assertEqual(outputs[0], outputs[1])
+
+    def expect(self, response, status=200):
+        self.assertEqual(response.status_code, status, response.text)
+        return response.json()

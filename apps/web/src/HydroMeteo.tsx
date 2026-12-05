@@ -155,12 +155,12 @@ const cell = (value: number | null) => value === null ? "Нет данных" : 
 function ResearchResults({ research }: { research: Research }) {
   const { weather, discharge, coverage } = research;
   return <div className="evidence-item">
-    <h3>Ретроспектива по архиву</h3>
-    <p>Погодная сетка относится к бару, а ряд расходов — к отдельному гидропосту. Эти данные не участвуют в расчёте текущего рейса.</p>
+    <h3>Исследовательский архив</h3>
+    <p>ERA5 описывает погоду у бара. Ridge сравнивает прогнозы расхода на отдельном гидропосту. Допуск и загрузку рейса рассчитывают по местным глубинам и осадке с запасом.</p>
     <details className="detail" open>
-      <summary>Расход воды · {discharge.location}</summary>
+      <summary>Ridge и инерция · {discharge.location}</summary>
       <p>Пост {discharge.station_code} · {number.format(discharge.days)} значений, из них {number.format(discharge.approved_days)} утверждённых · {date(discharge.first_day)} — {date(discharge.last_day)}.</p>
-      <p>Обучение {discharge.train_years.join("–")}, тест {discharge.test_years.join("–")}. У обеих моделей одни и те же даты и утверждённые наблюдения. При проверке предполагается суточная задержка публикации.</p>
+      <p>Обучение {discharge.train_years.join("–")}, тест {discharge.test_years.join("–")}. Даты и утверждённые наблюдения совпадают. Инерция берёт расход за предыдущий день. Время публикации отдельных значений неизвестно, поэтому проверка предполагает суточную задержку.</p>
       <div className="table-wrap"><table>
         <caption>Средняя абсолютная ошибка расхода, м³/с</caption>
         <thead><tr><th scope="col">Горизонт</th><th scope="col">Ridge</th><th scope="col">Инерция</th><th scope="col">Пар / сезонов</th></tr></thead>
@@ -199,43 +199,60 @@ function ResearchResults({ research }: { research: Research }) {
   </div>;
 }
 
+function useHydroView(url: string, errorMessage: string) {
+  const [attempt, setAttempt] = useState(0);
+  const [response, setResponse] = useState<{ key: string; data?: HydroView; error?: string }>();
+  const key = `${url}/${attempt}`;
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(url, { signal: controller.signal }).then(async result => {
+      if (!result.ok) throw new Error(errorMessage);
+      const data: HydroView = await result.json();
+      if (!controller.signal.aborted) setResponse({ key, data });
+    }).catch(() => {
+      if (!controller.signal.aborted) setResponse({ key, error: errorMessage });
+    });
+    return () => controller.abort();
+  }, [key, url, errorMessage]);
+  return {
+    response: response?.key === key ? response : undefined,
+    lastSegments: response?.data?.segments ?? [],
+    retry: () => setAttempt(value => value + 1),
+  };
+}
+
+function HydroArchivePanel({ url }: { url: string }) {
+  const { response, retry } = useHydroView(`${url}&retrospective=true`, "Исследовательский архив недоступен.");
+  const view = response?.data;
+  return <>
+    {!response && <p role="status">Загрузка архива…</p>}
+    {response?.error && <p role="status">{response.error} <button type="button" className="small-button" onClick={retry}>Повторить</button></p>}
+    {view?.research && <ResearchResults research={view.research}/>}
+    {view && !view.research && <p>Архив для этого сценария отсутствует.</p>}
+    <WaterwayRecords records={view?.waterway_outcomes ?? []} title="Исторический исход. Свидетельства после среза"/>
+  </>;
+}
+
 function HydroMeteoPanel({ snapshot }: { snapshot: Snapshot }) {
   const [segment, setSegment] = useState("");
   const [retrospective, setRetrospective] = useState(false);
-  const [retry, setRetry] = useState(0);
-  const [response, setResponse] = useState<{ key: string; data?: HydroView; error?: string }>();
   const params = new URLSearchParams({ as_of: snapshot.as_of });
   if (segment) params.set("segment", segment);
   if (snapshot.revision) params.set("revision", snapshot.revision);
   if (snapshot.snapshot_id.startsWith("snapshot-")) params.set("snapshot_id", snapshot.snapshot_id);
-  if (retrospective) params.set("retrospective", "true");
   const url = `/api/v1/scenarios/${encodeURIComponent(snapshot.scenario_id)}/hydrometeo?${params}`;
-  const key = `${url}/${retry}`;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch(url, { signal: controller.signal }).then(async result => {
-      if (!result.ok) throw new Error(result.status === 503 && retrospective ? "Архив гидрометеоданных недоступен." : "Не удалось загрузить гидрометеоданные.");
-      const data: HydroView = await result.json();
-      if (!controller.signal.aborted) setResponse({ key, data });
-    }).catch(error => {
-      if (!controller.signal.aborted) setResponse({ key, error: error instanceof Error ? error.message : "Не удалось загрузить гидрометеоданные." });
-    });
-    return () => controller.abort();
-  }, [key, retrospective, url]);
-
-  const current = response?.key === key ? response : undefined;
-  const view = current?.data;
-  const segments = response?.data?.segments ?? [];
+  const operating = useHydroView(url, "Не удалось загрузить гидрометеоданные.");
+  const view = operating.response?.data;
+  const segments = operating.lastSegments;
   return <section className="panel forecast-panel" aria-labelledby="hydrometeo-title">
     <div className="panel-header">
       <div className="panel-title"><div><h2 id="hydrometeo-title">Погода, расход и лёд</h2>{view && <p>{view.segment}</p>}</div></div>
-      <button className="small-button" type="button" aria-pressed={retrospective} onClick={() => setRetrospective(!retrospective)}>{retrospective ? "Закрыть архив" : "Открыть архив"}</button>
+      <button className="small-button" type="button" aria-pressed={retrospective} onClick={() => setRetrospective(!retrospective)}>{retrospective ? "Закрыть архив" : "Открыть исследовательский архив"}</button>
     </div>
     <div className="panel-body">
       {segments.length > 1 && <label>Участок <select value={segment || segments[0]} onChange={event => setSegment(event.target.value)}>{segments.map(item => <option key={item}>{item}</option>)}</select></label>}
-      {!current && <p role="status">Загрузка гидрометеоданных…</p>}
-      {current?.error && <p role="status">{current.error} <button type="button" className="small-button" onClick={() => setRetry(retry + 1)}>Повторить</button></p>}
+      {!operating.response && <p role="status">Загрузка гидрометеоданных…</p>}
+      {operating.response?.error && <p role="status">{operating.response.error} <button type="button" className="small-button" onClick={operating.retry}>Повторить</button></p>}
       {view && <>
         <dl className="hydro-metrics">
           <div><dt>Прогноз погоды</dt><dd>{view.weather_forecast?.value || "Неизвестен"}</dd>
@@ -254,10 +271,8 @@ function HydroMeteoPanel({ snapshot }: { snapshot: Snapshot }) {
             <SourceLink source={report.source_ref}/>
           </article>)}
         </details>}
-        {view.research && <ResearchResults research={view.research}/>}
-        <WaterwayRecords records={view.waterway_outcomes ?? []} title="Исторический исход. Свидетельства после среза"/>
-        {retrospective && !view.research && <p>Архив для этого сценария отсутствует.</p>}
       </>}
+      {retrospective && <HydroArchivePanel url={url}/>}
     </div>
   </section>;
 }

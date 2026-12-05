@@ -17,7 +17,8 @@ export function EvidenceDetails({ item }: { item: Evidence }) {
     {item.quality && <p className="muted">{item.quality}</p>}
     <dl className="evidence-meta">
       <div><dt>Участок</dt><dd>{item.segment}</dd></div>
-      <div><dt>Период</dt><dd><time dateTime={item.period.start}>{stamp(item.period.start)}</time> — <time dateTime={item.period.end}>{stamp(item.period.end)}</time></dd></div>
+      {item.observed_at && <div><dt>Измерено</dt><dd><time dateTime={item.observed_at}>{stamp(item.observed_at)}</time></dd></div>}
+      <div><dt>{item.measure === "dispatcher_sounding_depth" ? "Период действия" : "Период"}</dt><dd><time dateTime={item.period.start}>{stamp(item.period.start)}</time> — <time dateTime={item.period.end}>{stamp(item.period.end)}</time></dd></div>
       <div><dt>Выпуск</dt><dd><time dateTime={item.issued_at}>{stamp(item.issued_at)}</time></dd></div>
       <div><dt>Доступно с</dt><dd><time dateTime={item.known_at}>{stamp(item.known_at)}</time></dd></div>
     </dl>
@@ -26,13 +27,13 @@ export function EvidenceDetails({ item }: { item: Evidence }) {
 }
 
 export function DispatcherSounding({ items }: { items: Evidence[] }) {
-  const sounding = items.filter(item => item.kind === "observation" && item.measure === "dispatcher_sounding_depth")
-    .sort((a, b) => Date.parse(b.known_at) - Date.parse(a.known_at))[0];
-  if (!sounding) return null;
-  return <details className="panel lot-execution">
+  const soundings = items.filter(item => item.kind === "observation" && item.measure === "dispatcher_sounding_depth")
+    .sort((a, b) => Date.parse(b.known_at) - Date.parse(a.known_at));
+  return <>{soundings.map((sounding, index) => <details className="panel lot-execution"
+    key={`${sounding.segment}/${sounding.known_at}/${index}`}>
     <summary>Учебный промер диспетчера · <strong>{number.format(Number(sounding.value))} см</strong> · доступен с <time dateTime={sounding.known_at}>{stamp(sounding.known_at)}</time></summary>
     <EvidenceDetails item={sounding}/>
-  </details>;
+  </details>)}</>;
 }
 
 export function RiskEvidence({ items, sources }: { items: Evidence[]; sources: string[] }) {

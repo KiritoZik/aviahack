@@ -6,31 +6,34 @@ from sqlalchemy import select
 from arcticflow.monitoring.catalog import active_revisions, release_query
 
 
-def supports_event(bundle, segment):
-    try:
-        case = prepare_carrier_case(bundle)
-    except CarrierCaseUnavailable:
-        return False
-    return any(leg.segment == segment for trip in case.trips for leg in trip.path.legs)
-
-
-def affected_manifests(connection, cutoff, *, owner=None, resources=(), segments=(), region=None):
-    candidates = {}
+def active_carrier_cases(connection, cutoff=None):
     for scenario_id in connection.scalars(select(active_revisions.c.scenario_id).order_by(active_revisions.c.scenario_id)):
         release = connection.execute(release_query(scenario_id, None)).mappings().one()
         bundle = Bundle.model_validate(release["bundle"])
-        if bundle.known_at > cutoff:
+        if cutoff is not None and bundle.known_at > cutoff:
             continue
         try:
             case = prepare_carrier_case(bundle)
         except CarrierCaseUnavailable:
             continue
-        if case.manifest.known_at <= cutoff:
-            candidates[scenario_id] = (
-                {r.id for r in case.fleet},
-                {leg.segment for trip in case.trips for leg in trip.path.legs},
-                case.weather_region,
-            )
+        if cutoff is None or case.manifest.known_at <= cutoff:
+            yield scenario_id, case
+
+
+def is_published_reach(connection, segment):
+    return any(leg.segment == segment for _, case in active_carrier_cases(connection) for leg in case.river_legs)
+
+
+def affected_manifests(connection, cutoff, *, owner=None, resources=(), segments=(), region=None, sounding=False):
+    candidates = {
+        scenario_id: (
+            {r.id for r in case.fleet},
+            {leg.segment for leg in case.river_legs} if sounding
+            else {leg.segment for trip in case.trips for leg in trip.path.legs},
+            case.weather_region,
+        )
+        for scenario_id, case in active_carrier_cases(connection, cutoff)
+    }
 
     # A restriction can move one lot onto a vessel used on another reach.
     # Include the connected manifests even when the new sounding does not apply there.

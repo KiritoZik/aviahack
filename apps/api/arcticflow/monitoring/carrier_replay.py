@@ -13,7 +13,7 @@ from arcticflow.monitoring.carrier_ledger import digest, record_id
 LABEL = "Северный Альянс"
 SCENARIO_ID = "yana-food-v2"
 POLICY_VERSION = "carrier-policy-v2"
-ALGORITHM_VERSION = "carrier-exact-v3"
+ALGORITHM_VERSION = "carrier-exact-v4"
 
 Identifier = Annotated[str, Field(min_length=1, max_length=80)]
 Source = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
@@ -38,12 +38,36 @@ class Observation(Record):
         return self
 
 
+class ManualSounding(Observation):
+    schema_version: Literal[2]
+    segment: Annotated[str, Field(min_length=1)]
+    validity: Period
+
+    @model_validator(mode="after")
+    def valid_since_measurement(self):
+        if self.validity.start < self.observed_at:
+            raise ValueError("Период действия должен начинаться не раньше измерения")
+        return self
+
+
 class ReplayObservation(Observation):
     id: Identifier
     segment: str = YANA_CORRIDOR
+    schema_version: Literal[2] | None = Field(default=None, exclude_if=lambda value: value is None)
+    validity: Period | None = Field(default=None, exclude_if=lambda value: value is None)
     origin_class: Literal["synthetic"] = "synthetic"
     availability_basis: Literal["replay_clock"] = "replay_clock"
     received_at: UTC | None = None
+
+
+class SoundingReach(Period):
+    segment: str
+    trips: list[str]
+
+
+class SoundingReaches(Record):
+    source_revision: str
+    reaches: list[SoundingReach]
 
 
 class SnapshotRequest(Record):
@@ -175,12 +199,15 @@ DEMO_OBSERVATION = Observation(
 )
 
 
-def replay_observation(observation: Observation, received_at: datetime | None = None) -> ReplayObservation:
+def replay_observation(observation: Observation | ManualSounding, received_at: datetime | None = None) -> ReplayObservation:
     values = observation.model_dump(mode="json")
     identity = {key: values[key] for key in ("observed_at", "published_at", "source_ref")}
+    identity["segment"] = values.get("segment", YANA_CORRIDOR)
+    if isinstance(observation, ManualSounding):
+        identity["schema_version"] = observation.schema_version
     return ReplayObservation(
         **observation.model_dump(),
-        id=record_id("event", {"segment": YANA_CORRIDOR, **identity}),
+        id=record_id("event", identity),
         received_at=received_at,
     )
 
@@ -193,6 +220,9 @@ def input_pair(
     prior_observation: ReplayObservation | None = None,
     locked_moves: list | None = None,
     reservations: dict | None = None,
+    *,
+    earlier_observations: tuple[ReplayObservation, ...] = (),
+    later_observations: tuple[ReplayObservation, ...] = (),
 ) -> tuple[EventReplanInput, EventReplanInput]:
     from logistics.routing.event_replan_fixture import prepare_carrier_case
     from forecast.operating import build_operating_scenarios
@@ -206,7 +236,7 @@ def input_pair(
     manifest, trips = case.manifest, case.trips
     if manifest.known_at > as_of:
         raise ValueError("Манифест перевозчика ещё не доступен к срезу")
-    sailing_legs = [leg for trip in trips for leg in trip.path.legs if leg.mode == "river" and leg.operation == "sail"]
+    sailing_legs = case.river_legs
     depth_legs = [leg for trip in trips if trip.use_scenario_depth for leg in trip.path.legs
                   if leg.mode == "river" and leg.operation == "sail"]
     ends = {}
@@ -214,12 +244,15 @@ def input_pair(
         ends[leg.segment] = max(leg.end, ends.get(leg.segment, leg.end))
 
     def sounding(item: ReplayObservation) -> ReachDepthEvent:
-        valid_until = ends.get(item.segment)
-        if valid_until is None or item.observed_at >= valid_until:
-            raise ValueError("Промер сделан вне интервала учебных рейсов на этом участке")
+        validity = item.validity
+        if validity is None:
+            valid_until = ends.get(item.segment)
+            if valid_until is None or item.observed_at >= valid_until:
+                raise ValueError("Промер сделан вне интервала учебных рейсов на этом участке")
+            validity = Period(start=item.observed_at, end=valid_until)
         return ReachDepthEvent(
             event_id=item.id, segment=item.segment, measured_at=item.observed_at,
-            known_at=item.known_at, validity=Period(start=item.observed_at, end=valid_until),
+            known_at=item.known_at, validity=validity,
             depth_cm=item.depth_cm, source_ref=item.source_ref,
         )
 
@@ -233,8 +266,15 @@ def input_pair(
     )
     baseline = replay_observation(BASE_OBSERVATION)
     fallback = [sounding(baseline)] if bundle.id == SCENARIO_ID and baseline.known_at <= as_of else []
-    before_events = [*fallback, sounding(prior_observation)] if prior_observation and prior_observation.known_at <= as_of else fallback
-    after_events = [*fallback, sounding(observation)] if observation and observation.known_at <= as_of else before_events
+    def known_soundings(items):
+        visible = [item for item in items if item is not None and item.known_at <= as_of]
+        # The original format replaces the previous inferred window. Explicit windows can coexist.
+        latest_legacy = next((item for item in reversed(visible) if item.validity is None), None)
+        return [*fallback, *(sounding(item) for item in visible if item.validity is not None or item is latest_legacy)]
+
+    before_observations = (*earlier_observations, prior_observation)
+    before_events = known_soundings((*before_observations, *later_observations))
+    after_events = known_soundings((*before_observations, observation, *later_observations))
 
     def make_input(events):
         versioned = case.make_input(
@@ -250,9 +290,9 @@ def input_pair(
 def calculate_preview(
     before: EventReplanInput, after: EventReplanInput, observation: ReplayObservation | None, *, algorithm=ALGORITHM_VERSION,
 ) -> Preview:
-    if algorithm not in {"carrier-exact-v2", ALGORITHM_VERSION}:
+    if algorithm not in {"carrier-exact-v2", "carrier-exact-v3", ALGORITHM_VERSION}:
         raise ValueError(f"Недоступна версия алгоритма {algorithm}")
-    legacy = algorithm == "carrier-exact-v2"
-    previous = solve_event_replan(before, legacy_v2=legacy)
-    changed = solve_event_replan(after, legacy_v2=legacy) if after.revision != before.revision else previous
+    rules = {"legacy_v2": algorithm == "carrier-exact-v2", "legacy_full_leg_depth": algorithm != ALGORITHM_VERSION}
+    previous = solve_event_replan(before, **rules)
+    changed = solve_event_replan(after, **rules) if after.revision != before.revision else previous
     return Preview(as_of=before.as_of, event=observation, before=previous, after=changed)
