@@ -30,7 +30,10 @@ curl -fsS "$base_url/api/openapi.json" |
   docker compose exec -T backend python -c '
 import json, sys
 paths = json.load(sys.stdin)["paths"]
-assert "/api/v1/scenarios" in paths and all(set(route) == {"get"} for route in paths.values())
+pilot = "/api/v1/scenarios/{scenario_id}/pilot-log"
+assert "/api/v1/scenarios" in paths and pilot in paths
+assert all(set(route) == ({"get", "post"} if name == pilot else {"get"}) for name, route in paths.items())
+assert all(operation["security"] == [{"LocalPilot": []}] for operation in paths[pilot].values())
 '
 docker compose exec -T backend python -c "import forecast; from logistics import risks, routing, evaluation"
 printf 'ArcticFlow: frontend, API, OpenAPI and PostgreSQL scenario seed passed.\n'
@@ -102,3 +105,75 @@ assert shallow["actual_depth_cm"] == 155 and shallow["required_depth_cm"] == 120
 assert main["n"] and main["actual_source_ref"] and main["actual_available_at"] > main["forecast_issued_at"]
 ' "$revision"
 printf 'ArcticFlow: competing cargoes and evidence for the same revision passed.\n'
+
+# Exercise authorization through Nginx without writing to the working database.
+docker compose exec -T backend python - <<'PY'
+import json
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+from arcticflow.monitoring.pilot_credentials import pilot_token
+
+scenario = "http://frontend/api/v1/scenarios/yana-food-v2"
+params = {"as_of": "2026-09-22T00:00:00Z", "point": "ust-kuyga", "cargo": "food"}
+with urlopen(f"{scenario}/snapshot?{urlencode(params)}", timeout=10) as response:
+    view = json.load(response)
+query = urlencode(params | {"snapshot_id": view["snapshot_id"], "revision": view["revision"]})
+url = f"{scenario}/pilot-log?{query}"
+try:
+    urlopen(url, timeout=10)
+except HTTPError as error:
+    assert error.code == 401
+else:
+    raise AssertionError("Pilot journal is accessible without a key")
+token = pilot_token()
+assert token
+request = Request(url, headers={"Authorization": f"Bearer {token}"})
+with urlopen(request, timeout=10) as response:
+    journal = json.load(response)
+assert journal["comparison"]["recommendation"]["deadline_kg"] == 8000
+PY
+
+# POST, idempotency and conflicts use a fresh local SQLite file in the container.
+docker compose exec -T -e ARCTICFLOW_TEST_CATALOG=/app/data/catalog.json backend python - < tests/test_pilot_log.py
+printf 'ArcticFlow: pilot access, revision validation and isolated decision writes passed.\n'
+
+# Verify all projections through the same HTTP origin as the dispatcher.
+docker compose exec -T backend python - <<'PY'
+import json
+from urllib.parse import urlencode
+from urllib.request import urlopen
+
+
+def get(path, **filters):
+    query = "?" + urlencode(filters) if filters else ""
+    with urlopen("http://frontend/api/v1/" + path + query, timeout=20) as response:
+        return json.load(response)
+
+
+root = "scenarios/yana-food-v2/"
+filters = dict(point="ust-kuyga", cargo="food", as_of="2026-09-22T00:00:00Z")
+early = get(root + "snapshot", **filters)
+filters["revision"] = early["revision"]
+probability = {w["path_id"]: w for w in early["depth_windows"]}
+assert (probability["yana-shallow"]["matching_cases"], probability["yana-shallow"]["calibration_cases"]) == (41, 44)
+diagnosis = get(root + "diagnostics", **filters)
+assert diagnosis["first_signal"]["at"] == "2026-09-21T00:00:00Z"
+assert diagnosis["first_signal"]["hours_to_deadline"] == 86
+assert not diagnosis["basin_summaries"]
+review = get(root + "evaluation", **filters)
+row = next(d for d in review["hydro_validation"] if d["target_date"] == "2026-09-25")
+assert (row["cautious_depth_cm"], row["actual_depth_cm"]) == (110, 105)
+filters["as_of"] = "2026-09-24T00:00:00Z"
+late = get(root + "snapshot", **filters)
+cost_plan = next(p for p in late["contingency"]["plans"] if p["strategy"] == "cost")
+assert (cost_plan["deadline_kg"], cost_plan["remaining_kg"], len(cost_plan["moves"])) == (5500, 2500, 2)
+meteo = get(root + "hydrometeo", as_of=filters["as_of"], revision=early["revision"], retrospective="true")
+assert meteo["ice_probability"] is None and meteo["research"]["discharge"]["benchmark"]
+station = get("scenarios/demo-indigirka-coal-v1/station-forecast", as_of="2026-09-22T00:00:00Z", point="belaya-gora")
+assert station["latest"]["level_cm"] == 499 and len(station["forecast"]["daily"]) == 7
+budget = get("pilot/economics", stage="scale", cohort_t=2000)
+assert [c["net_effect_rub"] for c in budget["cases"]] == [-500000, 6600000]
+PY
+printf 'ArcticFlow: diagnostic timeline, empirical depth, reserve flights and pilot economics passed.\n'

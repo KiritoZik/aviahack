@@ -1,17 +1,27 @@
 """Daily levels and fairway depths, in cm. All fitting uses previously known labels."""
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 from heapq import heappop, heappush
 from math import ceil, isfinite
 from typing import Literal
 
-from contracts.decision import Evidence, ForecastDay, HydroReading, Period, ReachSeries
+from contracts.decision import (
+    Evidence,
+    ForecastDay,
+    HydroReading,
+    PassageDepthEstimate,
+    Path,
+    Period,
+    ReachSeries,
+)
 
 DAY = timedelta(days=1)
 HORIZONS = range(1, 8)
 WEIGHTS = (0.0, 0.25, 0.5, 0.75, 1.0)
+MIN_CALIBRATION_CASES = 8
 DAILY_DEPTH_FORECAST = "Глубина на лимитирующем участке"
 DAILY_DEPTH_OBSERVATION = "Суточный промер глубины"
 
@@ -24,6 +34,7 @@ class Prediction:
     n: int
     mae: float | None
     persistence_mae: float | None
+    errors_by_origin: dict[date, float] = field(default_factory=dict)
 
 
 def calculate(
@@ -66,21 +77,25 @@ def calculate(
 
     losses = [0.0] * len(WEIGHTS)
     adaptive_loss = 0.0
-    errors: list[float] = []
+    errors: dict[date, float] = {}
     pending: list[tuple[datetime, date, float, list[float], int, int]] = []
 
     def score_available(cutoff: datetime) -> None:
         nonlocal adaptive_loss
         while pending and pending[0][0] <= cutoff:
-            _, _, actual, estimates, adaptive, chosen = heappop(pending)
-            errors.append(estimates[chosen] - actual)
+            _, past_origin, actual, estimates, adaptive, chosen = heappop(pending)
+            errors[past_origin] = float(
+                Decimal(str(estimates[chosen])) - Decimal(str(actual))
+            )
             adaptive_loss += abs(estimates[adaptive] - actual)
             for index, estimate in enumerate(estimates):
                 losses[index] += abs(estimate - actual)
 
     def choose() -> tuple[int, int]:
         adaptive = (
-            min(range(len(WEIGHTS)), key=losses.__getitem__) if len(errors) >= 8 else 0
+            min(range(len(WEIGHTS)), key=losses.__getitem__)
+            if len(errors) >= MIN_CALIBRATION_CASES
+            else 0
         )
         # Keep scoring the adaptive candidate during fallback, so it can recover prospectively.
         return adaptive, adaptive if adaptive_loss <= losses[0] else 0
@@ -121,7 +136,11 @@ def calculate(
     n = len(errors)
     estimate = estimates[chosen]
     # Empirical adjustment for past overprediction, with no nominal coverage guarantee.
-    allowance = max(0, sorted(errors)[ceil(0.8 * n) - 1]) if n >= 8 else None
+    allowance = (
+        max(0, sorted(errors.values())[ceil(0.8 * n) - 1])
+        if n >= MIN_CALIBRATION_CASES
+        else None
+    )
     lower = (
         normalize(estimate - allowance)
         if target == "depth_cm" and allowance is not None
@@ -132,8 +151,9 @@ def calculate(
         lower,
         WEIGHTS[chosen] if has_trend else 0,
         n,
-        sum(map(abs, errors)) / n if n else None,
+        sum(map(abs, errors.values())) / n if n else None,
         losses[0] / n if n else None,
+        errors if target == "depth_cm" else {},
     )
 
 
@@ -160,6 +180,70 @@ class PassageForecast:
                 return None
             bounds.append(pred.lower)
         return max(0, min(bounds)) / 100
+
+    def depth_chance(
+        self, days: list[date], required_cm: Decimal | None
+    ) -> tuple[int | None, int]:
+        """Score only historical releases with observed errors at every requested horizon."""
+        predictions = [self.depths[day] for day in days if day in self.depths]
+        if not predictions or len(predictions) != len(days):
+            return None, 0
+        origins = set(predictions[0].errors_by_origin).intersection(
+            *(prediction.errors_by_origin for prediction in predictions[1:])
+        )
+        if required_cm is None or not origins:
+            return None, len(origins)
+        hits = sum(
+            all(
+                max(
+                    0,
+                    Decimal(str(prediction.value))
+                    - Decimal(str(prediction.errors_by_origin[origin])),
+                )
+                >= required_cm
+                for prediction in predictions
+            )
+            for origin in origins
+        )
+        return hits, len(origins)
+
+
+def passage_depth_windows(
+    paths: list[Path], forecasts: dict[str, PassageForecast]
+) -> list[PassageDepthEstimate]:
+    windows = []
+    for path in paths:
+        for leg in path.legs:
+            water = forecasts.get(leg.segment)
+            if water is None or leg.mode != "river" or leg.operation != "sail":
+                continue
+            days = list(passage_days(leg.start, leg.end, water.tz))
+            required = (
+                (Decimal(str(leg.draft_m)) + Decimal(str(leg.margin_m))) * 100
+                if leg.draft_m is not None
+                and isfinite(leg.draft_m)
+                and isfinite(leg.margin_m)
+                else None
+            )
+            hits, n = water.depth_chance(days, required)
+            windows.append(
+                PassageDepthEstimate(
+                    segment=leg.segment,
+                    path_id=path.id,
+                    path_label=path.label,
+                    start=leg.start,
+                    end=leg.end,
+                    first_date=days[0],
+                    last_date=days[-1],
+                    required_depth_cm=float(required) if required is not None else None,
+                    probability=hits / n
+                    if hits is not None and n >= MIN_CALIBRATION_CASES
+                    else None,
+                    matching_cases=hits,
+                    calibration_cases=n,
+                )
+            )
+    return windows
 
 
 def forecast(series: ReachSeries, as_of: datetime) -> PassageForecast:

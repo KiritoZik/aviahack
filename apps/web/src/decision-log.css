@@ -1,0 +1,80 @@
+.decision-log {
+  margin-block-start: 16px;
+}
+
+.decision-log summary,
+.decision-log-body {
+  padding: 16px 20px;
+}
+
+.decision-log summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.decision-form,
+.decision-form label,
+.decision-compare,
+.decision-entries {
+  display: grid;
+  gap: 8px;
+}
+
+.decision-form {
+  max-width: 600px;
+  justify-items: start;
+}
+
+.decision-form label {
+  width: 100%;
+}
+
+.decision-form :is(input, select, textarea) {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.decision-form textarea {
+  resize: vertical;
+}
+
+.decision-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.decision-compare {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  margin: 0 0 12px;
+}
+
+.decision-compare dd {
+  margin: 4px 0 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.decision-entries {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.decision-entries li {
+  border-top: 1px solid var(--line, #dce5eb);
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.decision-entries li span {
+  margin-inline-start: 8px;
+}
+
+.decision-entries li p {
+  margin: 4px 0;
+  white-space: pre-wrap;
+}

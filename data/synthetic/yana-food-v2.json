@@ -142,6 +142,128 @@
           }
         ]
       }
+    ],
+    "contingency_paths": [
+      {
+        "id": "yana-air-a-fast",
+        "label": "Грузовой борт А · ранний вылет",
+        "mobilize_h": 3,
+        "rate_rub_kg": 90,
+        "exposure": 1,
+        "legs": [
+          {
+            "segment": "Северный — Усть-Куйга · учебный коридор",
+            "origin": "severny",
+            "destination": "ust-kuyga",
+            "mode": "air",
+            "operation": "transport",
+            "start": "2026-09-24T05:00:00Z",
+            "end": "2026-09-24T09:00:00Z",
+            "resources": [
+              "yana-training-air-a"
+            ],
+            "window": {
+              "start": "2026-09-24T00:00:00Z",
+              "end": "2026-09-24T14:00:00Z"
+            },
+            "depth_m": null,
+            "draft_m": null,
+            "margin_m": 0,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ]
+      },
+      {
+        "id": "yana-air-a-late",
+        "label": "Грузовой борт А · поздний вылет",
+        "mobilize_h": 3,
+        "rate_rub_kg": 70,
+        "exposure": 3,
+        "legs": [
+          {
+            "segment": "Северный — Усть-Куйга · учебный коридор",
+            "origin": "severny",
+            "destination": "ust-kuyga",
+            "mode": "air",
+            "operation": "transport",
+            "start": "2026-09-24T08:00:00Z",
+            "end": "2026-09-24T12:00:00Z",
+            "resources": [
+              "yana-training-air-a"
+            ],
+            "window": {
+              "start": "2026-09-24T00:00:00Z",
+              "end": "2026-09-24T14:00:00Z"
+            },
+            "depth_m": null,
+            "draft_m": null,
+            "margin_m": 0,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ]
+      },
+      {
+        "id": "yana-air-b",
+        "label": "Грузовой борт Б",
+        "mobilize_h": 3,
+        "rate_rub_kg": 110,
+        "exposure": 2,
+        "legs": [
+          {
+            "segment": "Северный — Усть-Куйга · учебный коридор",
+            "origin": "severny",
+            "destination": "ust-kuyga",
+            "mode": "air",
+            "operation": "transport",
+            "start": "2026-09-24T07:00:00Z",
+            "end": "2026-09-24T11:00:00Z",
+            "resources": [
+              "yana-training-air-b"
+            ],
+            "window": {
+              "start": "2026-09-24T00:00:00Z",
+              "end": "2026-09-24T14:00:00Z"
+            },
+            "depth_m": null,
+            "draft_m": null,
+            "margin_m": 0,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ]
+      },
+      {
+        "id": "yana-winter-road",
+        "label": "Доставка по зимнику",
+        "mobilize_h": 24,
+        "rate_rub_kg": 19,
+        "exposure": 3,
+        "legs": [
+          {
+            "segment": "Северный — Усть-Куйга · учебный коридор",
+            "origin": "severny",
+            "destination": "ust-kuyga",
+            "mode": "road",
+            "operation": "transport",
+            "start": "2026-12-15T01:00:00Z",
+            "end": "2026-12-15T06:00:00Z",
+            "resources": [
+              "yana-training-winter-truck"
+            ],
+            "window": {
+              "start": "2026-12-15T00:00:00Z",
+              "end": "2026-12-16T00:00:00Z"
+            },
+            "depth_m": null,
+            "draft_m": null,
+            "margin_m": 0,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ]
+      }
     ]
   },
   "resources": [
@@ -220,8 +342,106 @@
           "end": "2026-09-24T00:00:00Z"
         }
       ]
+    },
+    {
+      "id": "yana-training-air-a",
+      "carrier": "Учебный перевозчик",
+      "node": "severny",
+      "available": {
+        "start": "2026-09-24T00:00:00Z",
+        "end": "2026-09-24T14:00:00Z"
+      },
+      "approach_to": "severny",
+      "approach_h": 0,
+      "cargoes": [
+        "food"
+      ],
+      "capacity_kg": 3000,
+      "capacity_m3": 5,
+      "bookings": []
+    },
+    {
+      "id": "yana-training-air-b",
+      "carrier": "Учебный перевозчик",
+      "node": "severny",
+      "available": {
+        "start": "2026-09-24T00:00:00Z",
+        "end": "2026-09-24T14:00:00Z"
+      },
+      "approach_to": "severny",
+      "approach_h": 1,
+      "cargoes": [
+        "food"
+      ],
+      "capacity_kg": 3500,
+      "capacity_m3": 6,
+      "bookings": [
+        {
+          "shipment_id": "yana-training-air-booked",
+          "start": "2026-09-24T11:00:00Z",
+          "end": "2026-09-24T14:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "yana-training-winter-truck",
+      "carrier": "Учебный перевозчик",
+      "node": "severny",
+      "available": {
+        "start": "2026-12-15T00:00:00Z",
+        "end": "2026-12-16T00:00:00Z"
+      },
+      "approach_to": "severny",
+      "approach_h": 0,
+      "cargoes": [
+        "food"
+      ],
+      "capacity_kg": 9000,
+      "capacity_m3": 20,
+      "bookings": []
     }
   ],
+  "contingency": {
+    "known_at": "2026-09-22T00:00:00Z",
+    "source_ref": "scripts/import_yana.py#build_contingency",
+    "exposure_basis": "Учебная экспозиция равна сумме погруженных килограммов, умноженных на балл рейса. Баллы 1, 2 и 3 задают рост уязвимости к выходу из окна и срыву приёмки. Шкала задаёт порядок сравнения, вероятности срыва в ней не оцениваются.",
+    "shortfall_rub_kg": 300,
+    "shortfall_scenarios_rub_kg": [
+      75,
+      100,
+      300
+    ],
+    "emergency": [
+      {
+        "path_id": "yana-air-a-fast",
+        "known_at": "2026-09-24T00:00:00Z",
+        "source_ref": "scripts/import_yana.py#build_contingency",
+        "assumptions": "Учебная заявка на грузовой борт с наземной доставкой до получателя. Погодное окно, площадки, погрузка и совместимость сухого груза приняты условиями упражнения. Для выполнения нужно подтвердить полётное задание, погоду, площадки и перевозчика.",
+        "fixed_cost_rub": 30000
+      },
+      {
+        "path_id": "yana-air-a-late",
+        "known_at": "2026-09-24T00:00:00Z",
+        "source_ref": "scripts/import_yana.py#build_contingency",
+        "assumptions": "Учебная заявка на грузовой борт с наземной доставкой до получателя. Погодное окно, площадки, погрузка и совместимость сухого груза приняты условиями упражнения. Для выполнения нужно подтвердить полётное задание, погоду, площадки и перевозчика.",
+        "fixed_cost_rub": 25000
+      },
+      {
+        "path_id": "yana-air-b",
+        "known_at": "2026-09-24T00:00:00Z",
+        "source_ref": "scripts/import_yana.py#build_contingency",
+        "assumptions": "Учебная заявка на грузовой борт с наземной доставкой до получателя. Погодное окно, площадки, погрузка и совместимость сухого груза приняты условиями упражнения. Для выполнения нужно подтвердить полётное задание, погоду, площадки и перевозчика.",
+        "fixed_cost_rub": 50000
+      },
+      {
+        "path_id": "yana-winter-road",
+        "known_at": "2026-09-24T00:00:00Z",
+        "source_ref": "scripts/import_yana.py#build_contingency",
+        "assumptions": "Первый учебный выезд задан 15 декабря, после срока поставки 24 сентября. Открытие реального зимника, допустимая масса и допуск перевозчика требуют отдельного подтверждения.",
+        "fixed_cost_rub": 15000
+      }
+    ]
+  },
   "evidence": [
     {
       "kind": "forecast",

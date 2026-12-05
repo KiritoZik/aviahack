@@ -711,5 +711,1256 @@
       "source_ref": "https://14.mchs.gov.ru/deyatelnost/press-centr/operativnaya-informaciya/prognozy/5829763",
       "quality": "Дневная точность публикации. Доступность принята с начала следующих суток UTC."
     }
-  ]
+  ],
+  "station_levels": {
+    "river": "Индигирка",
+    "local_offset_h": 11,
+    "gauges": {
+      "belaya-gora": "Белая Гора",
+      "chokurdakh": "Чокурдах"
+    },
+    "availability_basis": "ФБУ «Администрация Ленского бассейна», РЕЧ-22. Часовой пояс карточек публикации не подтверждён. Доступность принята с начала следующих суток UTC. Даты уровней по местному времени постов (UTC+11).",
+    "bulletins": [
+      {
+        "day": "2026-05-27",
+        "known_at": "2026-05-28T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-05-2026",
+        "levels_cm": {
+          "belaya-gora": 401,
+          "chokurdakh": 154
+        }
+      },
+      {
+        "day": "2026-05-28",
+        "known_at": "2026-05-29T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-28-05-2026",
+        "levels_cm": {
+          "belaya-gora": 572,
+          "chokurdakh": 161
+        }
+      },
+      {
+        "day": "2026-05-29",
+        "known_at": "2026-05-30T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-29-05-2026",
+        "levels_cm": {
+          "belaya-gora": 810,
+          "chokurdakh": 179
+        }
+      },
+      {
+        "day": "2026-05-30",
+        "known_at": "2026-05-31T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-30-05-2026",
+        "levels_cm": {
+          "belaya-gora": 903,
+          "chokurdakh": 310
+        }
+      },
+      {
+        "day": "2026-05-31",
+        "known_at": "2026-06-01T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-31-05-2026",
+        "levels_cm": {
+          "belaya-gora": 1037,
+          "chokurdakh": 411
+        }
+      },
+      {
+        "day": "2026-06-01",
+        "known_at": "2026-06-02T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-01-06",
+        "levels_cm": {
+          "belaya-gora": 1090,
+          "chokurdakh": 570
+        }
+      },
+      {
+        "day": "2026-06-02",
+        "known_at": "2026-06-03T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-02-06",
+        "levels_cm": {
+          "belaya-gora": 1122,
+          "chokurdakh": 640
+        }
+      },
+      {
+        "day": "2026-06-03",
+        "known_at": "2026-06-04T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-03-06",
+        "levels_cm": {
+          "belaya-gora": 1143,
+          "chokurdakh": 708
+        }
+      },
+      {
+        "day": "2026-06-04",
+        "known_at": "2026-06-05T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-04-06",
+        "levels_cm": {
+          "belaya-gora": 1157,
+          "chokurdakh": 751
+        }
+      },
+      {
+        "day": "2026-06-05",
+        "known_at": "2026-06-06T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-05-06",
+        "levels_cm": {
+          "belaya-gora": 1158,
+          "chokurdakh": 850
+        }
+      },
+      {
+        "day": "2026-06-06",
+        "known_at": "2026-06-07T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-06-06",
+        "levels_cm": {
+          "belaya-gora": 1156,
+          "chokurdakh": 822
+        }
+      },
+      {
+        "day": "2026-06-07",
+        "known_at": "2026-06-08T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-07-06",
+        "levels_cm": {
+          "belaya-gora": 1151,
+          "chokurdakh": 815
+        }
+      },
+      {
+        "day": "2026-06-08",
+        "known_at": "2026-06-09T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-sever-08-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1147,
+          "chokurdakh": 810
+        }
+      },
+      {
+        "day": "2026-06-09",
+        "known_at": "2026-06-10T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-09-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1134,
+          "chokurdakh": 796
+        }
+      },
+      {
+        "day": "2026-06-10",
+        "known_at": "2026-06-11T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-10-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1128,
+          "chokurdakh": 781
+        }
+      },
+      {
+        "day": "2026-06-11",
+        "known_at": "2026-06-12T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-11-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1126,
+          "chokurdakh": 774
+        }
+      },
+      {
+        "day": "2026-06-12",
+        "known_at": "2026-06-13T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-12-06",
+        "levels_cm": {
+          "belaya-gora": 1125,
+          "chokurdakh": 769
+        }
+      },
+      {
+        "day": "2026-06-13",
+        "known_at": "2026-06-14T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-13-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1114,
+          "chokurdakh": 769
+        }
+      },
+      {
+        "day": "2026-06-14",
+        "known_at": "2026-06-15T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-14-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1102,
+          "chokurdakh": 767
+        }
+      },
+      {
+        "day": "2026-06-15",
+        "known_at": "2026-06-16T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-15-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1090,
+          "chokurdakh": 766
+        }
+      },
+      {
+        "day": "2026-06-16",
+        "known_at": "2026-06-17T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-16-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1087,
+          "chokurdakh": 764
+        }
+      },
+      {
+        "day": "2026-06-17",
+        "known_at": "2026-06-18T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-17-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1072,
+          "chokurdakh": 760
+        }
+      },
+      {
+        "day": "2026-06-18",
+        "known_at": "2026-06-19T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-18-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1062,
+          "chokurdakh": 760
+        }
+      },
+      {
+        "day": "2026-06-19",
+        "known_at": "2026-06-20T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-19-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1048,
+          "chokurdakh": 760
+        }
+      },
+      {
+        "day": "2026-06-20",
+        "known_at": "2026-06-21T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-20-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1035,
+          "chokurdakh": 765
+        }
+      },
+      {
+        "day": "2026-06-21",
+        "known_at": "2026-06-22T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-21-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1028,
+          "chokurdakh": 765
+        }
+      },
+      {
+        "day": "2026-06-22",
+        "known_at": "2026-06-23T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-22-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1024,
+          "chokurdakh": 765
+        }
+      },
+      {
+        "day": "2026-06-23",
+        "known_at": "2026-06-24T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-23-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1033,
+          "chokurdakh": 765
+        }
+      },
+      {
+        "day": "2026-06-24",
+        "known_at": "2026-06-25T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-24-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1038,
+          "chokurdakh": 765
+        }
+      },
+      {
+        "day": "2026-06-25",
+        "known_at": "2026-06-26T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-25-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1041,
+          "chokurdakh": 760
+        }
+      },
+      {
+        "day": "2026-06-26",
+        "known_at": "2026-06-27T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-26-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1056,
+          "chokurdakh": 759
+        }
+      },
+      {
+        "day": "2026-06-27",
+        "known_at": "2026-06-28T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1091,
+          "chokurdakh": 750
+        }
+      },
+      {
+        "day": "2026-06-28",
+        "known_at": "2026-06-29T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-28-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1109,
+          "chokurdakh": 746
+        }
+      },
+      {
+        "day": "2026-06-29",
+        "known_at": "2026-06-30T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-29-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1126,
+          "chokurdakh": 743
+        }
+      },
+      {
+        "day": "2026-06-30",
+        "known_at": "2026-07-01T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-30-06-2026",
+        "levels_cm": {
+          "belaya-gora": 1129,
+          "chokurdakh": 737
+        }
+      },
+      {
+        "day": "2026-07-01",
+        "known_at": "2026-07-02T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-01-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1141,
+          "chokurdakh": 733
+        }
+      },
+      {
+        "day": "2026-07-02",
+        "known_at": "2026-07-03T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-02-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1136,
+          "chokurdakh": 737
+        }
+      },
+      {
+        "day": "2026-07-03",
+        "known_at": "2026-07-04T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-03-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1131,
+          "chokurdakh": 743
+        }
+      },
+      {
+        "day": "2026-07-04",
+        "known_at": "2026-07-05T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-04-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1119,
+          "chokurdakh": 751
+        }
+      },
+      {
+        "day": "2026-07-05",
+        "known_at": "2026-07-06T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-05-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1101,
+          "chokurdakh": 755
+        }
+      },
+      {
+        "day": "2026-07-06",
+        "known_at": "2026-07-07T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-06-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1088,
+          "chokurdakh": 761
+        }
+      },
+      {
+        "day": "2026-07-07",
+        "known_at": "2026-07-08T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-07-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1081,
+          "chokurdakh": 761
+        }
+      },
+      {
+        "day": "2026-07-08",
+        "known_at": "2026-07-09T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-08-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1027,
+          "chokurdakh": 761
+        }
+      },
+      {
+        "day": "2026-07-09",
+        "known_at": "2026-07-10T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-09-07-2026",
+        "levels_cm": {
+          "belaya-gora": 998,
+          "chokurdakh": 759
+        }
+      },
+      {
+        "day": "2026-07-10",
+        "known_at": "2026-07-11T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-10-07-2026",
+        "levels_cm": {
+          "belaya-gora": 972,
+          "chokurdakh": 759
+        }
+      },
+      {
+        "day": "2026-07-11",
+        "known_at": "2026-07-12T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-11-07-2026",
+        "levels_cm": {
+          "belaya-gora": 961,
+          "chokurdakh": 755
+        }
+      },
+      {
+        "day": "2026-07-12",
+        "known_at": "2026-07-13T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-12-07-2026",
+        "levels_cm": {
+          "belaya-gora": 930,
+          "chokurdakh": 752
+        }
+      },
+      {
+        "day": "2026-07-13",
+        "known_at": "2026-07-14T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-13-07-2026",
+        "levels_cm": {
+          "belaya-gora": 935,
+          "chokurdakh": 745
+        }
+      },
+      {
+        "day": "2026-07-14",
+        "known_at": "2026-07-15T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-14-07-2026",
+        "levels_cm": {
+          "belaya-gora": 971,
+          "chokurdakh": 743
+        }
+      },
+      {
+        "day": "2026-07-15",
+        "known_at": "2026-07-16T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-15-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1003,
+          "chokurdakh": 743
+        }
+      },
+      {
+        "day": "2026-07-16",
+        "known_at": "2026-07-17T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-16-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1027,
+          "chokurdakh": 743
+        }
+      },
+      {
+        "day": "2026-07-17",
+        "known_at": "2026-07-18T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-17-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1046,
+          "chokurdakh": 743
+        }
+      },
+      {
+        "day": "2026-07-18",
+        "known_at": "2026-07-19T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-18-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1063,
+          "chokurdakh": 743
+        }
+      },
+      {
+        "day": "2026-07-19",
+        "known_at": "2026-07-20T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-19-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1055,
+          "chokurdakh": 743
+        }
+      },
+      {
+        "day": "2026-07-20",
+        "known_at": "2026-07-21T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-20-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1046,
+          "chokurdakh": 740
+        }
+      },
+      {
+        "day": "2026-07-21",
+        "known_at": "2026-07-22T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-21-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1017,
+          "chokurdakh": 738
+        }
+      },
+      {
+        "day": "2026-07-22",
+        "known_at": "2026-07-23T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-22-07-2026",
+        "levels_cm": {
+          "belaya-gora": 999,
+          "chokurdakh": 738
+        }
+      },
+      {
+        "day": "2026-07-23",
+        "known_at": "2026-07-24T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-23-07-2026",
+        "levels_cm": {
+          "belaya-gora": 986,
+          "chokurdakh": 738
+        }
+      },
+      {
+        "day": "2026-07-24",
+        "known_at": "2026-07-25T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-24-07-2026",
+        "levels_cm": {
+          "belaya-gora": 970,
+          "chokurdakh": 736
+        }
+      },
+      {
+        "day": "2026-07-25",
+        "known_at": "2026-07-26T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-25-07-2026",
+        "levels_cm": {
+          "belaya-gora": 950,
+          "chokurdakh": 734
+        }
+      },
+      {
+        "day": "2026-07-26",
+        "known_at": "2026-07-27T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-26-07-2026",
+        "levels_cm": {
+          "belaya-gora": 931,
+          "chokurdakh": 732
+        }
+      },
+      {
+        "day": "2026-07-27",
+        "known_at": "2026-07-28T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-07-2026",
+        "levels_cm": {
+          "belaya-gora": 924,
+          "chokurdakh": 730
+        }
+      },
+      {
+        "day": "2026-07-28",
+        "known_at": "2026-07-29T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-28-07-2026",
+        "levels_cm": {
+          "belaya-gora": 928,
+          "chokurdakh": 728
+        }
+      },
+      {
+        "day": "2026-07-29",
+        "known_at": "2026-07-30T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-29-07-2026",
+        "levels_cm": {
+          "belaya-gora": 935,
+          "chokurdakh": 725
+        }
+      },
+      {
+        "day": "2026-07-30",
+        "known_at": "2026-07-31T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-30-07-2026",
+        "levels_cm": {
+          "belaya-gora": 981,
+          "chokurdakh": 723
+        }
+      },
+      {
+        "day": "2026-07-31",
+        "known_at": "2026-08-01T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-31-07-2026",
+        "levels_cm": {
+          "belaya-gora": 1027,
+          "chokurdakh": 721
+        }
+      },
+      {
+        "day": "2026-08-01",
+        "known_at": "2026-08-02T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-01-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1058,
+          "chokurdakh": 719
+        }
+      },
+      {
+        "day": "2026-08-02",
+        "known_at": "2026-08-03T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-02-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1068,
+          "chokurdakh": 716
+        }
+      },
+      {
+        "day": "2026-08-03",
+        "known_at": "2026-08-04T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-03-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1070,
+          "chokurdakh": 716
+        }
+      },
+      {
+        "day": "2026-08-04",
+        "known_at": "2026-08-05T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-04-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1091,
+          "chokurdakh": 715
+        }
+      },
+      {
+        "day": "2026-08-05",
+        "known_at": "2026-08-06T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-05-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1101,
+          "chokurdakh": 715
+        }
+      },
+      {
+        "day": "2026-08-06",
+        "known_at": "2026-08-07T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-06-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1096,
+          "chokurdakh": 713
+        }
+      },
+      {
+        "day": "2026-08-07",
+        "known_at": "2026-08-08T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-07-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1090,
+          "chokurdakh": 712
+        }
+      },
+      {
+        "day": "2026-08-08",
+        "known_at": "2026-08-09T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-08-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1085,
+          "chokurdakh": 711
+        }
+      },
+      {
+        "day": "2026-08-09",
+        "known_at": "2026-08-10T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-09-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1095,
+          "chokurdakh": 708
+        }
+      },
+      {
+        "day": "2026-08-10",
+        "known_at": "2026-08-11T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-10-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1082,
+          "chokurdakh": 716
+        }
+      },
+      {
+        "day": "2026-08-11",
+        "known_at": "2026-08-12T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-11-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1066,
+          "chokurdakh": 716
+        }
+      },
+      {
+        "day": "2026-08-12",
+        "known_at": "2026-08-13T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-12-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1066,
+          "chokurdakh": 718
+        }
+      },
+      {
+        "day": "2026-08-13",
+        "known_at": "2026-08-14T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-13-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1061,
+          "chokurdakh": 720
+        }
+      },
+      {
+        "day": "2026-08-14",
+        "known_at": "2026-08-15T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-14-08-2026",
+        "levels_cm": {
+          "belaya-gora": 1001
+        }
+      },
+      {
+        "day": "2026-08-15",
+        "known_at": "2026-08-16T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-15-08-2026",
+        "levels_cm": {
+          "chokurdakh": 730
+        }
+      },
+      {
+        "day": "2026-08-16",
+        "known_at": "2026-08-17T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-16-08-2026",
+        "levels_cm": {
+          "belaya-gora": 922,
+          "chokurdakh": 731
+        }
+      },
+      {
+        "day": "2026-08-17",
+        "known_at": "2026-08-18T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-17-08-2026",
+        "levels_cm": {
+          "belaya-gora": 919,
+          "chokurdakh": 730
+        }
+      },
+      {
+        "day": "2026-08-18",
+        "known_at": "2026-08-19T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-18-08-2026",
+        "levels_cm": {
+          "belaya-gora": 915,
+          "chokurdakh": 727
+        }
+      },
+      {
+        "day": "2026-08-19",
+        "known_at": "2026-08-20T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-19-08-2026",
+        "levels_cm": {
+          "belaya-gora": 911,
+          "chokurdakh": 727
+        }
+      },
+      {
+        "day": "2026-08-20",
+        "known_at": "2026-08-21T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-20-08-2026",
+        "levels_cm": {
+          "belaya-gora": 945,
+          "chokurdakh": 736
+        }
+      },
+      {
+        "day": "2026-08-21",
+        "known_at": "2026-08-22T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-21-08-2026",
+        "levels_cm": {
+          "belaya-gora": 963,
+          "chokurdakh": 708
+        }
+      },
+      {
+        "day": "2026-08-22",
+        "known_at": "2026-08-23T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-22-08-2026",
+        "levels_cm": {
+          "belaya-gora": 953,
+          "chokurdakh": 705
+        }
+      },
+      {
+        "day": "2026-08-23",
+        "known_at": "2026-08-24T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-23-08-2026",
+        "levels_cm": {
+          "belaya-gora": 978,
+          "chokurdakh": 703
+        }
+      },
+      {
+        "day": "2026-08-24",
+        "known_at": "2026-08-25T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-24-08-2026",
+        "levels_cm": {
+          "belaya-gora": 975,
+          "chokurdakh": 703
+        }
+      },
+      {
+        "day": "2026-08-25",
+        "known_at": "2026-08-26T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-25-08-2026",
+        "levels_cm": {
+          "belaya-gora": 962,
+          "chokurdakh": 700
+        }
+      },
+      {
+        "day": "2026-08-26",
+        "known_at": "2026-08-27T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-26-08-2026",
+        "levels_cm": {
+          "belaya-gora": 944,
+          "chokurdakh": 706
+        }
+      },
+      {
+        "day": "2026-08-27",
+        "known_at": "2026-08-28T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-08-2026",
+        "levels_cm": {
+          "belaya-gora": 920,
+          "chokurdakh": 705
+        }
+      },
+      {
+        "day": "2026-08-28",
+        "known_at": "2026-08-29T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-28-08-2026",
+        "levels_cm": {
+          "belaya-gora": 904,
+          "chokurdakh": 705
+        }
+      },
+      {
+        "day": "2026-08-29",
+        "known_at": "2026-08-30T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-29-08-2026",
+        "levels_cm": {
+          "belaya-gora": 875,
+          "chokurdakh": 703
+        }
+      },
+      {
+        "day": "2026-08-30",
+        "known_at": "2026-08-31T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-30-08-2026",
+        "levels_cm": {
+          "belaya-gora": 836,
+          "chokurdakh": 703
+        }
+      },
+      {
+        "day": "2026-08-31",
+        "known_at": "2026-09-01T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-31-08-2026",
+        "levels_cm": {
+          "belaya-gora": 815,
+          "chokurdakh": 703
+        }
+      },
+      {
+        "day": "2026-09-01",
+        "known_at": "2026-09-02T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-01-09-2026",
+        "levels_cm": {
+          "belaya-gora": 789,
+          "chokurdakh": 703
+        }
+      },
+      {
+        "day": "2026-09-02",
+        "known_at": "2026-09-03T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-02-09-2026",
+        "levels_cm": {
+          "belaya-gora": 764,
+          "chokurdakh": 702
+        }
+      },
+      {
+        "day": "2026-09-03",
+        "known_at": "2026-09-04T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-03-09-2026",
+        "levels_cm": {
+          "belaya-gora": 733,
+          "chokurdakh": 692
+        }
+      },
+      {
+        "day": "2026-09-04",
+        "known_at": "2026-09-05T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-04-09-2026",
+        "levels_cm": {
+          "belaya-gora": 718,
+          "chokurdakh": 692
+        }
+      },
+      {
+        "day": "2026-09-05",
+        "known_at": "2026-09-06T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-05-09-2026",
+        "levels_cm": {
+          "belaya-gora": 689,
+          "chokurdakh": 692
+        }
+      },
+      {
+        "day": "2026-09-06",
+        "known_at": "2026-09-07T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-06-09-2026",
+        "levels_cm": {
+          "belaya-gora": 663,
+          "chokurdakh": 672
+        }
+      },
+      {
+        "day": "2026-09-07",
+        "known_at": "2026-09-08T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-07-09-2026",
+        "levels_cm": {
+          "belaya-gora": 628,
+          "chokurdakh": 641
+        }
+      },
+      {
+        "day": "2026-09-08",
+        "known_at": "2026-09-09T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-08-09-2026",
+        "levels_cm": {
+          "belaya-gora": 608,
+          "chokurdakh": 617
+        }
+      },
+      {
+        "day": "2026-09-09",
+        "known_at": "2026-09-10T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-09-09-2026",
+        "levels_cm": {
+          "belaya-gora": 591,
+          "chokurdakh": 598
+        }
+      },
+      {
+        "day": "2026-09-10",
+        "known_at": "2026-09-11T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-10-09-2026",
+        "levels_cm": {
+          "belaya-gora": 573,
+          "chokurdakh": 520
+        }
+      },
+      {
+        "day": "2026-09-11",
+        "known_at": "2026-09-12T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-11-09-2026",
+        "levels_cm": {
+          "belaya-gora": 541,
+          "chokurdakh": 456
+        }
+      },
+      {
+        "day": "2026-09-12",
+        "known_at": "2026-09-13T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-12-09-2026",
+        "levels_cm": {
+          "belaya-gora": 535,
+          "chokurdakh": 480
+        }
+      },
+      {
+        "day": "2026-09-13",
+        "known_at": "2026-09-14T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-13-09-2026",
+        "levels_cm": {
+          "belaya-gora": 530,
+          "chokurdakh": 493
+        }
+      },
+      {
+        "day": "2026-09-14",
+        "known_at": "2026-09-15T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-14-09-2026",
+        "levels_cm": {
+          "belaya-gora": 525,
+          "chokurdakh": 498
+        }
+      },
+      {
+        "day": "2026-09-15",
+        "known_at": "2026-09-16T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-15-09-2026",
+        "levels_cm": {
+          "belaya-gora": 535,
+          "chokurdakh": 476
+        }
+      },
+      {
+        "day": "2026-09-16",
+        "known_at": "2026-09-17T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-16-09-2026",
+        "levels_cm": {
+          "belaya-gora": 535,
+          "chokurdakh": 461
+        }
+      },
+      {
+        "day": "2026-09-17",
+        "known_at": "2026-09-18T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-17-09-2026",
+        "levels_cm": {
+          "belaya-gora": 531,
+          "chokurdakh": 442
+        }
+      },
+      {
+        "day": "2026-09-18",
+        "known_at": "2026-09-19T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-18-09-2026",
+        "levels_cm": {
+          "belaya-gora": 528,
+          "chokurdakh": 456
+        }
+      },
+      {
+        "day": "2026-09-19",
+        "known_at": "2026-09-20T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever19-09-2026",
+        "levels_cm": {
+          "belaya-gora": 520,
+          "chokurdakh": 450
+        }
+      },
+      {
+        "day": "2026-09-20",
+        "known_at": "2026-09-21T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-20-09-2026",
+        "levels_cm": {
+          "belaya-gora": 517,
+          "chokurdakh": 426
+        }
+      },
+      {
+        "day": "2026-09-21",
+        "known_at": "2026-09-22T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-21-09-2026",
+        "levels_cm": {
+          "belaya-gora": 499,
+          "chokurdakh": 418
+        }
+      },
+      {
+        "day": "2026-09-22",
+        "known_at": "2026-09-23T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-22-09-2026",
+        "levels_cm": {
+          "belaya-gora": 491,
+          "chokurdakh": 409
+        }
+      },
+      {
+        "day": "2026-09-23",
+        "known_at": "2026-09-24T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-23-09-2026",
+        "levels_cm": {
+          "belaya-gora": 480,
+          "chokurdakh": 398
+        }
+      },
+      {
+        "day": "2026-09-24",
+        "known_at": "2026-09-25T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-24-09-2026",
+        "levels_cm": {
+          "belaya-gora": 478,
+          "chokurdakh": 389
+        }
+      },
+      {
+        "day": "2026-09-25",
+        "known_at": "2026-09-26T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-25-09-2026",
+        "levels_cm": {
+          "belaya-gora": 468,
+          "chokurdakh": 378
+        }
+      },
+      {
+        "day": "2026-09-26",
+        "known_at": "2026-09-27T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-26-09-2026",
+        "levels_cm": {
+          "belaya-gora": 454,
+          "chokurdakh": 368
+        }
+      },
+      {
+        "day": "2026-09-27",
+        "known_at": "2026-09-28T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-09-2026",
+        "levels_cm": {
+          "belaya-gora": 441,
+          "chokurdakh": 360
+        }
+      },
+      {
+        "day": "2026-09-28",
+        "known_at": "2026-09-29T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-28-09-2026",
+        "levels_cm": {
+          "belaya-gora": 428,
+          "chokurdakh": 349
+        }
+      },
+      {
+        "day": "2026-09-29",
+        "known_at": "2026-09-30T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-29-09-2026",
+        "levels_cm": {
+          "belaya-gora": 414,
+          "chokurdakh": 340
+        }
+      },
+      {
+        "day": "2026-09-30",
+        "known_at": "2026-10-01T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-30-09-2026",
+        "levels_cm": {
+          "belaya-gora": 402,
+          "chokurdakh": 332
+        }
+      },
+      {
+        "day": "2026-10-01",
+        "known_at": "2026-10-02T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-01-10-2026",
+        "levels_cm": {
+          "belaya-gora": 415,
+          "chokurdakh": 325
+        }
+      },
+      {
+        "day": "2026-10-02",
+        "known_at": "2026-10-03T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-02-10-2026",
+        "levels_cm": {
+          "belaya-gora": 410,
+          "chokurdakh": 319
+        }
+      },
+      {
+        "day": "2026-10-03",
+        "known_at": "2026-10-04T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-03-10-2026",
+        "levels_cm": {
+          "belaya-gora": 406,
+          "chokurdakh": 312
+        }
+      },
+      {
+        "day": "2026-10-04",
+        "known_at": "2026-10-05T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-04-10-2026",
+        "levels_cm": {
+          "belaya-gora": 396,
+          "chokurdakh": 299
+        }
+      },
+      {
+        "day": "2026-10-05",
+        "known_at": "2026-10-06T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-05-10-2026",
+        "levels_cm": {
+          "belaya-gora": 391,
+          "chokurdakh": 288
+        }
+      },
+      {
+        "day": "2026-10-06",
+        "known_at": "2026-10-07T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-06-10-2026",
+        "levels_cm": {
+          "belaya-gora": 388,
+          "chokurdakh": 280
+        }
+      },
+      {
+        "day": "2026-10-07",
+        "known_at": "2026-10-08T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-07-10-2026",
+        "levels_cm": {
+          "belaya-gora": 360,
+          "chokurdakh": 269
+        }
+      },
+      {
+        "day": "2026-10-08",
+        "known_at": "2026-10-09T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-08-10-2026",
+        "levels_cm": {
+          "belaya-gora": 342,
+          "chokurdakh": 257
+        }
+      },
+      {
+        "day": "2026-10-09",
+        "known_at": "2026-10-10T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-09-10-2026",
+        "levels_cm": {
+          "belaya-gora": 319,
+          "chokurdakh": 241
+        }
+      },
+      {
+        "day": "2026-10-10",
+        "known_at": "2026-10-11T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-10-10-2026",
+        "levels_cm": {
+          "belaya-gora": 305,
+          "chokurdakh": 231
+        }
+      },
+      {
+        "day": "2026-10-11",
+        "known_at": "2026-10-12T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-11-10-2026",
+        "levels_cm": {
+          "belaya-gora": 296,
+          "chokurdakh": 222
+        }
+      }
+    ]
+  }
 }

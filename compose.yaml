@@ -5,7 +5,7 @@ x-python: &python
     context: ./apps/api
     additional_contexts:
       models: ./packages
-  environment:
+  environment: &database-environment
     DB_HOST: db
     DB_NAME: ${POSTGRES_DB:-arcticflow}
     DB_USER: ${POSTGRES_USER:-arcticflow}
@@ -37,6 +37,15 @@ services:
 
   backend:
     <<: *python
+    environment:
+      <<: *database-environment
+      ARCTICFLOW_PILOT_ACTOR: ${ARCTICFLOW_PILOT_ACTOR:-local-dispatcher}
+      ARCTICFLOW_HYDROMETEO_PATH: /app/processed/hydrometeo-v1.json
+      ARCTICFLOW_PILOT_TOKEN_FILE: /var/lib/arcticflow/pilot/token
+    volumes:
+      - ./data/synthetic:/app/data:ro
+      - ./data/processed/hydrometeo-v1.json:/app/processed/hydrometeo-v1.json:ro
+      - pilot_credentials:/var/lib/arcticflow/pilot
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -61,3 +70,4 @@ services:
 
 volumes:
   pgdata:
+  pilot_credentials:

@@ -1,7 +1,7 @@
-import { useState } from "react";
-import type { Evidence, ForecastDay } from "./contracts";
+import { useState, type ReactNode } from "react";
+import type { Evidence, ForecastDay, PassageDepthEstimate } from "./contracts";
 import { Icon } from "./icons";
-import { date, evidenceLabel, number, stamp } from "./presentation";
+import { date, evidenceLabel, number, shortDate, stamp } from "./presentation";
 
 export function SourceLink({ source, label = "Открыть источник" }: { source: string; label?: string }) {
   return /^https?:\/\//i.test(source)
@@ -43,6 +43,7 @@ export function RiskEvidence({ items, sources }: { items: Evidence[]; sources: s
 }
 
 const shortDay = (day: string) => day.slice(5).split("-").reverse().join(".");
+const signed = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1, signDisplay: "exceptZero" });
 
 function yScale(values: number[]) {
   const low = Math.min(...values);
@@ -61,6 +62,7 @@ function ForecastChart({ days, item }: { days: ForecastDay[]; item: Evidence }) 
   const selected = days.find(day => day.day === picked) ?? days[0];
   const hasCautious = days.some(day => day.cautious_cm !== null);
   const showsCautious = hasCautious || /глубин/i.test(item.measure);
+  const hasChanges = days.some(day => day.change_from_observation_cm !== undefined);
   const values = days.flatMap(day => day.cautious_cm === null ? [day.estimate_cm] : [day.estimate_cm, day.cautious_cm]);
   const { ticks, top } = yScale(values);
   const left = (index: number) => 100 * (index + 0.5) / days.length;
@@ -96,6 +98,7 @@ function ForecastChart({ days, item }: { days: ForecastDay[]; item: Evidence }) 
         <p className="forecast-value">{display(selected.estimate_cm)}</p>
         <p className="muted">Точечная оценка</p>
         {showsCautious && <div className="forecast-readout-row"><span>Осторожный сценарий</span><strong>{selected.cautious_cm === null ? "Нет оценки" : display(selected.cautious_cm)}</strong></div>}
+        {selected.change_from_observation_cm !== undefined && <div className="forecast-readout-row"><span>К последнему уровню</span><strong>{signed.format(selected.change_from_observation_cm)} {item.unit}</strong></div>}
         {selected.historical_mae_cm !== null && <details className="detail forecast-calibration"><summary>Точность по архиву</summary>
           <dl><div><dt>Средняя абсолютная ошибка</dt><dd>{display(selected.historical_mae_cm)}</dd></div>
           {selected.persistence_mae_cm !== null && <div><dt>Ошибка инерционного прогноза</dt><dd>{display(selected.persistence_mae_cm)}</dd></div>}
@@ -104,13 +107,43 @@ function ForecastChart({ days, item }: { days: ForecastDay[]; item: Evidence }) 
       </aside>
     </div>
     <details className="detail chart-details"><summary>Дневные значения</summary>
-      <div className="table-wrap"><table><thead><tr><th scope="col">Дата</th><th scope="col">Точечная оценка, {item.unit}</th>{hasCautious && <th scope="col">Осторожная оценка, {item.unit}</th>}</tr></thead>
-      <tbody>{days.map(day => <tr key={day.day}><th scope="row"><time dateTime={day.day}>{shortDay(day.day)}</time></th><td>{number.format(day.estimate_cm)}</td>{hasCautious && <td>{day.cautious_cm === null ? "Нет оценки" : number.format(day.cautious_cm)}</td>}</tr>)}</tbody></table></div>
+      <div className="table-wrap"><table><thead><tr><th scope="col">Дата</th><th scope="col">Точечная оценка, {item.unit}</th>{hasCautious && <th scope="col">Осторожная оценка, {item.unit}</th>}
+        {hasChanges && <><th scope="col">К последнему уровню, {item.unit}</th><th scope="col">MAE модели, {item.unit}</th><th scope="col">MAE инерции, {item.unit}</th><th scope="col">Пар в архиве</th></>}
+      </tr></thead><tbody>{days.map(day => <tr key={day.day}>
+        <th scope="row"><time dateTime={day.day}>{shortDay(day.day)}</time></th><td>{number.format(day.estimate_cm)}</td>
+        {hasCautious && <td>{day.cautious_cm === null ? "Нет оценки" : number.format(day.cautious_cm)}</td>}
+        {hasChanges && <><td>{day.change_from_observation_cm === undefined ? "—" : signed.format(day.change_from_observation_cm)}</td>
+          <td>{day.historical_mae_cm === null ? "—" : number.format(day.historical_mae_cm)}</td>
+          <td>{day.persistence_mae_cm === null ? "—" : number.format(day.persistence_mae_cm)}</td><td>{day.n}</td></>}
+      </tr>)}</tbody></table></div>
     </details>
   </>;
 }
 
-export function Forecast({ items, onShowRisk }: { items: Evidence[]; onShowRisk?: () => void }) {
+const percentage = new Intl.NumberFormat("ru-RU", { style: "percent", maximumFractionDigits: 1 });
+
+function DepthWindows({ windows }: { windows: PassageDepthEstimate[] }) {
+  return <section className="hydro-review" aria-labelledby="depth-windows-title">
+    <div className="analysis-section-heading"><div>
+      <h3 id="depth-windows-title">Оценка достаточной глубины</h3>
+      <p>Доля архивных сценариев ошибок, в которых глубина достигает осадки с запасом на всех местных датах перехода.</p>
+    </div></div>
+    <div className="table-wrap" role="region" aria-labelledby="depth-windows-title" tabIndex={0}>
+      <table><thead><tr><th scope="col">Рейс</th><th scope="col">Местные сутки</th><th scope="col">Порог, см</th><th scope="col">Эмпирическая доля</th></tr></thead>
+        <tbody>{windows.map(window => <tr key={`${window.path_id}/${window.segment}/${window.start}`}>
+          <th scope="row">{window.path_label}<br/><small>{window.segment}</small></th>
+          <td><time dateTime={window.first_date}>{shortDate(window.first_date)}</time>{window.first_date !== window.last_date && <> — <time dateTime={window.last_date}>{shortDate(window.last_date)}</time></>}</td>
+          <td>{window.required_depth_cm === null ? "Нет данных" : number.format(window.required_depth_cm)}</td>
+          <td>{window.probability === null ? "Нет оценки" : percentage.format(window.probability)}<br/>
+            <small>{window.matching_cases !== null ? `${window.matching_cases} из ${window.calibration_cases}` : `Доступно случаев: ${window.calibration_cases}`}</small></td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <p className="muted">Для перехода на несколько дней берутся ошибки одного прошлого выпуска. Оценка требует от восьми полных выпусков и относится только к глубине на участке.</p>
+  </section>;
+}
+
+export function Forecast({ items, depthWindows = [], notice, onShowRisk }: { items: Evidence[]; depthWindows?: PassageDepthEstimate[]; notice?: ReactNode; onShowRisk?: () => void }) {
   const [chosen, setChosen] = useState<string>();
   const numeric = new Map<string, { item: Evidence; days: ForecastDay[] }>();
   const sorted = items.filter(item => item.kind === "forecast").sort((a, b) => Date.parse(b.issued_at) - Date.parse(a.issued_at));
@@ -132,6 +165,7 @@ export function Forecast({ items, onShowRisk }: { items: Evidence[]; onShowRisk?
       {onShowRisk && <button className="small-button forecast-risk-link" type="button" onClick={onShowRisk}>К риску поставки <Icon name="arrow" size={16}/></button>}
     </div>
     <div className="panel-body">
+      {notice}
       {series ? <>
         {keys.length > 1 && <div className="forecast-toolbar">
           <div className="segmented forecast-switch" role="group" aria-label="Величина прогноза">{keys.map(key => {
@@ -142,6 +176,7 @@ export function Forecast({ items, onShowRisk }: { items: Evidence[]; onShowRisk?
         </div>}
         <ForecastChart key={`${selected}/${series.item.issued_at}`} days={series.days} item={series.item}/>
       </> : <p className="analytics-empty">Числовой прогноз для этого среза отсутствует.</p>}
+      {depthWindows.length > 0 && <DepthWindows windows={depthWindows}/>}
       {sources.length > 0 && <details className="detail" open={!series}><summary>{series ? "Источники и методика" : "Публикации и наблюдения"} <span className="count">{sources.length}</span></summary>{sources.map((item, index) => <EvidenceDetails key={`${item.source_ref}-${item.measure}-${index}`} item={item}/>)}</details>}
     </div>
   </section>;

@@ -1,10 +1,18 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 
-from contracts.decision import Evidence, Path, Period, Resource, Risk, Shipment, Strategy
+from contracts.decision import (
+    Evidence,
+    Path,
+    Period,
+    Resource,
+    Risk,
+    Shipment,
+    Strategy,
+)
 from forecast.evidence import known_reports, reports_for_passage
 from forecast.river import PassageForecast
 
-from logistics.routing.paths import assess
+from logistics.routing.paths import assess, resource_uses
 
 
 def passage_context(
@@ -56,17 +64,10 @@ def evaluate(
     # The correction preserves the original trip, including its positioning interval.
     protected = {}
     if base.status != "excluded" and base.kg:
-        for action in base.actions:
-            for rid in action.resources:
-                if rid in resources:
-                    bookings = protected.setdefault(rid, [])
-                    if bookings:
-                        bookings[0].end = action.end
-                    else:
-                        bookings.append(Period(
-                            start=action.start - timedelta(hours=resources[rid].approach_h),
-                            end=action.end,
-                        ))
+        protected = {
+            rid: [Period(start=use.start, end=use.end)]
+            for rid, use in resource_uses(shipment.baseline, resources).items()
+        }
     alternative_kg = remaining - base.kg if shipment.reroute_unshipped else reserve
     options = [
         assess(path, shipment, resources, as_of, alternative_kg, protected, forecasts, evidence)
@@ -108,16 +109,21 @@ def evaluate(
                     else p.acceptance_at,
                 )
             )
-    # Report the last decision time for the largest still achievable volume.
-    # A later departure for only part of the cargo must not extend this deadline.
-    timing = [p for p in options if p.status == "feasible" and p.kg]
+    # Compare timing at the maximum volume available in this snapshot.
+    timing = feasible.copy()
+    expired_schedule = False
     if not timing and alternative_kg:
+        # A passed schedule can be displayed only if the other conditions
+        # are satisfied at this cutoff. This does not replay the earlier cutoff.
         for path, option in zip(shipment.alternatives, options):
-            if "Прошёл срок мобилизации" in option.reasons:
-                prior = assess(path, shipment, resources, option.latest_start, alternative_kg,
-                               protected, forecasts, evidence)
-                if prior.status == "feasible" and prior.kg:
-                    timing.append(prior)
+            if option.latest_start < as_of:
+                scheduled = assess(
+                    path, shipment, resources, as_of, alternative_kg,
+                    protected, forecasts, evidence, check_mobilization=False,
+                )
+                if scheduled.status == "feasible" and scheduled.kg:
+                    timing.append(scheduled)
+        expired_schedule = bool(timing)
     best_kg = max((p.kg for p in timing), default=0)
     latest = max((p.latest_start for p in timing if p.kg == best_kg), default=None)
     missing = [
@@ -148,6 +154,7 @@ def evaluate(
         shortfall_kg=None if expected is None else max(0, shipment.mass_kg - expected),
         latest_start=latest,
         slack_h=(latest - as_of).total_seconds() / 3600 if latest else None,
+        timing_basis="expired_schedule" if expired_schedule else None,
         status=status,
         basis=(
             "Расчёт для учебной партии при заданных ставках, флоте и окнах. "

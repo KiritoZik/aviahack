@@ -318,6 +318,88 @@ def shared_resource():
     }
 
 
+def build_contingency():
+    source = "scripts/import_yana.py#build_contingency"
+    late_cutoff = "2026-09-24T00:00:00Z"
+    air_window = {"start": late_cutoff, "end": DEADLINE}
+    road_window = {"start": "2026-12-15T00:00:00Z", "end": "2026-12-16T00:00:00Z"}
+    assumptions = (
+        "Учебная заявка на грузовой борт с наземной доставкой до получателя. "
+        "Погодное окно, площадки, погрузка и совместимость сухого груза приняты условиями упражнения. "
+        "Для выполнения нужно подтвердить полётное задание, погоду, площадки и перевозчика."
+    )
+    specs = [
+        ("air-a-fast", "air", "Грузовой борт А · ранний вылет", "air-a", air_window,
+         "2026-09-24T05:00:00Z", "2026-09-24T09:00:00Z", 3, 90, 30000, 1, assumptions),
+        ("air-a-late", "air", "Грузовой борт А · поздний вылет", "air-a", air_window,
+         "2026-09-24T08:00:00Z", "2026-09-24T12:00:00Z", 3, 70, 25000, 3, assumptions),
+        ("air-b", "air", "Грузовой борт Б", "air-b", air_window,
+         "2026-09-24T07:00:00Z", "2026-09-24T11:00:00Z", 3, 110, 50000, 2, assumptions),
+        ("winter-road", "road", "Доставка по зимнику", "winter-truck", road_window,
+         "2026-12-15T01:00:00Z", "2026-12-15T06:00:00Z", 24, 19, 15000, 3,
+         ("Первый учебный выезд задан 15 декабря, после срока поставки 24 сентября. "
+          "Открытие реального зимника, допустимая масса и допуск перевозчика требуют отдельного подтверждения.")),
+    ]
+    paths = []
+    metadata = []
+    for variant, mode, label, vehicle, window, start, end, mobilize, rate, fixed, exposure, limits in specs:
+        path_id = f"yana-{variant}"
+        paths.append({
+            "id": path_id,
+            "label": label,
+            "mobilize_h": mobilize,
+            "rate_rub_kg": rate,
+            "exposure": exposure,
+            "legs": [{
+                "segment": "Северный — Усть-Куйга · учебный коридор",
+                "origin": ORIGIN,
+                "destination": POINT,
+                "mode": mode,
+                "operation": "transport",
+                "start": start,
+                "end": end,
+                "resources": [f"yana-training-{vehicle}"],
+                "window": window,
+                "depth_m": None,
+                "draft_m": None,
+                "margin_m": 0,
+                "bans": [],
+                "transfer_kg_h": None,
+            }],
+        })
+        metadata.append({
+            "path_id": path_id,
+            "known_at": late_cutoff,
+            "source_ref": source,
+            "assumptions": limits,
+            "fixed_cost_rub": fixed,
+        })
+    fleet = [
+        {**resource("air-a", 3000, 5), "available": air_window},
+        {
+            **resource("air-b", 3500, 6),
+            "available": air_window,
+            "approach_h": 1,
+            "bookings": [{"shipment_id": "yana-training-air-booked",
+                          "start": "2026-09-24T11:00:00Z", "end": DEADLINE}],
+        },
+        {**resource("winter-truck", 9000, 20), "available": road_window},
+    ]
+    case = {
+        "known_at": "2026-09-22T00:00:00Z",
+        "source_ref": source,
+        "exposure_basis": (
+            "Учебная экспозиция равна сумме погруженных килограммов, умноженных на балл рейса. "
+            "Баллы 1, 2 и 3 задают рост уязвимости к выходу из окна и срыву приёмки. "
+            "Шкала задаёт порядок сравнения, вероятности срыва в ней не оцениваются."
+        ),
+        "shortfall_rub_kg": 300,
+        "shortfall_scenarios_rub_kg": [75, 100, 300],
+        "emergency": metadata,
+    }
+    return paths, fleet, case
+
+
 def build_bundle(series, reports, published_facts):
     segment = series["segment"]
     known_at = "2026-09-21T00:00:00Z"
@@ -354,6 +436,7 @@ def build_bundle(series, reports, published_facts):
         2,
         0.95,
     )
+    contingency_paths, emergency_fleet, contingency = build_contingency()
     return {
         "id": SCENARIO,
         "origin_class": "synthetic",
@@ -398,13 +481,16 @@ def build_bundle(series, reports, published_facts):
             "reroute_unshipped": True,
             "baseline": main,
             "alternatives": [shallow, reserve],
+            "contingency_paths": contingency_paths,
         },
         "resources": [
             resource("main", 12000, 25),
             resource("shallow", 8000, 18),
             resource("reserve", 5000, 8),
             shared_resource(),
+            *emergency_fleet,
         ],
+        "contingency": contingency,
         "evidence": reports,
         "hydro": [series],
         "published_facts": published_facts,
@@ -413,11 +499,11 @@ def build_bundle(series, reports, published_facts):
 
 def build_outcomes(archive, segment, soundings, bulletins):
     outcomes = []
-    for day in ("2026-09-23", "2026-09-24", "2026-09-25"):
-        sounding = soundings[day]
-        if not exact_sounding(sounding):
-            raise ValueError(f"No exact sounding on the Kuyginsky shoal for {day}")
-        measured = date.fromisoformat(day)
+    for offset in range(7):
+        measured = date(2026, 9, 22) + offset * DAY
+        sounding = soundings.get(measured.isoformat())
+        if not sounding or not exact_sounding(sounding):
+            continue
         issued = datetime.fromisoformat(sounding["published_local_as_listed"]).date()
         outcomes.append(
             evidence(

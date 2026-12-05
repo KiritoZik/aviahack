@@ -1,9 +1,9 @@
 from alembic import context
 
 from arcticflow.db import database_url, engine
-from arcticflow.monitoring.catalog import scenarios
+from arcticflow.monitoring.pilot_log import pilot_decisions
 
-metadata = scenarios.metadata
+metadata = pilot_decisions.metadata
 
 if context.is_offline_mode():
     context.configure(url=database_url, target_metadata=metadata, literal_binds=True)

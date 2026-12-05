@@ -1,16 +1,49 @@
 """Enumerate the booked calls of one lot. All actions use half-open time intervals."""
 
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
 from math import floor
 
-from contracts.decision import Action, Evidence, Option, Path, Period, Resource, Shipment
+from contracts.decision import (
+    Action,
+    Evidence,
+    Option,
+    Path,
+    Period,
+    Resource,
+    Shipment,
+)
 from forecast.ice import ice_conflicts
 from forecast.river import PassageForecast
 
 
 def overlaps(start, end, period):
     return start < period.end and period.start < end
+
+
+@dataclass(frozen=True)
+class ResourceUse:
+    start: datetime
+    end: datetime
+    origin: str
+    destination: str
+
+
+def resource_uses(path: Path, resources: dict[str, Resource]) -> dict[str, ResourceUse]:
+    uses = {}
+    for leg in path.legs:
+        for rid in leg.resources:
+            if rid not in resources:
+                continue
+            previous = uses.get(rid)
+            uses[rid] = ResourceUse(
+                previous.start if previous else leg.start - timedelta(hours=resources[rid].approach_h),
+                leg.end,
+                previous.origin if previous else leg.origin,
+                leg.destination,
+            )
+    return uses
 
 
 def assess(
@@ -22,6 +55,8 @@ def assess(
     protected: dict[str, list[Period]],
     forecasts: dict[str, PassageForecast] | None = None,
     reports: list[Evidence] | None = None,
+    *,
+    check_mobilization: bool = True,
 ) -> Option:
     rejected, unknown, limits = [], [], []
     kg = requested_kg
@@ -30,7 +65,6 @@ def assess(
     node = shipment.origin
     previous_end = None
     positions = {}
-    uses = {}
     for leg in path.legs:
         if node != leg.origin or (
             previous_end is not None and leg.start < previous_end
@@ -87,7 +121,6 @@ def assess(
                 ):
                     rejected.append(f"{rid} · подход к месту рейса не задан")
             positions[rid] = (leg.destination, leg.end)
-            uses[rid] = (uses.get(rid, (approach,))[0], leg.end)
             if shipment.cargo not in r.cargoes:
                 rejected.append(f"{rid} · груз несовместим")
             if approach < r.available.start or leg.end > r.available.end:
@@ -98,13 +131,13 @@ def assess(
                     f"{rid} · трюм {r.capacity_m3:g} м³ вмещает {volume_limit} кг"
                 )
             kg = min(kg, volume_limit, r.capacity_kg)
-    for rid, (start, end) in uses.items():
+    for rid, use in resource_uses(path, resources).items():
         others = [b for b in resources[rid].bookings if b.shipment_id != shipment.id]
-        if any(overlaps(start, end, b) for b in [*others, *protected.get(rid, [])]):
+        if any(overlaps(use.start, use.end, b) for b in [*others, *protected.get(rid, [])]):
             rejected.append(f"{rid} · занят в интервале подхода или работы")
     if previous_end > shipment.deadline or node != shipment.point:
         rejected.append("Конечная приёмка вне назначения или после срока")
-    if as_of > latest:
+    if check_mobilization and as_of > latest:
         rejected.append("Прошёл срок мобилизации")
     if kg == 0 and requested_kg:
         rejected.append("Свободной вместимости нет")

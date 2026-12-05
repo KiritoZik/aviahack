@@ -327,8 +327,8 @@ thead th { background: #f2f5fb; color: var(--muted); }
 }
 @media (max-width: 900px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
-  .sidebar { z-index: 4; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); top: var(--topbar-height); height: auto; padding: 4px 12px; gap: 3px; border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
-  .nav-item { justify-content: center; min-height: 44px; padding: 4px; border-inline-start: 0; border-bottom: 2px solid transparent; }
+  .sidebar { z-index: 4; display: flex; flex-direction: row; top: var(--topbar-height); height: auto; padding: 4px 12px; gap: 3px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .nav-item { flex: 1 0 57px; justify-content: center; min-height: 44px; padding: 4px; border-inline-start: 0; border-bottom: 2px solid transparent; }
   .nav-item.active, .nav-item.active:hover { border-bottom-color: var(--blue); }
   .nav-label, .sidebar-footer { display: none; }
   .nav-short { display: inline; }

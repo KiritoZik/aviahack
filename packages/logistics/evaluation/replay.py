@@ -1,8 +1,15 @@
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from math import isfinite
 
-from contracts.decision import Bundle, Evaluation, Evidence, HydroCheck, Snapshot
+from contracts.decision import (
+    Bundle,
+    Evaluation,
+    Evidence,
+    HydroCheck,
+    HydroValidation,
+    Snapshot,
+)
 from forecast.evidence import known_reports
 from forecast.river import (
     DAILY_DEPTH_FORECAST,
@@ -25,22 +32,9 @@ def sounding_depth_cm(outcome: Evidence) -> float | None:
     return depth if isfinite(depth) and depth >= 0 else None
 
 
-def hydro_checks(
-    view: Snapshot, outcomes: list[Evidence], bundle: Bundle
-) -> list[HydroCheck]:
-    offsets = {series.segment: series.local_offset_h for series in bundle.hydro}
-    forecasts = {}
-    for report in sorted(
-        known_reports(view.evidence, view.as_of), key=lambda r: r.issued_at
-    ):
-        if (
-            report.kind == "forecast"
-            and report.measure == DAILY_DEPTH_FORECAST
-            and report.unit == "см"
-        ):
-            for prediction in report.daily or []:
-                forecasts[report.segment, prediction.day] = report, prediction
-
+def hydro_validation(
+    view: Snapshot, outcomes: list[Evidence], zones: dict[str, timezone]
+) -> dict[tuple[str, date], HydroValidation]:
     soundings = {}
     for outcome in sorted(outcomes, key=lambda r: max(r.known_at, r.issued_at)):
         depth = sounding_depth_cm(outcome)
@@ -48,60 +42,85 @@ def hydro_checks(
             key = outcome.segment, outcome.period.start, outcome.period.end
             soundings.setdefault(key, (outcome, depth))
 
+    validation = {}
+    for report in sorted(
+        known_reports(view.evidence, view.as_of), key=lambda r: r.issued_at
+    ):
+        tz = zones.get(report.segment)
+        if (
+            tz is None
+            or report.kind != "forecast"
+            or report.measure != DAILY_DEPTH_FORECAST
+            or report.unit != "см"
+        ):
+            continue
+        first_date = report.period.start.astimezone(tz).date()
+        for prediction in report.daily or []:
+            day = prediction.day
+            start = datetime.combine(day, time.min, tz)
+            end = start + DAY
+            if not report.period.start <= start < end <= report.period.end:
+                continue
+            actual, actual_cm = soundings.get(
+                (report.segment, start, end), (None, None)
+            )
+            available_at = max(actual.issued_at, actual.known_at) if actual else None
+            if available_at is not None and (
+                available_at < start
+                or available_at <= max(report.issued_at, report.known_at)
+            ):
+                actual, actual_cm, available_at = None, None, None
+            validation[report.segment, day] = HydroValidation(
+                segment=report.segment,
+                target_date=day,
+                horizon_days=(day - first_date).days + 1,
+                forecast_issued_at=report.issued_at,
+                forecast_source_ref=report.source_ref,
+                forecast_depth_cm=prediction.estimate_cm,
+                cautious_depth_cm=prediction.cautious_cm,
+                historical_mae_cm=prediction.historical_mae_cm,
+                persistence_mae_cm=prediction.persistence_mae_cm,
+                n=prediction.n,
+                actual_depth_cm=actual_cm,
+                actual_available_at=available_at,
+                actual_source_ref=actual.source_ref if actual else None,
+                absolute_error_cm=round(abs(prediction.estimate_cm - actual_cm), 1)
+                if actual_cm is not None
+                else None,
+            )
+    return validation
+
+
+def hydro_checks(
+    bundle: Bundle,
+    zones: dict[str, timezone],
+    validation: dict[tuple[str, date], HydroValidation],
+) -> list[HydroCheck]:
     checks = []
     shipment = bundle.shipment
     for path in (shipment.baseline, *shipment.alternatives):
         for leg in path.legs:
-            if (
-                leg.mode != "river"
-                or leg.operation != "sail"
-                or leg.segment not in offsets
-            ):
+            tz = zones.get(leg.segment)
+            if tz is None or leg.mode != "river" or leg.operation != "sail":
                 continue
-            tz = timezone(timedelta(hours=offsets[leg.segment]))
             required = (
                 (Decimal(str(leg.draft_m)) + Decimal(str(leg.margin_m))) * 100
                 if leg.draft_m is not None
+                and isfinite(leg.draft_m)
+                and isfinite(leg.margin_m)
                 else None
             )
             for day in passage_days(leg.start, leg.end, tz):
-                forecast = forecasts.get((leg.segment, day))
-                if forecast is None:
+                row = validation.get((leg.segment, day))
+                if row is None:
                     continue
-                report, prediction = forecast
-                start = datetime.combine(day, time.min, tz)
-                end = start + DAY
-                if not report.period.start <= start < end <= report.period.end:
-                    continue
-                actual, actual_cm = soundings.get(
-                    (leg.segment, start, end), (None, None)
-                )
-                available_at = (
-                    max(actual.issued_at, actual.known_at) if actual else None
-                )
-                if available_at is not None and (
-                    available_at < start
-                    or available_at <= max(report.issued_at, report.known_at)
-                ):
-                    actual, actual_cm, available_at = None, None, None
-                forecast_passable = enough_depth(prediction.cautious_cm, required)
-                actual_passable = enough_depth(actual_cm, required)
+                forecast_passable = enough_depth(row.cautious_depth_cm, required)
+                actual_passable = enough_depth(row.actual_depth_cm, required)
                 checks.append(
                     HydroCheck(
-                        segment=leg.segment,
+                        **row.model_dump(exclude={"horizon_days", "absolute_error_cm"}),
                         path_id=path.id,
                         path_label=path.label,
-                        target_date=day,
-                        forecast_issued_at=report.issued_at,
-                        forecast_source_ref=report.source_ref,
-                        forecast_depth_cm=prediction.estimate_cm,
-                        cautious_depth_cm=prediction.cautious_cm,
-                        historical_mae_cm=prediction.historical_mae_cm,
-                        persistence_mae_cm=prediction.persistence_mae_cm,
-                        n=prediction.n,
-                        actual_depth_cm=actual_cm,
-                        actual_available_at=available_at,
-                        actual_source_ref=actual.source_ref if actual else None,
                         required_depth_cm=float(required)
                         if required is not None
                         else None,
@@ -127,6 +146,15 @@ def compare(
     outcomes = (
         [r for r in outcomes if r.kind == "historical_outcome"] if view.risk else []
     )
+    zones = (
+        {
+            series.segment: timezone(timedelta(hours=series.local_offset_h))
+            for series in bundle.hydro
+        }
+        if view.risk and bundle
+        else {}
+    )
+    validation = hydro_validation(view, outcomes, zones) if zones else {}
     return Evaluation(
         snapshot_id=view.snapshot_id,
         evidence_known=view.evidence,
@@ -134,9 +162,12 @@ def compare(
         later=[r for r in outcomes if max(r.issued_at, r.known_at) > view.as_of],
         baseline_kg=view.risk.expected_kg if view.risk else None,
         alternatives=view.risk.strategies if view.risk else [],
-        hydro_checks=hydro_checks(view, outcomes, bundle)
+        hydro_checks=hydro_checks(bundle, zones, validation)
         if view.risk and bundle
         else [],
+        hydro_validation=sorted(
+            validation.values(), key=lambda row: (row.segment, row.target_date)
+        ),
         comparison_basis=(
             "Расчёт исходного и альтернативного рейсов использует одну партию и одни брони. "
             "Суточный промер Куйгинского переката проверяет глубину на дату расчётного прохода "

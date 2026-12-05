@@ -1,4 +1,4 @@
-import type { Evaluation, Scenario, Snapshot } from "./contracts";
+import type { Evaluation, Scenario, Snapshot, StationLevelForecast } from "./contracts";
 
 export const demoId = "demo-indigirka-coal-v1";
 
@@ -22,4 +22,10 @@ export function fetchEvaluation(id: string, query: string, signal: AbortSignal, 
   const filters = new URLSearchParams(query);
   if (revision) filters.set("revision", revision);
   return get<Evaluation>(endpoint(id, "evaluation", filters.toString()), signal);
+}
+
+export function fetchStationLevelForecast(snapshot: Snapshot, signal: AbortSignal) {
+  const filters = new URLSearchParams({ as_of: snapshot.as_of, point: snapshot.point });
+  if (snapshot.revision) filters.set("revision", snapshot.revision);
+  return get<StationLevelForecast>(endpoint(snapshot.scenario_id, "station-forecast", filters.toString()), signal);
 }

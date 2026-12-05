@@ -1,0 +1,20 @@
+.diagnostics-stack, .diagnostics-overview { display: grid; gap: 12px; }
+.diagnostics-overview { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.diagnostics-block { padding: 11px; border: 1px solid var(--line); border-radius: 8px; }
+.diagnostics-block h4 { margin: 0; font-size: 13px; }
+.diagnostics-subtitle { margin: 4px 0 7px; color: var(--muted); font-size: 12px; }
+.diagnostics-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 7px 0; }
+.diagnostics-pair > div { padding: 7px 9px; border-radius: 6px; background: var(--paper); }
+.diagnostics-pair dt, .diagnostics-pair small, .diagnostics-days dt { color: var(--muted); font-size: 11px; }
+.diagnostics-pair dd { font-weight: 690; font-size: 17px; font-variant-numeric: tabular-nums; }
+.diagnostics-pair small { display: block; font-weight: 500; }
+.diagnostics-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.diagnostics-days li { padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
+.diagnostics-days time { display: block; margin-bottom: 4px; font-weight: 670; }
+.diagnostics-days dl { display: grid; gap: 4px; }
+.diagnostics-days dd, .diagnostics-risk-value { font-weight: 650; }
+.diagnostics-risk-value { color: var(--amber); }
+#diagnostics { scroll-margin-top: calc(var(--topbar-height) + 14px); }
+@media (max-width: 760px) {
+  #diagnostics { scroll-margin-top: calc(var(--topbar-height) + 64px); }
+}

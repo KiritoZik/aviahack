@@ -4,10 +4,13 @@ import json
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 from arcticflow.monitoring.snapshot import snapshot
 from contracts.decision import Bundle, Evidence, Period
+from forecast.ice import FIRST_FLOATING_ICE
 from logistics.evaluation.replay import compare
+from logistics.routing.paths import assess
 
 ROOT = Path(__file__).resolve().parents[1]
 SID = "demo-indigirka-coal-v1"
@@ -95,6 +98,8 @@ class DecisionTests(unittest.TestCase):
     def test_deadline_and_identical_strategy_volume(self):
         early, late = self.view().risk, self.view(LATE).risk
         self.assertEqual((early.slack_h, late.slack_h), (22, -26))
+        self.assertNotIn("timing_basis", early.model_dump())
+        self.assertEqual(late.timing_basis, "expired_schedule")
         self.assertEqual(late.expected_kg, 80000)
         self.assertEqual(late.status, "no_solution")
         self.assertEqual(late.strategies, [])
@@ -105,6 +110,29 @@ class DecisionTests(unittest.TestCase):
                 for s in early.strategies
             )
         )
+
+    def test_expired_schedule_only_checks_conditions_at_the_requested_cutoff(self):
+        lighter = self.bundle.shipment.alternatives[0]
+        self.bundle.shipment.alternatives = [lighter]
+        leg = lighter.legs[-1]
+        self.bundle.evidence.append(Evidence(
+            kind="forecast", segment=leg.segment, measure=FIRST_FLOATING_ICE,
+            unit="категория", value="ледовый допуск требует подтверждения",
+            issued_at=LATE, known_at=LATE, period=Period(start=leg.start, end=leg.end),
+            source_ref="late-ice-forecast", quality="Учебный выпуск",
+        ))
+
+        earlier = self.view(LATE - timedelta(seconds=1)).risk
+        self.assertEqual(earlier.timing_basis, "expired_schedule")
+        self.assertNotIn("late-ice-forecast", earlier.source_refs)
+
+        with patch("logistics.risks.decision.assess", wraps=assess) as assessment:
+            current = self.view(LATE).risk
+        self.assertTrue(all(call.args[3] == LATE for call in assessment.call_args_list))
+        self.assertIn("late-ice-forecast", current.source_refs)
+        self.assertIsNone(current.latest_start)
+        self.assertIsNone(current.slack_h)
+        self.assertNotIn("timing_basis", current.model_dump())
 
     def test_partial_and_unknown_only(self):
         s = self.bundle.shipment

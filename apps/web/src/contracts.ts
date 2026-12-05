@@ -17,6 +17,7 @@ export interface ForecastDay {
   historical_mae_cm: number | null;
   persistence_mae_cm: number | null;
   n: number;
+  change_from_observation_cm?: number;
 }
 
 export interface Evidence {
@@ -31,6 +32,19 @@ export interface Evidence {
   source_ref: string;
   quality: string;
   daily?: ForecastDay[] | null;
+}
+
+export interface StationLevelForecast {
+  point: string;
+  as_of: string;
+  revision: string;
+  river: string | null;
+  gauge: string | null;
+  availability_basis: string | null;
+  latest: { day: string; known_at: string; source_ref: string; level_cm: number } | null;
+  observation_count: number;
+  forecast: Evidence | null;
+  missing_reason: "no_station_data" | "no_known_observations" | "stale_observations" | null;
 }
 
 export interface Option {
@@ -75,6 +89,7 @@ export interface Risk {
   shortfall_kg: number | null;
   latest_start: string | null;
   slack_h: number | null;
+  timing_basis?: "expired_schedule";
   status: "proposal" | "conditional" | "no_solution" | "fulfilled";
   basis: string;
   source_refs: Array<string>;
@@ -166,7 +181,37 @@ export interface HydroCheck {
   n: number;
 }
 
+export interface HydroValidationRow {
+  segment: string;
+  target_date: string;
+  horizon_days: number;
+  forecast_issued_at: string;
+  forecast_source_ref: string;
+  forecast_depth_cm: number;
+  cautious_depth_cm: number | null;
+  actual_depth_cm: number | null;
+  actual_available_at: string | null;
+  actual_source_ref: string | null;
+  absolute_error_cm: number | null;
+  historical_mae_cm: number | null;
+  persistence_mae_cm: number | null;
+  n: number;
+}
+
+export interface PassageDepthEstimate extends Period {
+  segment: string;
+  path_id: string;
+  path_label: string;
+  first_date: string;
+  last_date: string;
+  required_depth_cm: number | null;
+  probability: number | null;
+  matching_cases: number | null;
+  calibration_cases: number;
+}
+
 export interface Snapshot {
+  contingency?: import("./Contingency").ContingencyAnalysis | null;
   revision?: string;
   allocation?: Allocation | null;
   scenario_id: string;
@@ -181,11 +226,13 @@ export interface Snapshot {
   receipts: Array<Receipt>;
   evidence: Array<Evidence>;
   published_facts?: PublishedFact[];
+  depth_windows?: PassageDepthEstimate[];
   risk: Risk | null;
 }
 
 export interface Evaluation {
   hydro_checks?: HydroCheck[];
+  hydro_validation?: HydroValidationRow[];
   snapshot_id: string;
   evidence_known: Array<Evidence>;
   observed?: Array<Evidence>;

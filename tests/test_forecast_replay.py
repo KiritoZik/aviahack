@@ -107,7 +107,7 @@ class ForecastReplayTests(unittest.TestCase):
 
     def test_no_remaining_forecast_is_not_recreated_after_the_fact(self):
         late = compare(self.view(LATE), self.outcomes, self.bundle)
-        self.assertEqual([row.value for row in late.observed], ["155"])
+        self.assertEqual([row.value for row in late.observed], ["160", "155"])
         self.assertFalse(
             any(row.target_date == date(2026, 9, 23) for row in late.hydro_checks)
         )

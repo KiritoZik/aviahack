@@ -1,7 +1,15 @@
 from typing import Annotated
 
-from contracts.decision import UTC, Bundle, Evaluation, Evidence, Snapshot
+from contracts.decision import (
+    UTC,
+    Bundle,
+    Evaluation,
+    Evidence,
+    Snapshot,
+    StationLevelForecast,
+)
 from fastapi import APIRouter, HTTPException, Query
+from forecast.stations import station_level_forecast
 from logistics.evaluation.replay import compare
 from sqlalchemy.exc import OperationalError
 
@@ -46,3 +54,13 @@ def get_evaluation(scenario_id: str, as_of: UTC, point: str, cargo: str, revisio
     view = build_view(bundle, as_of, point, cargo, row["digest"])
     later = [Evidence.model_validate(record) for record in row["outcomes"]]
     return compare(view, later, bundle)
+
+
+@router.get("/station-forecast", response_model=StationLevelForecast)
+def get_station_forecast(scenario_id: str, as_of: UTC, point: str, revision: Revision = None):
+    row = load_release(scenario_id, revision, with_outcomes=False)
+    bundle = Bundle.model_validate(row["bundle"])
+    try:
+        return station_level_forecast(bundle, as_of, point, row["digest"])
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error

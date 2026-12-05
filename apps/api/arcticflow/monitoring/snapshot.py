@@ -1,6 +1,7 @@
 from contracts.decision import Bundle, Snapshot, Totals
 from forecast.evidence import known_reports
-from forecast.river import forecast
+from forecast.river import forecast, passage_depth_windows
+from logistics.risks.contingency import plan_contingency
 from logistics.risks.decision import evaluate
 from logistics.routing.allocation import allocate
 
@@ -48,19 +49,16 @@ def snapshot(bundle: Bundle, as_of, point: str, cargo: str, revision: str | None
     forecasts = {series.segment: forecast(series, as_of) for series in bundle.hydro} if selected else {}
     for result in forecasts.values():
         reports.extend(result.reports)
-    risk = (
-        evaluate(
-            s,
-            bundle.resources,
-            reports,
-            as_of,
-            sum(r.kg for r in final if r.lot == s.lot),
-            forecasts,
-            timely_accepted=sum(r.kg for r in final if r.lot == s.lot and r.occurred_at <= s.deadline),
-        )
-        if complete and selected
-        else None
-    )
+    risk = None
+    contingency = None
+    if complete and selected:
+        lot_receipts = [r for r in final if r.lot == s.lot]
+        lot_accepted = sum(r.kg for r in lot_receipts)
+        timely_accepted = sum(r.kg for r in lot_receipts if r.occurred_at <= s.deadline)
+        risk = evaluate(s, bundle.resources, reports, as_of, lot_accepted,
+                        forecasts, timely_accepted=timely_accepted)
+        contingency = plan_contingency(s, bundle.contingency, bundle.resources, reports, as_of,
+                                       lot_accepted, forecasts, timely_accepted=timely_accepted)
     allocation = (
         allocate(bundle.allocation, bundle.resources, as_of, forecasts=forecasts,
                  reports=reports, receipts=bundle.receipts)
@@ -72,6 +70,8 @@ def snapshot(bundle: Bundle, as_of, point: str, cargo: str, revision: str | None
         snapshot_id=f"{snapshot_id}/{revision}" if revision else snapshot_id,
         revision=revision,
         allocation=allocation,
+        contingency=contingency,
+        depth_windows=passage_depth_windows([s.baseline, *s.alternatives], forecasts) if selected else [],
         origin_class=bundle.origin_class,
         as_of=as_of,
         point=point,

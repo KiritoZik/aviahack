@@ -3,7 +3,13 @@ import { createRoot } from "react-dom/client";
 import { demoId, fetchEvaluation, fetchSnapshot, listScenarios } from "./api";
 import type { Evaluation, PublishedFact, Scenario, Snapshot, Totals } from "./contracts";
 import { Recommendations } from "./Recommendations";
-import { EvidenceDetails, Forecast, RiskEvidence } from "./Forecast";
+import { StationForecast } from "./StationForecast";
+import { EvidenceDetails, RiskEvidence } from "./Forecast";
+import { Diagnostics } from "./Diagnostics";
+import { DecisionLog } from "./DecisionLog";
+import { HydroMeteo } from "./HydroMeteo";
+import { HydroValidation } from "./HydroValidation";
+import { PilotEconomics } from "./PilotEconomics";
 import { HydroReview } from "./HydroReview";
 import { Icon, type IconName } from "./icons";
 import { date, nodeLabel, number, riskStatus, rub, stamp, strategyLabel, time, tonnes, yanaId, scenarioContext } from "./presentation";
@@ -17,11 +23,13 @@ const cutoffDate = new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-
 const customCutoff = "custom";
 const navigation = [
   { id: "plan", label: "План завоза", short: "План", icon: "overview" },
+  { id: "diagnostics", label: "Диагностика по датам", short: "Сигнал", icon: "clock" },
   { id: "route-map", label: "Карта маршрута", short: "Карта", icon: "map" },
   { id: "risk", label: "Риск поставки", short: "Риск", icon: "alert" },
   { id: "forecast", label: "Прогноз по реке", short: "Прогноз", icon: "chart" },
   { id: "recommendations", label: "Варианты маршрута", short: "Варианты", icon: "route" },
   { id: "history", label: "Исторический исход", short: "Исход", icon: "history" },
+  { id: "economics", label: "Экономика пилота", short: "Эффект", icon: "coin" },
 ] as const;
 type Section = typeof navigation[number]["id"];
 
@@ -30,7 +38,7 @@ function Topbar({ asOf }: { asOf?: string }) {
     <div className="brand"><div className="brand-mark"><Icon name="waves" size={26}/></div><strong>ArcticFlow</strong><span>Диспетчерская</span></div>
     <div className="topbar-meta">
       {asOf && <time className="topbar-cutoff" dateTime={asOf}><Icon name="clock" size={16}/>{stamp(asOf)}</time>}
-      <span className="observer"><Icon name="eye" size={17}/><span className="observer-full">Режим наблюдения</span><span className="observer-short">Наблюдение</span></span>
+      {asOf && <span className="observer" title="Прогноз и журнал доступны. Назначение судов согласуется с перевозчиком."><Icon name="history" size={17}/><span className="observer-full">Архив навигации 2026</span><span className="observer-short">Архив 2026</span></span>}
     </div>
   </header>;
 }
@@ -116,12 +124,14 @@ function PublishedFacts({ facts }: { facts: PublishedFact[] }) {
 }
 
 function RiskTiming({ asOf, risk }: { asOf: string; risk: NonNullable<Snapshot["risk"]> }) {
+  const slack = risk.status === "fulfilled" ? null : risk.slack_h;
+  const expired = risk.timing_basis === "expired_schedule" || (slack !== null && slack < 0);
   const stages = [
     { id: "cutoff", label: "Срез", date: asOf },
     { id: "deadline", label: "Срок поставки", date: risk.deadline },
   ];
   if (risk.status !== "fulfilled") {
-    stages.push({ id: "mobilization", label: "Крайний старт", date: risk.latest_start ?? "" });
+    stages.push({ id: "mobilization", label: expired ? "Рубеж по расписанию" : "Крайний старт", date: risk.latest_start ?? "" });
   }
   stages.sort((a, b) => (a.date ? Date.parse(a.date) : Infinity) - (b.date ? Date.parse(b.date) : Infinity));
 
@@ -131,13 +141,10 @@ function RiskTiming({ asOf, risk }: { asOf: string; risk: NonNullable<Snapshot["
   const position = (date: string) => duration > 0 ? (Date.parse(date) - first) / duration * 100 : 50;
   const start = position(asOf);
   const limit = risk.latest_start && risk.status !== "fulfilled" ? position(risk.latest_start) : null;
-  const slack = risk.status === "fulfilled" ? null : risk.slack_h;
-  const late = slack !== null && slack < 0;
-
-  return <div className={late ? "risk-timing risk-timing-late" : "risk-timing"}>
+  return <div className={expired ? "risk-timing risk-timing-late" : "risk-timing"}>
     <div className="risk-time-caption">
       {slack !== null && <p className="risk-window">
-        <Icon name="clock" size={14}/>{late ? "Старт пропущен на " : "Запас на мобилизацию "}<strong>{number.format(Math.abs(slack))} ч</strong>
+        <Icon name="clock" size={14}/>{expired ? "Рубеж по расписанию истёк " : "Запас на мобилизацию обычного рейса "}<strong>{number.format(Math.abs(slack))} ч</strong>{expired && " назад"}
       </p>}
       <span>UTC</span>
     </div>
@@ -148,21 +155,25 @@ function RiskTiming({ asOf, risk }: { asOf: string; risk: NonNullable<Snapshot["
     <ol className="risk-time-labels" aria-label="Сроки по срезу, UTC">
       {stages.map(stage => <li key={stage.id}><span><i className={`risk-time-key risk-time-${stage.id}`}/>{stage.label}</span>{stage.date ? <time dateTime={stage.date}>{stamp(stage.date).replace(" UTC", "")}</time> : <strong>Нет даты</strong>}</li>)}
     </ol>
+    {expired && <small>Рубеж оценён по условиям выбранного среза.</small>}
   </div>;
 }
 
 function RiskPanel({ snapshot, go }: { snapshot: Snapshot; go: (section: Section) => void }) {
   const { risk } = snapshot;
-  const tone = risk?.status === "no_solution" ? "red" : risk?.status === "conditional" ? "amber" : "neutral";
+  const reservePlan = snapshot.contingency?.plans.find(plan => plan.strategy === "deliverability");
+  const reserveOnly = Boolean(reservePlan?.moves.length && !risk?.strategies.length);
+  const tone = reserveOnly ? "amber" : risk?.status === "no_solution" ? "red" : risk?.status === "conditional" ? "amber" : "neutral";
   return <section className="panel risk-panel" id="risk" aria-labelledby="risk-title">
     <div className="risk-head">
       <h2 id="risk-title" tabIndex={-1}>Риск поставки</h2>
       {risk && <>
         <div className="risk-output">
-          <span>Недопоставка к сроку</span>
-          <div><strong className={risk.shortfall_kg !== null && risk.shortfall_kg > 0 ? "risk-output-alert" : undefined}>{tonnes(risk.shortfall_kg)}</strong><span className={`badge ${tone}`}><i/>{riskStatus[risk.status]}</span></div>
+          <span>Недопоставка по исходному плану</span>
+          <div><strong className={risk.shortfall_kg !== null && risk.shortfall_kg > 0 ? "risk-output-alert" : undefined}>{tonnes(risk.shortfall_kg)}</strong><span className={`badge ${tone}`}><i/>{reserveOnly ? "Предложен резерв" : riskStatus[risk.status]}</span></div>
         </div>
         <RiskTiming asOf={snapshot.as_of} risk={risk}/>
+        {reserveOnly && reservePlan && <p className="metrics-notice">Резервный план по учебным условиям даёт {tonnes(reservePlan.deadline_kg)} к сроку. Крайний старт — {stamp(reservePlan.latest_start)}.</p>}
       </>}
     </div>
     <div className="panel-body">
@@ -176,8 +187,8 @@ function RiskPanel({ snapshot, go }: { snapshot: Snapshot; go: (section: Section
           <RiskEvidence items={snapshot.evidence} sources={risk.source_refs}/>
         </details>
         <div className="risk-actions">
-          <button type="button" className={`button risk-button ${risk.strategies.length ? "primary" : "secondary"}`} onClick={() => go("recommendations")}>
-            {risk.strategies.length ? "Сравнить варианты" : "Посмотреть ограничения"}<Icon name="arrow" size={18}/>
+          <button type="button" className={`button risk-button ${risk.strategies.length || reserveOnly ? "primary" : "secondary"}`} onClick={() => go("recommendations")}>
+            {risk.strategies.length || reserveOnly ? "Сравнить варианты" : "Посмотреть ограничения"}<Icon name="arrow" size={18}/>
           </button>
           <button type="button" className="text-button" onClick={() => go("forecast")}><Icon name="chart" size={17}/>Прогноз и источники<Icon name="right" size={14}/></button>
         </div>
@@ -217,6 +228,7 @@ function History({ snapshot, query }: { snapshot: Snapshot; query: string }) {
     </div>
     <div className="panel-body">
       {failed ? <p role="alert" className="inline-error">Не удалось загрузить исход. <button type="button" className="small-button" onClick={() => setRetry(value => value + 1)}>Повторить</button></p> : result ? <>
+        <HydroValidation rows={result.hydro_validation ?? []}/>
         {Boolean(result.hydro_checks?.length) && <HydroReview checks={result.hydro_checks ?? []}/>}
         <div className="history-results">
           <div><h3>Без корректировки · модель</h3><strong>{tonnes(result.baseline_kg)}</strong><p>Ожидаемая приёмка к сроку</p></div>
@@ -249,18 +261,24 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const [view, setView] = useState<{ query: string; data: Snapshot }>();
   const [failed, setFailed] = useState<{ query: string; rejected: boolean }>();
   const [retry, setRetry] = useState(0);
-  const [navigationTarget, setNavigationTarget] = useState<{ section: Section; openRisk?: boolean; focus?: boolean }>({ section: "plan" });
+  const [navigationTarget, setNavigationTarget] = useState<{ section: Section; openRisk?: boolean; focus?: boolean }>(() => ({
+    section: (matchedUrl && navigation.find(item => item.id === initialUrl.get("section"))?.id) || "plan",
+  }));
   const { section } = navigationTarget;
   const overview = section === "plan" || section === "route-map" || section === "risk";
   const [basinView, setBasinView] = useState(false);
   const [preview, setPreview] = useState<{ query: string; path: string }>();
   const query = new URLSearchParams({ as_of: asOf, point, cargo }).toString();
   useEffect(() => {
-    if (!asOf || !point || !cargo) return;
-    const controller = new AbortController();
     const browserQuery = new URLSearchParams(query);
     browserQuery.set("scenario", scenario.id);
+    if (section !== "plan") browserQuery.set("section", section);
     history.replaceState(null, "", `?${browserQuery}`);
+  }, [query, scenario.id, section]);
+
+  useEffect(() => {
+    if (!asOf || !point || !cargo) return;
+    const controller = new AbortController();
     setFailed(undefined);
     fetchSnapshot(scenario.id, query, controller.signal).then(data => {
       if (!controller.signal.aborted) setView({ query, data });
@@ -309,14 +327,14 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   }
 
   return <>
-    <Topbar asOf={asOf}/>
+    <Topbar asOf={section === "economics" ? undefined : asOf}/>
     <div className="workspace">
     <nav className="sidebar" aria-label="Разделы диспетчерской">
-      {navigation.map(item => <button key={item.id} type="button" className={`nav-item ${section === item.id ? "active" : ""}`} aria-label={item.label} aria-current={section === item.id ? "location" : undefined} onClick={() => go(item.id)} disabled={item.id !== "plan" && !active}><Icon name={item.icon} size={19}/><span className="nav-label">{item.label}</span><span className="nav-short">{item.short}</span></button>)}
+      {navigation.map(item => <button key={item.id} type="button" className={`nav-item ${section === item.id ? "active" : ""}`} aria-label={item.label} aria-current={section === item.id ? "location" : undefined} onClick={() => go(item.id)} disabled={!active && item.id !== "plan" && item.id !== "diagnostics" && item.id !== "economics"}><Icon name={item.icon} size={19}/><span className="nav-label">{item.label}</span><span className="nav-short">{item.short}</span></button>)}
       <div className="sidebar-footer"><a href="/api/docs" target="_blank" rel="noreferrer">Документация API <Icon name="external" size={14}/></a></div>
     </nav>
     <main className="desk" id="main-content" tabIndex={-1}>
-      <header className="page-head" id="plan">
+      {section !== "economics" && <><header className="page-head" id="plan">
         <p className="page-context"><Icon name="waves" size={16}/>{basin}<Icon name="right" size={13}/>План северного завоза</p>
         <div className="page-selection"><h1 tabIndex={-1}>{points[point] ?? point}</h1><span><Icon name="box" size={17}/>{cargos[cargo] ?? cargo}</span></div>
       </header>
@@ -348,10 +366,15 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
           </div>
           {cutoffError && <p id="cutoff-error" className="inline-error" role="alert">{cutoffError}</p>}
         </form>}
-      </div>
-      {active ? <div className="desk-content" key={query}>
+      </div></>}
+      {section === "diagnostics" ? <div className="desk-content"><Diagnostics scenarioId={scenario.id} query={query} revision={active?.revision}/></div>
+        : section === "economics" ? <div className="desk-content"><PilotEconomics/></div>
+        : active ? <div className="desk-content" key={query}>
         {overview && <>
           <Metrics totals={active.totals}/>
+          {active.totals.gap_kg === 0 && (active.risk?.shortfall_kg ?? 0) > 0 && <p className="metrics-notice">
+            К выбранной дате отставания по актам нет. По исходному маршруту к сроку поставки ожидается недовоз {tonnes(active.risk!.shortfall_kg)}.
+          </p>}
           {active.risk?.shortfall_kg != null && active.risk.shortfall_kg > 0 && <button type="button" className="mobile-risk-link" onClick={() => go("risk")}>
             <Icon name="alert" size={17}/><span>Под риском к сроку <strong>{tonnes(active.risk.shortfall_kg)}</strong></span><Icon name="right" size={16}/>
           </button>}
@@ -364,12 +387,15 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
             <PublishedFacts facts={active.published_facts ?? []}/>
           </div>
         </>}
-        {section === "forecast" && <Forecast items={active.evidence} onShowRisk={active.risk ? showRiskBasis : undefined}/>}
-        {section === "recommendations" && <Recommendations snapshot={active} selectedPath={basinView ? undefined : selectedPath} onPreview={path => {
+        {section === "forecast" && <>
+          <StationForecast snapshot={active} onShowRisk={active.risk ? showRiskBasis : undefined}/>
+          <HydroMeteo snapshot={active}/>
+        </>}
+        {section === "recommendations" && <><Recommendations snapshot={active} selectedPath={basinView ? undefined : selectedPath} onPreview={path => {
           setPreview({ query, path });
           setBasinView(false);
           go("route-map");
-        }}/>}
+        }}/><DecisionLog key={active.snapshot_id} snapshot={active}/></>}
         {section === "history" && <History key={active.snapshot_id} snapshot={active} query={query}/>}
         <footer className="content-footer"><details><summary>О срезе</summary>
           <p>Версия плана <code>{active.totals.plan_version ?? "не указана"}</code></p>

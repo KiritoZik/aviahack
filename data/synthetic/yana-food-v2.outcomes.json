@@ -4,6 +4,21 @@
     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
     "measure": "Суточный промер глубины",
     "unit": "см",
+    "value": "160",
+    "issued_at": "2026-09-22T00:00:00Z",
+    "known_at": "2026-09-23T00:00:00Z",
+    "period": {
+      "start": "2026-09-21T14:00:00Z",
+      "end": "2026-09-22T14:00:00Z"
+    },
+    "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-22-09-2026",
+    "quality": "Куйгинский перекат, РЕЧ-22. Ширина по бюллетеню 20 м. Пара относится к месту промера. Доступность принята с начала следующих суток UTC."
+  },
+  {
+    "kind": "historical_outcome",
+    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+    "measure": "Суточный промер глубины",
+    "unit": "см",
     "value": "155",
     "issued_at": "2026-09-23T00:00:00Z",
     "known_at": "2026-09-24T00:00:00Z",
@@ -42,6 +57,51 @@
       "end": "2026-09-25T14:00:00Z"
     },
     "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-25-09-2026",
+    "quality": "Куйгинский перекат, РЕЧ-22. Ширина по бюллетеню 10 м. Пара относится к месту промера. Доступность принята с начала следующих суток UTC."
+  },
+  {
+    "kind": "historical_outcome",
+    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+    "measure": "Суточный промер глубины",
+    "unit": "см",
+    "value": "105",
+    "issued_at": "2026-09-26T00:00:00Z",
+    "known_at": "2026-09-27T00:00:00Z",
+    "period": {
+      "start": "2026-09-25T14:00:00Z",
+      "end": "2026-09-26T14:00:00Z"
+    },
+    "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-26-09-2026",
+    "quality": "Куйгинский перекат, РЕЧ-22. Ширина по бюллетеню 10 м. Пара относится к месту промера. Доступность принята с начала следующих суток UTC."
+  },
+  {
+    "kind": "historical_outcome",
+    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+    "measure": "Суточный промер глубины",
+    "unit": "см",
+    "value": "105",
+    "issued_at": "2026-09-27T00:00:00Z",
+    "known_at": "2026-09-28T00:00:00Z",
+    "period": {
+      "start": "2026-09-26T14:00:00Z",
+      "end": "2026-09-27T14:00:00Z"
+    },
+    "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-09-2026",
+    "quality": "Куйгинский перекат, РЕЧ-22. Ширина по бюллетеню 10 м. Пара относится к месту промера. Доступность принята с начала следующих суток UTC."
+  },
+  {
+    "kind": "historical_outcome",
+    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+    "measure": "Суточный промер глубины",
+    "unit": "см",
+    "value": "100",
+    "issued_at": "2026-09-28T00:00:00Z",
+    "known_at": "2026-09-29T00:00:00Z",
+    "period": {
+      "start": "2026-09-27T14:00:00Z",
+      "end": "2026-09-28T14:00:00Z"
+    },
+    "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-28-09-2026",
     "quality": "Куйгинский перекат, РЕЧ-22. Ширина по бюллетеню 10 м. Пара относится к месту промера. Доступность принята с начала следующих суток UTC."
   },
   {

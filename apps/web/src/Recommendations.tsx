@@ -1,4 +1,5 @@
 import type { Option, Snapshot, Strategy } from "./contracts";
+import { Contingency } from "./Contingency";
 import { AllocationComparison } from "./AllocationComparison";
 import { Icon, type IconName } from "./icons";
 import { modeLabel, nodeLabel, number, optionStatus, rub, stamp, strategyLabel, tonnes } from "./presentation";
@@ -59,6 +60,7 @@ export function Recommendations({ snapshot, selectedPath, onPreview }: { snapsho
       </div></div>
     </div>
     <div className="panel-body">
+      <Contingency value={snapshot.contingency}/>
       {snapshot.allocation && <AllocationComparison allocation={snapshot.allocation} cargos={snapshot.cargos}/>}
       {!risk ? <p className="analytics-empty">Нет расчёта для этой точки и груза.</p> : <>
         {target !== null && target > 0 && <div className="comparison-intro">
@@ -93,7 +95,7 @@ export function Recommendations({ snapshot, selectedPath, onPreview }: { snapsho
             </article>;
           })}
         </div>
-        {strategies.size === 0 && <p className="analytics-empty">{risk.status === "fulfilled" ? "Корректировка не нужна." : risk.status === "conditional" ? "Условия рейсов требуют подтверждения." : "В этом срезе нет допустимой альтернативы."}</p>}
+        {strategies.size === 0 && <p className="analytics-empty">{risk.status === "fulfilled" ? "Корректировка не нужна." : risk.status === "conditional" ? "Условия рейсов требуют подтверждения." : "Среди одиночных рейсов на этом срезе допустимых вариантов нет."}</p>}
         <details className="detail comparison-method"><summary>Как сравниваем</summary>
           {strategies.size > 0 && <p>Сравниваем стратегии при одинаковой максимальной массе к сроку.</p>}
           <p>Расходы включают предстоящие исходные и альтернативные рейсы по учебным ставкам.</p>
