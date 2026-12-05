@@ -1,0 +1,982 @@
+{
+  "schema": "seasonal-evidence-v1",
+  "records": [
+    {
+      "record_id": "ICE5764236I",
+      "release_id": "МЧС · № 5764236",
+      "document_date": "2026-05-27",
+      "source_url": "https://14.mchs.gov.ru/deyatelnost/press-centr/operativnaya-informaciya/5764236",
+      "publication_as_listed": "2026-05-27T14:30:00",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-05-27T00:00:00Z",
+      "known_at": "2026-05-28T00:00:00Z",
+      "sha256": "sha256:e75e5e6e3c18bb7645a18f33f362905409f731a6ad6cc3ff8992eefa2f8d93eb",
+      "artifact_kind": "verified_structured_extract",
+      "retrieved_at": null,
+      "artifacts": [
+        {
+          "path": "ice/mchs_5764236.extract.json",
+          "kind": "verified_structured_extract",
+          "sha256": "sha256:e75e5e6e3c18bb7645a18f33f362905409f731a6ad6cc3ff8992eefa2f8d93eb",
+          "retrieved_at": null,
+          "created_at": "2026-12-05T22:48:09.093266+00:00"
+        }
+      ],
+      "license": "Открытая лицензия не подтверждена. В производной сохранены фактические поля с атрибуцией ГУ МЧС России по Республике Саха (Якутия).",
+      "basin": "indigirka",
+      "kind": "forecast",
+      "authority": "official_forecast",
+      "section_id": "indigirka-belaya-gora-station",
+      "segment": "Индигирка, Белая Гора",
+      "validity": {
+        "start": "2026-05-27T13:00:00Z",
+        "end": "2026-05-29T13:00:00Z"
+      },
+      "validity_end_known": true,
+      "measure": "spring_breakup",
+      "value": "28.05–29.05",
+      "unit": "интервал дат",
+      "restriction": "Прогноз вскрытия в точке. Срок окончания ледохода и очистка судового пути неизвестны.",
+      "coverage": {
+        "scope": "station",
+        "expected_local_start": "2026-05-28",
+        "expected_local_end_inclusive": "2026-05-29",
+        "site_as_listed": "н.п. Белая Гора",
+        "source_target_wording": "вскрытие реки",
+        "html_http_status_in_bundle": 503
+      }
+    },
+    {
+      "record_id": "ICE5764236Y",
+      "release_id": "МЧС · № 5764236",
+      "document_date": "2026-05-27",
+      "source_url": "https://14.mchs.gov.ru/deyatelnost/press-centr/operativnaya-informaciya/5764236",
+      "publication_as_listed": "2026-05-27T14:30:00",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-05-27T00:00:00Z",
+      "known_at": "2026-05-28T00:00:00Z",
+      "sha256": "sha256:e75e5e6e3c18bb7645a18f33f362905409f731a6ad6cc3ff8992eefa2f8d93eb",
+      "artifact_kind": "verified_structured_extract",
+      "retrieved_at": null,
+      "artifacts": [
+        {
+          "path": "ice/mchs_5764236.extract.json",
+          "kind": "verified_structured_extract",
+          "sha256": "sha256:e75e5e6e3c18bb7645a18f33f362905409f731a6ad6cc3ff8992eefa2f8d93eb",
+          "retrieved_at": null,
+          "created_at": "2026-12-05T22:48:09.093266+00:00"
+        }
+      ],
+      "license": "Открытая лицензия не подтверждена. В производной сохранены фактические поля с атрибуцией ГУ МЧС России по Республике Саха (Якутия).",
+      "basin": "yana",
+      "kind": "forecast",
+      "authority": "official_forecast",
+      "section_id": "yana-yubileynoye",
+      "segment": "Яна, пост Юбилейное (Казачье)",
+      "validity": {
+        "start": "2026-05-27T14:00:00Z",
+        "end": "2026-05-29T14:00:00Z"
+      },
+      "validity_end_known": true,
+      "measure": "spring_breakup",
+      "value": "28.05–29.05",
+      "unit": "интервал дат",
+      "restriction": "Прогноз вскрытия в точке. Срок окончания ледохода и очистка судового пути неизвестны.",
+      "coverage": {
+        "scope": "station",
+        "expected_local_start": "2026-05-28",
+        "expected_local_end_inclusive": "2026-05-29",
+        "site_as_listed": "г.п. Юбилейное (с. Казачье), Усть-Янский район",
+        "source_target_wording": "вскрытие реки",
+        "html_http_status_in_bundle": 503
+      }
+    },
+    {
+      "record_id": "ICE5765445",
+      "release_id": "МЧС · № 5765445",
+      "document_date": "2026-05-29",
+      "source_url": "https://14.mchs.gov.ru/deyatelnost/press-centr/novosti/5765445",
+      "publication_as_listed": "2026-05-29T08:38:00",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-05-29T00:00:00Z",
+      "known_at": "2026-05-30T00:00:00Z",
+      "sha256": "sha256:fc407c89c91ac5dfa57536be04750d799836ace1f36906b211a4867f217aba26",
+      "artifact_kind": "verified_structured_extract",
+      "retrieved_at": null,
+      "artifacts": [
+        {
+          "path": "ice/mchs_5765445.extract.json",
+          "kind": "verified_structured_extract",
+          "sha256": "sha256:fc407c89c91ac5dfa57536be04750d799836ace1f36906b211a4867f217aba26",
+          "retrieved_at": null,
+          "created_at": "2026-12-05T22:48:09.093266+00:00"
+        }
+      ],
+      "license": "Открытая лицензия не подтверждена. В производной сохранены фактические поля с атрибуцией ГУ МЧС России по Республике Саха (Якутия).",
+      "basin": "yana",
+      "kind": "forecast",
+      "authority": "official_forecast",
+      "section_id": "yana-yubileynoye",
+      "segment": "Яна, пост Юбилейное (Казачье)",
+      "validity": {
+        "start": "2026-05-28T14:00:00Z",
+        "end": "2026-05-30T14:00:00Z"
+      },
+      "validity_end_known": true,
+      "measure": "spring_breakup",
+      "value": "29.05–30.05",
+      "unit": "интервал дат",
+      "restriction": "Прогноз вскрытия в точке. Срок окончания ледохода и очистка судового пути неизвестны.",
+      "coverage": {
+        "scope": "station",
+        "expected_local_start": "2026-05-29",
+        "expected_local_end_inclusive": "2026-05-30",
+        "site_as_listed": "г.п. Юбилейное (с. Казачье), Усть-Янский район",
+        "source_target_wording": "вскрытие реки",
+        "html_http_status_in_bundle": 503
+      }
+    },
+    {
+      "record_id": "ICE5831339",
+      "release_id": "МЧС · № 5831339",
+      "document_date": "2026-09-24",
+      "source_url": "https://14.mchs.gov.ru/deyatelnost/press-centr/operativnaya-informaciya/5831339",
+      "publication_as_listed": "2026-09-24T14:23:00",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-09-24T00:00:00Z",
+      "known_at": "2026-09-25T00:00:00Z",
+      "sha256": "sha256:a6f04621ea532e7de611353f943421b5c861e37cf894f1d0bddb5c94f7202fa9",
+      "artifact_kind": "verified_structured_extract",
+      "retrieved_at": null,
+      "artifacts": [
+        {
+          "path": "ice/mchs_5831339.extract.json",
+          "kind": "verified_structured_extract",
+          "sha256": "sha256:a6f04621ea532e7de611353f943421b5c861e37cf894f1d0bddb5c94f7202fa9",
+          "retrieved_at": null,
+          "created_at": "2026-12-05T22:48:09.093266+00:00"
+        }
+      ],
+      "license": "Открытая лицензия не подтверждена. В производной сохранены фактические поля с атрибуцией ГУ МЧС России по Республике Саха (Якутия).",
+      "basin": "indigirka",
+      "kind": "forecast",
+      "authority": "official_forecast",
+      "section_id": "belaya-gora-chokurdakh",
+      "segment": "Индигирка, Белая Гора — Чокурдах",
+      "validity": {
+        "start": "2026-10-04T13:00:00Z",
+        "end": "2026-10-09T13:00:00Z"
+      },
+      "validity_end_known": true,
+      "measure": "stable_ice_onset",
+      "value": "05.10–09.10",
+      "unit": "интервал дат",
+      "restriction": "Прогноз явления для участка. Допуск требует применимого правила судна.",
+      "coverage": {
+        "scope": "river_reach",
+        "expected_local_start": "2026-10-05",
+        "expected_local_end_inclusive": "2026-10-09",
+        "site_as_listed": "Белая Гора — Чокурдах",
+        "source_target_wording": "начало устойчивого ледообразования",
+        "html_http_status_in_bundle": 503
+      }
+    },
+    {
+      "record_id": "OP10-22",
+      "release_id": "Дороги Арктики · график 2026/27",
+      "document_date": "2026-09-29",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/primernyj-grafik-otkrytiya-i-zakrytiya-sezonnykh-avtomobilnykh-dorog-v-zimnij-period-vremeni-2026-2027-godov",
+      "publication_as_listed": "2026-09-29",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-09-29T00:00:00Z",
+      "known_at": "2026-09-30T00:00:00Z",
+      "sha256": "sha256:c74f987edaa9a276eb32f445e00548a7160165ed3ba2ceb33dbf299897e1398a",
+      "artifact_kind": "derived_csv",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_road_schedule.csv",
+          "kind": "derived_csv",
+          "sha256": "sha256:c74f987edaa9a276eb32f445e00548a7160165ed3ba2ceb33dbf299897e1398a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        },
+        {
+          "path": "winter/existing/arctic_roads_2026_2027.pdf",
+          "kind": "original_signed_pdf",
+          "sha256": "sha256:42f12714ab94a00966dbdc8c770002e075a6c7a353b2e0bb7a2866f69b021d7a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        },
+        {
+          "path": "winter/existing/arctic_roads_2026_2027.xls",
+          "kind": "original_xls",
+          "sha256": "sha256:d2ddcc17f7f03cad595749077adba206fc8f39b24c060ca1ccf8f49463d92c0e",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "yana",
+      "kind": "forecast",
+      "authority": "indicative_schedule",
+      "section_id": "yana-ust-kuiga-kazachye",
+      "segment": "Усть-Куйга — Казачье",
+      "validity": {
+        "start": "2027-01-11T14:00:00Z",
+        "end": "2027-04-20T14:00:00Z"
+      },
+      "validity_end_known": true,
+      "measure": "road_schedule",
+      "value": "2027-04-20",
+      "unit": "ориентир закрытия",
+      "restriction": "Примерный график. Для проезда требуется подтверждённое открытие каждого плеча.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Автодорога \"Яна\"",
+        "road_id": "98 ОП РЗ 98К-007",
+        "planned_open_by_gross_mass_kg": {
+          "10000": "2027-01-12",
+          "20000": "2027-01-25",
+          "30000": "2027-02-05"
+        },
+        "planned_close": "2027-04-20",
+        "from_name": "п. Усть-Куйга",
+        "to_name": "с.Казачье"
+      },
+      "document_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/files/Sardana/2026/09/29/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7_%D0%BE%D0%B1_%D1%83%D1%82%D0%B2%D0%B5%D1%80%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B8_%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B0_%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D1%8F_%D0%B8_%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D1%8F_%D0%B0%D0%B4_%D0%B2_%D0%B7%D0%B8%D0%BC%D0%BD%D0%B8%D0%B9_%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4_2026-2027.pdf",
+      "state": "planned"
+    },
+    {
+      "record_id": "OP10-31",
+      "release_id": "Дороги Арктики · график 2026/27",
+      "document_date": "2026-09-29",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/primernyj-grafik-otkrytiya-i-zakrytiya-sezonnykh-avtomobilnykh-dorog-v-zimnij-period-vremeni-2026-2027-godov",
+      "publication_as_listed": "2026-09-29",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-09-29T00:00:00Z",
+      "known_at": "2026-09-30T00:00:00Z",
+      "sha256": "sha256:c74f987edaa9a276eb32f445e00548a7160165ed3ba2ceb33dbf299897e1398a",
+      "artifact_kind": "derived_csv",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_road_schedule.csv",
+          "kind": "derived_csv",
+          "sha256": "sha256:c74f987edaa9a276eb32f445e00548a7160165ed3ba2ceb33dbf299897e1398a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        },
+        {
+          "path": "winter/existing/arctic_roads_2026_2027.pdf",
+          "kind": "original_signed_pdf",
+          "sha256": "sha256:42f12714ab94a00966dbdc8c770002e075a6c7a353b2e0bb7a2866f69b021d7a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        },
+        {
+          "path": "winter/existing/arctic_roads_2026_2027.xls",
+          "kind": "original_xls",
+          "sha256": "sha256:d2ddcc17f7f03cad595749077adba206fc8f39b24c060ca1ccf8f49463d92c0e",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "indigirka",
+      "kind": "forecast",
+      "authority": "indicative_schedule",
+      "section_id": "belaya-gora-allaikhovsky-border",
+      "segment": "Белая Гора — граница Аллаиховского района",
+      "validity": {
+        "start": "2027-01-28T13:00:00Z",
+        "end": "2027-04-20T13:00:00Z"
+      },
+      "validity_end_known": true,
+      "measure": "road_schedule",
+      "value": "2027-04-20",
+      "unit": "ориентир закрытия",
+      "restriction": "Примерный график. Для проезда требуется подтверждённое открытие каждого плеча.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Автодорога \"Индигир\"",
+        "road_id": "98 ОП РЗ 98К-008",
+        "planned_open_by_gross_mass_kg": {
+          "20000": "2027-01-29",
+          "30000": "2027-02-19"
+        },
+        "planned_close": "2027-04-20",
+        "from_name": "п. Белая Гора",
+        "to_name": "гр. Аллаиховского"
+      },
+      "document_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/files/Sardana/2026/09/29/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7_%D0%BE%D0%B1_%D1%83%D1%82%D0%B2%D0%B5%D1%80%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B8_%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B0_%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D1%8F_%D0%B8_%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D1%8F_%D0%B0%D0%B4_%D0%B2_%D0%B7%D0%B8%D0%BC%D0%BD%D0%B8%D0%B9_%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4_2026-2027.pdf",
+      "state": "planned"
+    },
+    {
+      "record_id": "OP10-32",
+      "release_id": "Дороги Арктики · график 2026/27",
+      "document_date": "2026-09-29",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/primernyj-grafik-otkrytiya-i-zakrytiya-sezonnykh-avtomobilnykh-dorog-v-zimnij-period-vremeni-2026-2027-godov",
+      "publication_as_listed": "2026-09-29",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-09-29T00:00:00Z",
+      "known_at": "2026-09-30T00:00:00Z",
+      "sha256": "sha256:c74f987edaa9a276eb32f445e00548a7160165ed3ba2ceb33dbf299897e1398a",
+      "artifact_kind": "derived_csv",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_road_schedule.csv",
+          "kind": "derived_csv",
+          "sha256": "sha256:c74f987edaa9a276eb32f445e00548a7160165ed3ba2ceb33dbf299897e1398a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        },
+        {
+          "path": "winter/existing/arctic_roads_2026_2027.pdf",
+          "kind": "original_signed_pdf",
+          "sha256": "sha256:42f12714ab94a00966dbdc8c770002e075a6c7a353b2e0bb7a2866f69b021d7a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        },
+        {
+          "path": "winter/existing/arctic_roads_2026_2027.xls",
+          "kind": "original_xls",
+          "sha256": "sha256:d2ddcc17f7f03cad595749077adba206fc8f39b24c060ca1ccf8f49463d92c0e",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "indigirka",
+      "kind": "forecast",
+      "authority": "indicative_schedule",
+      "section_id": "allaikhovsky-border-olenegorsk",
+      "segment": "Граница Аллаиховского района — Оленегорск",
+      "validity": {
+        "start": "2027-01-28T13:00:00Z",
+        "end": "2027-04-20T13:00:00Z"
+      },
+      "validity_end_known": true,
+      "measure": "road_schedule",
+      "value": "2027-04-20",
+      "unit": "ориентир закрытия",
+      "restriction": "Примерный график. Для проезда требуется подтверждённое открытие каждого плеча.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Автодорога \"Индигир\"",
+        "road_id": "98 ОП РЗ 98К-008",
+        "planned_open_by_gross_mass_kg": {
+          "20000": "2027-01-29",
+          "30000": "2027-02-19"
+        },
+        "planned_close": "2027-04-20",
+        "from_name": "гр. Аллаиховского",
+        "to_name": "с.Оленегорск"
+      },
+      "document_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/files/Sardana/2026/09/29/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7_%D0%BE%D0%B1_%D1%83%D1%82%D0%B2%D0%B5%D1%80%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B8_%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B0_%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D1%8F_%D0%B8_%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D1%8F_%D0%B0%D0%B4_%D0%B2_%D0%B7%D0%B8%D0%BC%D0%BD%D0%B8%D0%B9_%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4_2026-2027.pdf",
+      "state": "planned"
+    },
+    {
+      "record_id": "OP10-33",
+      "release_id": "Дороги Арктики · график 2026/27",
+      "document_date": "2026-09-29",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/primernyj-grafik-otkrytiya-i-zakrytiya-sezonnykh-avtomobilnykh-dorog-v-zimnij-period-vremeni-2026-2027-godov",
+      "publication_as_listed": "2026-09-29",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-09-29T00:00:00Z",
+      "known_at": "2026-09-30T00:00:00Z",
+      "sha256": "sha256:c74f987edaa9a276eb32f445e00548a7160165ed3ba2ceb33dbf299897e1398a",
+      "artifact_kind": "derived_csv",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_road_schedule.csv",
+          "kind": "derived_csv",
+          "sha256": "sha256:c74f987edaa9a276eb32f445e00548a7160165ed3ba2ceb33dbf299897e1398a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        },
+        {
+          "path": "winter/existing/arctic_roads_2026_2027.pdf",
+          "kind": "original_signed_pdf",
+          "sha256": "sha256:42f12714ab94a00966dbdc8c770002e075a6c7a353b2e0bb7a2866f69b021d7a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        },
+        {
+          "path": "winter/existing/arctic_roads_2026_2027.xls",
+          "kind": "original_xls",
+          "sha256": "sha256:d2ddcc17f7f03cad595749077adba206fc8f39b24c060ca1ccf8f49463d92c0e",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "indigirka",
+      "kind": "forecast",
+      "authority": "indicative_schedule",
+      "section_id": "olenegorsk-chokurdakh",
+      "segment": "Оленегорск — Чокурдах",
+      "validity": {
+        "start": "2027-01-28T13:00:00Z",
+        "end": "2027-04-20T13:00:00Z"
+      },
+      "validity_end_known": true,
+      "measure": "road_schedule",
+      "value": "2027-04-20",
+      "unit": "ориентир закрытия",
+      "restriction": "Примерный график. Для проезда требуется подтверждённое открытие каждого плеча.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Автодорога \"Индигир\"",
+        "road_id": "98 ОП РЗ 98К-008",
+        "planned_open_by_gross_mass_kg": {
+          "20000": "2027-01-29",
+          "30000": "2027-02-19"
+        },
+        "planned_close": "2027-04-20",
+        "from_name": "с.Оленегорск",
+        "to_name": "п. Чокурдах"
+      },
+      "document_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/files/Sardana/2026/09/29/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7_%D0%BE%D0%B1_%D1%83%D1%82%D0%B2%D0%B5%D1%80%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B8_%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B0_%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D1%8F_%D0%B8_%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D1%8F_%D0%B0%D0%B4_%D0%B2_%D0%B7%D0%B8%D0%BC%D0%BD%D0%B8%D0%B9_%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4_2026-2027.pdf",
+      "state": "planned"
+    },
+    {
+      "record_id": "OP10-54",
+      "release_id": "Дороги Арктики · график 2026/27",
+      "document_date": "2026-09-29",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/primernyj-grafik-otkrytiya-i-zakrytiya-sezonnykh-avtomobilnykh-dorog-v-zimnij-period-vremeni-2026-2027-godov",
+      "publication_as_listed": "2026-09-29",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-09-29T00:00:00Z",
+      "known_at": "2026-09-30T00:00:00Z",
+      "sha256": "sha256:c74f987edaa9a276eb32f445e00548a7160165ed3ba2ceb33dbf299897e1398a",
+      "artifact_kind": "derived_csv",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_road_schedule.csv",
+          "kind": "derived_csv",
+          "sha256": "sha256:c74f987edaa9a276eb32f445e00548a7160165ed3ba2ceb33dbf299897e1398a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        },
+        {
+          "path": "winter/existing/arctic_roads_2026_2027.pdf",
+          "kind": "original_signed_pdf",
+          "sha256": "sha256:42f12714ab94a00966dbdc8c770002e075a6c7a353b2e0bb7a2866f69b021d7a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        },
+        {
+          "path": "winter/existing/arctic_roads_2026_2027.xls",
+          "kind": "original_xls",
+          "sha256": "sha256:d2ddcc17f7f03cad595749077adba206fc8f39b24c060ca1ccf8f49463d92c0e",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "yana",
+      "kind": "forecast",
+      "authority": "indicative_schedule",
+      "section_id": "kresty-ust-kuiga-kazachye-planned",
+      "segment": "Усть-Куйга — Казачье",
+      "validity": {
+        "start": "2026-12-03T14:00:00Z",
+        "end": "2027-05-10T14:00:00Z"
+      },
+      "validity_end_known": true,
+      "measure": "road_schedule",
+      "value": "2027-05-10",
+      "unit": "ориентир закрытия",
+      "restriction": "Примерный график. Для проезда требуется подтверждённое открытие каждого плеча.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Автодорога \"Кресты\"",
+        "road_id": "98 ОП МЗ 98Н-008",
+        "planned_open_by_gross_mass_kg": {
+          "10000": "2026-12-04",
+          "20000": "2026-12-21",
+          "30000": "2027-01-12"
+        },
+        "planned_close": "2027-05-10",
+        "from_name": "п.Усть-Куйга",
+        "to_name": "с.Казачье"
+      },
+      "document_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/files/Sardana/2026/09/29/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7_%D0%BE%D0%B1_%D1%83%D1%82%D0%B2%D0%B5%D1%80%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B8_%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B0_%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D1%8F_%D0%B8_%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D1%8F_%D0%B0%D0%B4_%D0%B2_%D0%B7%D0%B8%D0%BC%D0%BD%D0%B8%D0%B9_%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4_2026-2027.pdf",
+      "state": "planned"
+    },
+    {
+      "record_id": "WR10",
+      "release_id": "Дороги Арктики · приказ № 04/1230",
+      "document_date": "2026-11-27",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/otkryt-uchastok-ust-kujga-kazache",
+      "publication_as_listed": "2026-11-30T10:07",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-11-30T00:00:00Z",
+      "known_at": "2026-12-01T00:00:00Z",
+      "sha256": "sha256:94dd21472274ff339165a1d0e54e738066f0f60effd15bde6168679743965ddc",
+      "artifact_kind": "original_signed_pdf",
+      "retrieved_at": "2026-12-05T22:45:17.450165+00:00",
+      "artifacts": [
+        {
+          "path": "winter/additions/winter_2026_11_27_10t.pdf",
+          "kind": "original_signed_pdf",
+          "sha256": "sha256:94dd21472274ff339165a1d0e54e738066f0f60effd15bde6168679743965ddc",
+          "retrieved_at": "2026-12-05T22:45:17.450165+00:00",
+          "created_at": null
+        },
+        {
+          "path": "winter/additions/winter_2026_11_30_10t_source.html",
+          "kind": "original_html",
+          "sha256": "sha256:4ebb0286c2debbb4fd618bb72a4b7c1933defd502a6cf674bd18b4175b62d3b9",
+          "retrieved_at": "2026-12-05T22:45:52.048197+00:00",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "yana",
+      "kind": "observation",
+      "authority": "binding_order",
+      "section_id": "ust-kuiga-kazachye-km-0-94",
+      "segment": "Усть-Куйга — Казачье, км 0+000–94+000",
+      "validity": {
+        "start": "2026-11-26T14:00:00Z",
+        "end": null
+      },
+      "validity_end_known": false,
+      "measure": "road_gross_mass_limit_kg",
+      "value": 10000,
+      "unit": "кг",
+      "restriction": "Лимит полной массы автомобиля с грузом. Минимальная дистанция 70 м. Числовой предел осевой нагрузки в приказе не указан.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Усть-Куйга — Казачье — Кресты — Усть-Янск",
+        "boundaries": [
+          {
+            "source": "signed_order_pdf",
+            "start_m": 0,
+            "end_m": 94000
+          }
+        ],
+        "minimum_vehicle_spacing_m": 70,
+        "standard_ref": "ГОСТ Р 58948-2020",
+        "axle_evidence": "Числовой предел осевой нагрузки и фактические нагрузки на оси автомобиля в приказе отсутствуют."
+      },
+      "document_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/files/Sardana/2026/11/30/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7_%D0%BE%D0%B1_%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D0%B8_%D0%B4%D0%BE%D1%80%D0%BE%D0%B3%D0%B8_%D0%A3%D1%81%D1%82%D1%8C-%D0%9A%D1%83%D0%B9%D0%B3%D0%B0_-_%D0%9A%D0%B0%D0%B7%D0%B0%D1%87%D1%8C%D0%B5_-_%D0%9A%D1%80%D0%B5%D1%81%D1%82%D1%8B-%D0%A3%D1%81%D1%82%D1%8C-%D0%AF%D0%BD%D1%81%D0%BA_%D0%BD%D0%B0_%D1%83%D1%87%D0%B0%D1%81%D1%82%D0%BA%D0%B5_%D0%BA%D0%BC_0000_-_%D0%BA%D0%BC_94000_%D0%BF.%D0%A3%D1%81%D1%82%D1%8C-%D0%9A%D1%83%D0%B9%D0%B3%D0%B0_-_%D1%81.%D0%9A%D0%B0%D0%B7%D0%B0%D1%87%D1%8C%D0%B5_%D0%B4%D0%BE_10_%D1%82%D0%BE%D0%BD%D0%BD_27.11.2026.pdf",
+      "state": "open"
+    },
+    {
+      "record_id": "WRCLOSE",
+      "release_id": "Дороги Арктики · приказ № 04/1254",
+      "document_date": "2026-12-03",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/iz-za-mnogochislennykh-naledej-zakryt-uchastok-p-deputatskij-s-uyandi",
+      "publication_as_listed": "2026-12-03T17:47",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-12-03T00:00:00Z",
+      "known_at": "2026-12-04T00:00:00Z",
+      "sha256": "sha256:72b37bd811b29655c56ff819553a1efbe99164dfc4cc57bf81deb8f17ed7d525",
+      "artifact_kind": "original_signed_pdf",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_2026_12_03_closure.pdf",
+          "kind": "original_signed_pdf",
+          "sha256": "sha256:72b37bd811b29655c56ff819553a1efbe99164dfc4cc57bf81deb8f17ed7d525",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "yana",
+      "kind": "observation",
+      "authority": "binding_order",
+      "section_id": "deputatsky-uyandi",
+      "segment": "Депутатский — Уянди",
+      "validity": {
+        "start": "2026-12-02T14:00:00Z",
+        "end": null
+      },
+      "validity_end_known": false,
+      "measure": "road_closure",
+      "value": null,
+      "unit": "статус",
+      "restriction": "Движение запрещено из-за наледей. PDF указывает 223+180–272+180, официальная новость — 223+342–273+000. Точные границы расходятся. Документа о повторном открытии нет.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Усть-Куйга — Депутатский — Белая Гора",
+        "boundaries_conflict": true,
+        "boundaries": [
+          {
+            "source": "signed_order_pdf",
+            "start_m": 223180,
+            "end_m": 272180
+          },
+          {
+            "source": "official_news",
+            "start_m": 223342,
+            "end_m": 273000
+          }
+        ]
+      },
+      "document_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/files/Sardana/2026/12/03/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7_%D0%BE_%D0%B2%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D0%BE%D0%BC_%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D0%B8_%D1%83%D1%87%D0%B0%D1%81%D1%82%D0%BA%D0%B0_%D0%A3%D1%81%D1%82%D1%8C-%D0%9A%D1%83%D0%B9%D0%B3%D0%B0_-_%D0%94%D0%B5%D0%BF%D1%83%D1%82%D0%B0%D1%82%D1%81%D0%BA%D0%B8%D0%B9_-_%D0%91%D0%B5%D0%BB%D0%B0%D1%8F_%D0%93%D0%BE%D1%80%D0%B0_%D0%BD%D0%B0_%D1%83%D1%87%D0%B0%D1%81%D1%82%D0%BA%D0%B5_%D0%BF.%D0%94%D0%B5%D0%BF%D1%83%D1%82%D0%B0%D1%82%D1%81%D0%BA%D0%B8%D0%B9_-_%D1%81.%D0%A3%D1%8F%D0%BD%D0%B4%D0%B8_%D0%BE%D1%82_03.12.2026_1.pdf",
+      "state": "closed"
+    },
+    {
+      "record_id": "OP33-buor-sysy-access",
+      "release_id": "Дороги Арктики · сводка на 12:00",
+      "document_date": "2026-12-04",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/ofitsialnaya-svodka-po-otkrytym-avtozimnikam-na-12-00-4-dekabrya-2026-goda",
+      "publication_as_listed": "2026-12-04T12:03",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-12-04T00:00:00Z",
+      "known_at": "2026-12-05T00:00:00Z",
+      "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+      "artifact_kind": "derived_csv",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_actual_2026_12_04.csv",
+          "kind": "derived_csv",
+          "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "indigirka",
+      "kind": "observation",
+      "authority": "status_summary",
+      "section_id": "buor-sysy-access",
+      "segment": "Подъезд к Буор-Сысы",
+      "validity": {
+        "start": "2026-12-03T13:00:00Z",
+        "end": null
+      },
+      "validity_end_known": false,
+      "measure": "road_gross_mass_limit_kg",
+      "value": 10000,
+      "unit": "кг",
+      "restriction": "Статус этого участка по сводке на 12:00. Свидетельство относится к указанному плечу.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Индигир",
+        "reference_as_listed": "2026-12-04T12:00"
+      },
+      "state": "open"
+    },
+    {
+      "record_id": "OP33-deputatsky-uyandi",
+      "release_id": "Дороги Арктики · сводка на 12:00",
+      "document_date": "2026-12-04",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/ofitsialnaya-svodka-po-otkrytym-avtozimnikam-na-12-00-4-dekabrya-2026-goda",
+      "publication_as_listed": "2026-12-04T12:03",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-12-04T00:00:00Z",
+      "known_at": "2026-12-05T00:00:00Z",
+      "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+      "artifact_kind": "derived_csv",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_actual_2026_12_04.csv",
+          "kind": "derived_csv",
+          "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "yana",
+      "kind": "observation",
+      "authority": "status_summary",
+      "section_id": "deputatsky-uyandi",
+      "segment": "Депутатский — Уянди",
+      "validity": {
+        "start": "2026-12-03T14:00:00Z",
+        "end": null
+      },
+      "validity_end_known": false,
+      "measure": "road_gross_mass_limit_kg",
+      "value": 10000,
+      "unit": "кг",
+      "restriction": "Сводка указывает временное ограничение до 10 т. Основание для отмены закрытия не указано.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Усть-Куйга — Депутатский — Белая Гора",
+        "reference_as_listed": "2026-12-04T12:00"
+      },
+      "state": "ambiguous"
+    },
+    {
+      "record_id": "OP33-kazachye-kresty",
+      "release_id": "Дороги Арктики · сводка на 12:00",
+      "document_date": "2026-12-04",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/ofitsialnaya-svodka-po-otkrytym-avtozimnikam-na-12-00-4-dekabrya-2026-goda",
+      "publication_as_listed": "2026-12-04T12:03",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-12-04T00:00:00Z",
+      "known_at": "2026-12-05T00:00:00Z",
+      "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+      "artifact_kind": "derived_csv",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_actual_2026_12_04.csv",
+          "kind": "derived_csv",
+          "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "yana",
+      "kind": "observation",
+      "authority": "status_summary",
+      "section_id": "kazachye-kresty",
+      "segment": "Казачье — Кресты",
+      "validity": {
+        "start": "2026-12-03T14:00:00Z",
+        "end": null
+      },
+      "validity_end_known": false,
+      "measure": "road_gross_mass_limit_kg",
+      "value": 20000,
+      "unit": "кг",
+      "restriction": "Статус этого участка по сводке на 12:00. Свидетельство относится к указанному плечу.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Усть-Куйга — Казачье — Кресты — Усть-Янск",
+        "reference_as_listed": "2026-12-04T12:00"
+      },
+      "state": "open"
+    },
+    {
+      "record_id": "OP33-khonuu-kulun-elbut",
+      "release_id": "Дороги Арктики · сводка на 12:00",
+      "document_date": "2026-12-04",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/ofitsialnaya-svodka-po-otkrytym-avtozimnikam-na-12-00-4-dekabrya-2026-goda",
+      "publication_as_listed": "2026-12-04T12:03",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-12-04T00:00:00Z",
+      "known_at": "2026-12-05T00:00:00Z",
+      "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+      "artifact_kind": "derived_csv",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_actual_2026_12_04.csv",
+          "kind": "derived_csv",
+          "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "indigirka",
+      "kind": "observation",
+      "authority": "status_summary",
+      "section_id": "khonuu-kulun-elbut",
+      "segment": "Хонуу — Кулун-Елбут",
+      "validity": {
+        "start": "2026-12-03T13:00:00Z",
+        "end": null
+      },
+      "validity_end_known": false,
+      "measure": "road_gross_mass_limit_kg",
+      "value": 10000,
+      "unit": "кг",
+      "restriction": "Статус этого участка по сводке на 12:00. Свидетельство относится к указанному плечу.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Индигир",
+        "reference_as_listed": "2026-12-04T12:00"
+      },
+      "state": "open"
+    },
+    {
+      "record_id": "OP33-kresty-ust-yansk",
+      "release_id": "Дороги Арктики · сводка на 12:00",
+      "document_date": "2026-12-04",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/ofitsialnaya-svodka-po-otkrytym-avtozimnikam-na-12-00-4-dekabrya-2026-goda",
+      "publication_as_listed": "2026-12-04T12:03",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-12-04T00:00:00Z",
+      "known_at": "2026-12-05T00:00:00Z",
+      "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+      "artifact_kind": "derived_csv",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_actual_2026_12_04.csv",
+          "kind": "derived_csv",
+          "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "yana",
+      "kind": "observation",
+      "authority": "status_summary",
+      "section_id": "kresty-ust-yansk",
+      "segment": "Кресты — Усть-Янск",
+      "validity": {
+        "start": "2026-12-03T14:00:00Z",
+        "end": null
+      },
+      "validity_end_known": false,
+      "measure": "road_gross_mass_limit_kg",
+      "value": 10000,
+      "unit": "кг",
+      "restriction": "Статус этого участка по сводке на 12:00. Свидетельство относится к указанному плечу.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Усть-Куйга — Казачье — Кресты — Усть-Янск",
+        "reference_as_listed": "2026-12-04T12:00"
+      },
+      "state": "open"
+    },
+    {
+      "record_id": "OP33-kumakh-sysy-sobolokh",
+      "release_id": "Дороги Арктики · сводка на 12:00",
+      "document_date": "2026-12-04",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/ofitsialnaya-svodka-po-otkrytym-avtozimnikam-na-12-00-4-dekabrya-2026-goda",
+      "publication_as_listed": "2026-12-04T12:03",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-12-04T00:00:00Z",
+      "known_at": "2026-12-05T00:00:00Z",
+      "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+      "artifact_kind": "derived_csv",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_actual_2026_12_04.csv",
+          "kind": "derived_csv",
+          "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "indigirka",
+      "kind": "observation",
+      "authority": "status_summary",
+      "section_id": "kumakh-sysy-sobolokh",
+      "segment": "Кумах-Сысы — Соболох",
+      "validity": {
+        "start": "2026-12-03T13:00:00Z",
+        "end": null
+      },
+      "validity_end_known": false,
+      "measure": "road_gross_mass_limit_kg",
+      "value": 10000,
+      "unit": "кг",
+      "restriction": "Статус этого участка по сводке на 12:00. Свидетельство относится к указанному плечу.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Индигир",
+        "reference_as_listed": "2026-12-04T12:00"
+      },
+      "state": "open"
+    },
+    {
+      "record_id": "OP33-ust-kuiga-kazachye-km-0-94",
+      "release_id": "Дороги Арктики · сводка на 12:00",
+      "document_date": "2026-12-04",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/ofitsialnaya-svodka-po-otkrytym-avtozimnikam-na-12-00-4-dekabrya-2026-goda",
+      "publication_as_listed": "2026-12-04T12:03",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-12-04T00:00:00Z",
+      "known_at": "2026-12-05T00:00:00Z",
+      "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+      "artifact_kind": "derived_csv",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_actual_2026_12_04.csv",
+          "kind": "derived_csv",
+          "sha256": "sha256:288ed153fc1286dbdb988ad569141b8c2e81011f48c1d1c1ab9c2a16df32272a",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "yana",
+      "kind": "observation",
+      "authority": "status_summary",
+      "section_id": "ust-kuiga-kazachye-km-0-94",
+      "segment": "Усть-Куйга — Казачье",
+      "validity": {
+        "start": "2026-12-03T14:00:00Z",
+        "end": null
+      },
+      "validity_end_known": false,
+      "measure": "road_gross_mass_limit_kg",
+      "value": 20000,
+      "unit": "кг",
+      "restriction": "Статус этого участка по сводке на 12:00. Свидетельство относится к указанному плечу.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Усть-Куйга — Казачье — Кресты — Усть-Янск",
+        "reference_as_listed": "2026-12-04T12:00"
+      },
+      "state": "open"
+    },
+    {
+      "record_id": "WR20",
+      "release_id": "Дороги Арктики · приказ № 04/1259",
+      "document_date": "2026-12-04",
+      "source_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/press-center/ust-kujga-kazache-20-tonn",
+      "publication_as_listed": "2026-12-04T12:16",
+      "availability_basis": "Часовой пояс публикации не подтверждён. Историческая доступность принята с 00:00 UTC следующих суток. Фактическое время первого получения неизвестно.",
+      "issued_at": "2026-12-04T00:00:00Z",
+      "known_at": "2026-12-05T00:00:00Z",
+      "sha256": "sha256:d7a9284717cbe5ae976c54b32dd3b623324c2de46896570db8b555cfac076506",
+      "artifact_kind": "original_signed_pdf",
+      "retrieved_at": "2026-12-05",
+      "artifacts": [
+        {
+          "path": "winter/existing/winter_2026_12_04_20t.pdf",
+          "kind": "original_signed_pdf",
+          "sha256": "sha256:d7a9284717cbe5ae976c54b32dd3b623324c2de46896570db8b555cfac076506",
+          "retrieved_at": "2026-12-05",
+          "created_at": null
+        }
+      ],
+      "license": "Открытая лицензия не указана. Издатель требует атрибуцию. В производной сохранены фактические поля и ссылки.",
+      "basin": "yana",
+      "kind": "observation",
+      "authority": "binding_order",
+      "section_id": "ust-kuiga-kazachye-km-0-94",
+      "segment": "Усть-Куйга — Казачье, км 0+000–94+000",
+      "validity": {
+        "start": "2026-12-03T14:00:00Z",
+        "end": null
+      },
+      "validity_end_known": false,
+      "measure": "road_gross_mass_limit_kg",
+      "value": 20000,
+      "unit": "кг",
+      "restriction": "Лимит полной массы автомобиля с грузом. Минимальная дистанция 70 м. Числовой предел осевой нагрузки в приказе не указан.",
+      "coverage": {
+        "scope": "road_section",
+        "road_name": "Усть-Куйга — Казачье — Кресты — Усть-Янск",
+        "boundaries": [
+          {
+            "source": "signed_order_pdf",
+            "start_m": 0,
+            "end_m": 94000
+          }
+        ],
+        "minimum_vehicle_spacing_m": 70,
+        "standard_ref": "ГОСТ Р 58948-2020",
+        "axle_evidence": "Числовой предел осевой нагрузки и фактические нагрузки на оси автомобиля в приказе отсутствуют."
+      },
+      "document_url": "https://xn--80afcrbamb4aave1a.xn--p1ai/files/Sardana/2026/12/04/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7_%D0%BE%D0%B1_%D1%83%D0%B2%D0%B5%D0%BB%D0%B8%D1%87%D0%B5%D0%BD%D0%B8%D0%B8_%D0%B3%D1%80%D1%83%D0%B7%D0%BE%D0%BF%D0%BE%D0%B4%D1%8A%D0%B5%D0%BC%D0%BD%D0%BE%D1%81%D1%82%D0%B8_%D0%A3%D1%81%D1%82%D1%8C-%D0%9A%D1%83%D0%B9%D0%B3%D0%B0_-_%D0%9A%D0%B0%D0%B7%D0%B0%D1%87%D1%8C%D0%B5_-_%D0%9A%D1%80%D0%B5%D1%81%D1%82%D1%8B-%D0%A3%D1%81%D1%82%D1%8C-%D0%AF%D0%BD%D1%81%D0%BA_%D0%BD%D0%B0_%D1%83%D1%87%D0%B0%D1%81%D1%82%D0%BA%D0%B5_%D0%BA%D0%BC_0000_-_%D0%BA%D0%BC_94000_%D0%B4%D0%BE_20_%D1%82%D0%BE%D0%BD%D0%BD_04.12.2026.pdf",
+      "state": "open"
+    }
+  ]
+}
