@@ -1,0 +1,151 @@
+{
+  "known_at": "2026-09-22T00:00:00Z",
+  "resource_id": "yana-training-shared",
+  "source_ref": "data/synthetic/yana-food-v2.allocation.json",
+  "demands": [
+    {
+      "shipment": {
+        "id": "yana-food-shipment-v1",
+        "lot": "yana-food-lot-v1",
+        "point": "ust-kuyga",
+        "origin": "severny",
+        "cargo": "food",
+        "priority": 1,
+        "mass_kg": 8000,
+        "volume_m3": 16,
+        "deadline": "2026-09-24T14:00:00Z",
+        "reserve_kg": 0,
+        "reroute_unshipped": true,
+        "baseline": {
+          "id": "yana-shared-voyage",
+          "label": "Совместный учебный рейс Северный — Усть-Куйга",
+          "mobilize_h": 18,
+          "rate_rub_kg": 14,
+          "exposure": 1,
+          "legs": [
+            {
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "origin": "severny",
+              "destination": "ust-kuyga",
+              "mode": "river",
+              "operation": "sail",
+              "start": "2026-09-23T00:00:00Z",
+              "end": "2026-09-23T12:00:00Z",
+              "resources": [
+                "yana-training-shared"
+              ],
+              "window": {
+                "start": "2026-09-22T14:00:00Z",
+                "end": "2026-09-24T14:00:00Z"
+              },
+              "depth_m": null,
+              "draft_m": 1.1,
+              "margin_m": 0.1,
+              "bans": [],
+              "transfer_kg_h": null
+            }
+          ]
+        },
+        "alternatives": []
+      },
+      "cargo_label": "Продовольствие",
+      "planned_kg": 4000
+    },
+    {
+      "shipment": {
+        "id": "yana-municipal-equipment-shipment-v1",
+        "lot": "yana-municipal-equipment-lot-v1",
+        "point": "ust-kuyga",
+        "origin": "severny",
+        "cargo": "municipal-equipment",
+        "priority": 2,
+        "mass_kg": 4000,
+        "volume_m3": 8,
+        "deadline": "2026-09-24T14:00:00Z",
+        "reserve_kg": 0,
+        "reroute_unshipped": true,
+        "baseline": {
+          "id": "yana-shared-voyage",
+          "label": "Совместный учебный рейс Северный — Усть-Куйга",
+          "mobilize_h": 18,
+          "rate_rub_kg": 14,
+          "exposure": 1,
+          "legs": [
+            {
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "origin": "severny",
+              "destination": "ust-kuyga",
+              "mode": "river",
+              "operation": "sail",
+              "start": "2026-09-23T00:00:00Z",
+              "end": "2026-09-23T12:00:00Z",
+              "resources": [
+                "yana-training-shared"
+              ],
+              "window": {
+                "start": "2026-09-22T14:00:00Z",
+                "end": "2026-09-24T14:00:00Z"
+              },
+              "depth_m": null,
+              "draft_m": 1.1,
+              "margin_m": 0.1,
+              "bans": [],
+              "transfer_kg_h": null
+            }
+          ]
+        },
+        "alternatives": []
+      },
+      "cargo_label": "Оборудование для муниципального пункта",
+      "planned_kg": 3000
+    },
+    {
+      "shipment": {
+        "id": "yana-household-goods-shipment-v1",
+        "lot": "yana-household-goods-lot-v1",
+        "point": "ust-kuyga",
+        "origin": "severny",
+        "cargo": "household-goods",
+        "priority": 3,
+        "mass_kg": 3000,
+        "volume_m3": 3,
+        "deadline": "2026-09-24T14:00:00Z",
+        "reserve_kg": 0,
+        "reroute_unshipped": true,
+        "baseline": {
+          "id": "yana-shared-voyage",
+          "label": "Совместный учебный рейс Северный — Усть-Куйга",
+          "mobilize_h": 18,
+          "rate_rub_kg": 14,
+          "exposure": 1,
+          "legs": [
+            {
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "origin": "severny",
+              "destination": "ust-kuyga",
+              "mode": "river",
+              "operation": "sail",
+              "start": "2026-09-23T00:00:00Z",
+              "end": "2026-09-23T12:00:00Z",
+              "resources": [
+                "yana-training-shared"
+              ],
+              "window": {
+                "start": "2026-09-22T14:00:00Z",
+                "end": "2026-09-24T14:00:00Z"
+              },
+              "depth_m": null,
+              "draft_m": 1.1,
+              "margin_m": 0.1,
+              "bans": [],
+              "transfer_kg_h": null
+            }
+          ]
+        },
+        "alternatives": []
+      },
+      "cargo_label": "Бытовые товары",
+      "planned_kg": 2000
+    }
+  ]
+}

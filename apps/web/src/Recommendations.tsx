@@ -1,4 +1,5 @@
 import type { Option, Snapshot, Strategy } from "./contracts";
+import { AllocationComparison } from "./AllocationComparison";
 import { Icon, type IconName } from "./icons";
 import { modeLabel, nodeLabel, number, optionStatus, rub, stamp, strategyLabel, tonnes } from "./presentation";
 
@@ -52,14 +53,15 @@ export function Recommendations({ snapshot, selectedPath, onPreview }: { snapsho
       <div className="panel-title"><span className="heading-icon blue"><Icon name="route"/></span><div><h2 id="recommendations-title" tabIndex={-1}>Варианты доставки</h2>{risk && <p>Поставка к <time dateTime={risk.deadline}>{stamp(risk.deadline)}</time></p>}</div></div>
     </div>
     <div className="panel-body">
+      {snapshot.allocation && <AllocationComparison allocation={snapshot.allocation} cargos={snapshot.cargos}/>}
       {!risk ? <p className="analytics-empty">Нет расчёта для этой точки и груза.</p> : <>
         {target !== null && target > 0 && <div className="comparison-intro">
-          <div className="delivery-legend"><span><i className="actual"/>Подтверждённая приёмка</span><span><i className="expected"/>Ожидаемая приёмка</span><span><i className="shortfall"/>Недопоставка</span></div>
+          <div className="delivery-legend"><span><i className="actual"/>Принято к срезу <strong>{tonnes(accepted)}</strong></span><span><i className="expected"/>Ожидается по модели</span><span><i className="shortfall"/>Недопоставка</span></div>
           <p className="delivery-target">Объём поставки <strong>{tonnes(target)}</strong></p>
         </div>}
         <div className="route-comparison">
           <article className="route-compare-row route-compare-base">
-            <div className="route-compare-title"><h3>Без корректировки</h3><p>{risk.baseline.label}</p></div>
+            <div className="route-compare-title"><h3>Без корректировки · модель</h3><p>{risk.baseline.label}</p></div>
             <div className="route-compare-mass"><div><strong>{risk.expected_kg === null ? "Неизвестно" : tonnes(risk.expected_kg)}</strong><span>к сроку</span></div>
               <DeliveryBar target={target} accepted={accepted} expected={risk.expected_kg}/>
               <p>Недопоставка <strong>{risk.shortfall_kg === null ? "неизвестна" : tonnes(risk.shortfall_kg)}</strong></p>

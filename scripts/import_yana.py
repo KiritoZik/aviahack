@@ -25,6 +25,7 @@ DAY = timedelta(days=1)
 LAST_READING = date(2026, 9, 24)
 DEADLINE = "2026-09-24T14:00:00Z"
 WINDOW = {"start": "2026-09-22T14:00:00Z", "end": DEADLINE}
+SOUNDING_SITE = "Куйгинский"
 
 
 def rows(path):
@@ -219,7 +220,7 @@ def build_hydro(hydro_dir):
                 "known_at": midnight(issued + DAY),
                 "level_cm": float(level["level"]) if level else None,
                 "depth_cm": float(sounding["depth_cm"])
-                if sounding and sounding["relation"] == "reported"
+                if sounding and exact_sounding(sounding)
                 else None,
                 "source_ref": bulletins[publication["original_file"]],
             }
@@ -253,6 +254,10 @@ def build_hydro(hydro_dir):
         "readings": readings,
     }
     return series, official_forecast, soundings, bulletins
+
+
+def exact_sounding(row):
+    return row["relation"] == "reported" and row["reported_site_text"] == SOUNDING_SITE
 
 
 def make_path(segment, variant, label, start, end, mobilize_h, rate, exposure, draft):
@@ -295,6 +300,21 @@ def resource(variant, capacity_kg, capacity_m3):
         "capacity_kg": capacity_kg,
         "capacity_m3": capacity_m3,
         "bookings": [],
+    }
+
+
+def shared_resource():
+    return {
+        **resource("shared", 10000, 18),
+        "approach_h": 2,
+        "cargoes": [CARGO, "municipal-equipment", "household-goods"],
+        "bookings": [
+            {
+                "shipment_id": "yana-training-protected-shipment",
+                "start": "2026-09-23T12:00:00Z",
+                "end": "2026-09-24T00:00:00Z",
+            }
+        ],
     }
 
 
@@ -383,6 +403,7 @@ def build_bundle(series, reports, published_facts):
             resource("main", 12000, 25),
             resource("shallow", 8000, 18),
             resource("reserve", 5000, 8),
+            shared_resource(),
         ],
         "evidence": reports,
         "hydro": [series],
@@ -392,24 +413,25 @@ def build_bundle(series, reports, published_facts):
 
 def build_outcomes(archive, segment, soundings, bulletins):
     outcomes = []
-    for day in ("2026-09-24", "2026-09-25"):
+    for day in ("2026-09-23", "2026-09-24", "2026-09-25"):
         sounding = soundings[day]
-        if sounding["relation"] != "reported":
-            raise ValueError(f"Historical sounding for {day} is not an exact value")
+        if not exact_sounding(sounding):
+            raise ValueError(f"No exact sounding on the Kuyginsky shoal for {day}")
         measured = date.fromisoformat(day)
         issued = datetime.fromisoformat(sounding["published_local_as_listed"]).date()
         outcomes.append(
             evidence(
                 "historical_outcome",
                 segment,
-                "Промер глубины на Куйгинском перекате",
+                "Суточный промер глубины",
                 "см",
                 sounding["depth_cm"],
                 issued,
                 measured,
                 measured,
                 bulletins[sounding["original_file"]],
-                "Суточный промер одного переката из РЕЧ-22. Доступность принята с начала следующих суток UTC.",
+                f"Куйгинский перекат, РЕЧ-22. Ширина по бюллетеню {sounding['width_m']} м. "
+                "Пара относится к месту промера. Доступность принята с начала следующих суток UTC.",
             )
         )
 

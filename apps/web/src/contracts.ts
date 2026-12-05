@@ -114,7 +114,61 @@ export interface PublishedFact {
   quality: string;
 }
 
+export interface AllocationLoad {
+  loaded_kg: number;
+  loaded_m3: number;
+  remaining_kg: number;
+}
+
+export interface AllocationRow {
+  shipment_id: string;
+  lot: string;
+  cargo: string;
+  cargo_label: string;
+  priority: number;
+  requested_kg: number;
+  baseline_kg: number;
+  adjusted_kg: number;
+  remaining_kg: number;
+  reasons: string[];
+}
+
+export interface Allocation {
+  resource_id: string;
+  capacity_kg: number;
+  capacity_m3: number;
+  period: Period;
+  source_ref: string;
+  protected_bookings: (Period & { shipment_id: string })[];
+  baseline: AllocationLoad;
+  adjusted: AllocationLoad;
+  rows: AllocationRow[];
+}
+
+export interface HydroCheck {
+  segment: string;
+  target_date: string;
+  path_id: string;
+  path_label: string;
+  forecast_issued_at: string;
+  forecast_source_ref: string;
+  forecast_depth_cm: number;
+  cautious_depth_cm: number | null;
+  actual_depth_cm: number | null;
+  actual_available_at: string | null;
+  actual_source_ref: string | null;
+  required_depth_cm: number | null;
+  forecast_passable: boolean | null;
+  actual_passable: boolean | null;
+  same_condition: boolean | null;
+  historical_mae_cm: number | null;
+  persistence_mae_cm: number | null;
+  n: number;
+}
+
 export interface Snapshot {
+  revision?: string;
+  allocation?: Allocation | null;
   scenario_id: string;
   snapshot_id: string;
   as_of: string;
@@ -131,6 +185,7 @@ export interface Snapshot {
 }
 
 export interface Evaluation {
+  hydro_checks?: HydroCheck[];
   snapshot_id: string;
   evidence_known: Array<Evidence>;
   observed?: Array<Evidence>;
@@ -141,6 +196,8 @@ export interface Evaluation {
 }
 
 export interface Scenario {
+  default_point?: string;
+  default_cargo?: string;
   id: string;
   label: string;
   origin_class: "synthetic" | "historically_anchored";

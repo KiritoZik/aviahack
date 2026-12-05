@@ -1,54 +1,48 @@
 from typing import Annotated
 
 from contracts.decision import UTC, Bundle, Evaluation, Evidence, Snapshot
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from logistics.evaluation.replay import compare
-from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 
 from arcticflow.db import engine
-from arcticflow.monitoring.catalog import bundles, outcomes, releases
+from arcticflow.monitoring.catalog import release_query
 from arcticflow.monitoring.snapshot import snapshot
 
 router = APIRouter(prefix="/api/v1/scenarios/{scenario_id}")
+Revision = Annotated[str | None, Query(pattern=r"^[a-f0-9]{64}$")]
 
 
-def load_payload(table, scenario_id):
+def load_release(scenario_id: str, revision: str | None, *, with_outcomes: bool):
+    query = release_query(scenario_id, revision, include_outcomes=with_outcomes)
     try:
         with engine.connect() as conn:
-            data = conn.scalar(
-                select(table.c.payload)
-                .join(releases, table.c.id == releases.c.id)
-                .where(table.c.id == scenario_id)
-            )
+            row = conn.execute(query).mappings().one_or_none()
     except OperationalError as error:
         raise HTTPException(503, "database_unavailable") from error
-    if data is None:
+    if row is None:
         raise HTTPException(404, "scenario_data_unavailable")
-    return data
+    return row
 
 
-def get_bundle(scenario_id: str) -> Bundle:
-    return Bundle.model_validate(load_payload(bundles, scenario_id))
-
-
-def get_outcomes(scenario_id: str) -> list[Evidence]:
-    return [Evidence.model_validate(row) for row in load_payload(outcomes, scenario_id)]
-
-
-@router.get("/snapshot", response_model=Snapshot)
-def get_snapshot(
-    as_of: UTC, point: str, cargo: str, bundle: Annotated[Bundle, Depends(get_bundle)]
-):
+def build_view(bundle, as_of, point, cargo, revision):
     try:
-        return snapshot(bundle, as_of, point, cargo)
+        return snapshot(bundle, as_of, point, cargo, revision=revision)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
 
 
+@router.get("/snapshot", response_model=Snapshot)
+def get_snapshot(scenario_id: str, as_of: UTC, point: str, cargo: str, revision: Revision = None):
+    row = load_release(scenario_id, revision, with_outcomes=False)
+    bundle = Bundle.model_validate(row["bundle"])
+    return build_view(bundle, as_of, point, cargo, row["digest"])
+
+
 @router.get("/evaluation", response_model=Evaluation)
-def get_evaluation(
-    view: Annotated[Snapshot, Depends(get_snapshot)],
-    later: Annotated[list[Evidence], Depends(get_outcomes)],
-):
-    return compare(view, later)
+def get_evaluation(scenario_id: str, as_of: UTC, point: str, cargo: str, revision: Revision = None):
+    row = load_release(scenario_id, revision, with_outcomes=True)
+    bundle = Bundle.model_validate(row["bundle"])
+    view = build_view(bundle, as_of, point, cargo, row["digest"])
+    later = [Evidence.model_validate(record) for record in row["outcomes"]]
+    return compare(view, later, bundle)

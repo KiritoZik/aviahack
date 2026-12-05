@@ -18,6 +18,8 @@ export function fetchSnapshot(id: string, query: string, signal: AbortSignal) {
   return get<Snapshot>(endpoint(id, "snapshot", query), signal);
 }
 
-export function fetchEvaluation(id: string, query: string, signal: AbortSignal) {
-  return get<Evaluation>(endpoint(id, "evaluation", query), signal);
+export function fetchEvaluation(id: string, query: string, signal: AbortSignal, revision?: string) {
+  const filters = new URLSearchParams(query);
+  if (revision) filters.set("revision", revision);
+  return get<Evaluation>(endpoint(id, "evaluation", filters.toString()), signal);
 }

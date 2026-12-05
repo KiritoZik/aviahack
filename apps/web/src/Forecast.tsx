@@ -3,9 +3,9 @@ import type { Evidence, ForecastDay } from "./contracts";
 import { Icon } from "./icons";
 import { date, evidenceLabel, number, stamp } from "./presentation";
 
-function SourceLink({ source }: { source: string }) {
+export function SourceLink({ source, label = "Открыть источник" }: { source: string; label?: string }) {
   return /^https?:\/\//i.test(source)
-    ? <a href={source} className="source-link" target="_blank" rel="noreferrer">Открыть источник <Icon name="external" size={14}/></a>
+    ? <a href={source} className="source-link" target="_blank" rel="noreferrer">{label} <Icon name="external" size={14}/></a>
     : <span className="muted">{source}</span>;
 }
 

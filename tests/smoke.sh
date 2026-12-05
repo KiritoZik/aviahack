@@ -20,6 +20,10 @@ from pathlib import Path
 expected = json.loads(Path("/app/data/catalog.json").read_text())
 rows = {row["id"]: row for row in json.load(sys.stdin)}
 published = {row["id"]: row for row in expected if Path("/app/data", row["id"] + ".outcomes.json").is_file()}
+for row in rows.values():
+    bundle = json.loads(Path("/app/data", row["id"] + ".json").read_text())
+    assert row.pop("default_point") == bundle["shipment"]["point"]
+    assert row.pop("default_cargo") == bundle["shipment"]["cargo"]
 assert published == rows
 '
 curl -fsS "$base_url/api/openapi.json" |
@@ -35,7 +39,14 @@ scenario="$base_url/api/v1/scenarios/demo-indigirka-coal-v1"
 early='as_of=2026-09-22T00:00:00Z&point=belaya-gora&cargo=coal'
 late='as_of=2026-09-24T00:00:00Z&point=belaya-gora&cargo=coal'
 curl -fsS "$scenario/snapshot?$early" |
-  docker compose exec -T backend python -c 'import json,sys; assert json.load(sys.stdin)==json.loads(sys.argv[1])' "$(cat data/fixtures/decision-early.json)"
+  docker compose exec -T backend python -c '
+import json, sys
+view = json.load(sys.stdin)
+revision = view.pop("revision")
+assert len(revision) == 64 and view["snapshot_id"].endswith("/" + revision)
+view["snapshot_id"] = view["snapshot_id"].removesuffix("/" + revision)
+assert view == json.loads(sys.argv[1])
+' "$(cat data/fixtures/decision-early.json)"
 curl -fsS "$scenario/snapshot?$late" |
   docker compose exec -T backend python -c 'import json,sys; v=json.load(sys.stdin); assert v["totals"]["accepted_kg"]==40000 and v["risk"]["status"]=="no_solution"'
 curl -fsS "$scenario/evaluation?$early" |
@@ -50,3 +61,30 @@ curl -fsS "$yana/snapshot?$early_yana" |
 curl -fsS "$yana/snapshot?$late_yana" |
   docker compose exec -T backend python -c 'import json,sys; v=json.load(sys.stdin); assert {148860,122520,89030} <= {f["value_t"] for f in v["published_facts"]} and v["totals"]["accepted_kg"] == 0'
 printf 'ArcticFlow: observer views and date-scoped published totals passed.\n'
+
+# Follow the same immutable revision from the dispatcher view to retrospective evidence.
+revision=$(curl -fsS "$yana/snapshot?$early_yana" |
+  docker compose exec -T backend python -c '
+import json, sys
+v = json.load(sys.stdin)
+a = v["allocation"]
+assert [r["adjusted_kg"] for r in a["rows"]] == [8000, 1000, 0]
+assert [r["baseline_kg"] for r in a["rows"]] == [4000, 3000, 2000]
+assert a["adjusted"]["remaining_kg"] == 6000 and a["adjusted"]["loaded_m3"] == 18
+assert v["risk"]["slack_h"] == 6 and v["totals"]["accepted_kg"] == 0
+assert all(e["kind"] != "historical_outcome" for e in v["evidence"])
+print(v["revision"])
+')
+curl -fsS "$yana/evaluation?$early_yana&revision=$revision" |
+  docker compose exec -T backend python -c '
+import json, sys
+v = json.load(sys.stdin)
+assert v["snapshot_id"].endswith("/" + sys.argv[1])
+by_path = {(c["path_id"], c["target_date"]): c for c in v["hydro_checks"]}
+main = by_path["yana-main", "2026-09-24"]
+shallow = by_path["yana-shallow", "2026-09-23"]
+assert main["actual_depth_cm"] == 135 and main["required_depth_cm"] == 175 and main["actual_passable"] is False
+assert shallow["actual_depth_cm"] == 155 and shallow["required_depth_cm"] == 120 and shallow["actual_passable"] is True
+assert main["n"] and main["actual_source_ref"] and main["actual_available_at"] > main["forecast_issued_at"]
+' "$revision"
+printf 'ArcticFlow: competing cargoes and evidence for the same revision passed.\n'

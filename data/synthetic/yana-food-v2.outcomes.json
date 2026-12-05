@@ -2,7 +2,22 @@
   {
     "kind": "historical_outcome",
     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-    "measure": "Промер глубины на Куйгинском перекате",
+    "measure": "Суточный промер глубины",
+    "unit": "см",
+    "value": "155",
+    "issued_at": "2026-09-23T00:00:00Z",
+    "known_at": "2026-09-24T00:00:00Z",
+    "period": {
+      "start": "2026-09-22T14:00:00Z",
+      "end": "2026-09-23T14:00:00Z"
+    },
+    "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-23-09-2026",
+    "quality": "Куйгинский перекат, РЕЧ-22. Ширина по бюллетеню 20 м. Пара относится к месту промера. Доступность принята с начала следующих суток UTC."
+  },
+  {
+    "kind": "historical_outcome",
+    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+    "measure": "Суточный промер глубины",
     "unit": "см",
     "value": "135",
     "issued_at": "2026-09-24T00:00:00Z",
@@ -12,12 +27,12 @@
       "end": "2026-09-24T14:00:00Z"
     },
     "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-24-09-2026",
-    "quality": "Суточный промер одного переката из РЕЧ-22. Доступность принята с начала следующих суток UTC."
+    "quality": "Куйгинский перекат, РЕЧ-22. Ширина по бюллетеню 20 м. Пара относится к месту промера. Доступность принята с начала следующих суток UTC."
   },
   {
     "kind": "historical_outcome",
     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-    "measure": "Промер глубины на Куйгинском перекате",
+    "measure": "Суточный промер глубины",
     "unit": "см",
     "value": "105",
     "issued_at": "2026-09-25T00:00:00Z",
@@ -27,7 +42,7 @@
       "end": "2026-09-25T14:00:00Z"
     },
     "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-25-09-2026",
-    "quality": "Суточный промер одного переката из РЕЧ-22. Доступность принята с начала следующих суток UTC."
+    "quality": "Куйгинский перекат, РЕЧ-22. Ширина по бюллетеню 10 м. Пара относится к месту промера. Доступность принята с начала следующих суток UTC."
   },
   {
     "kind": "historical_outcome",

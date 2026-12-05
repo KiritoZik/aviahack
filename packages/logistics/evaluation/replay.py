@@ -1,19 +1,148 @@
-from contracts.decision import Evaluation, Evidence, Snapshot
+from datetime import datetime, time, timedelta, timezone
+from decimal import Decimal
+from math import isfinite
+
+from contracts.decision import Bundle, Evaluation, Evidence, HydroCheck, Snapshot
+from forecast.evidence import known_reports
+from forecast.river import (
+    DAILY_DEPTH_FORECAST,
+    DAILY_DEPTH_OBSERVATION,
+    DAY,
+    passage_days,
+)
 
 
-def compare(view: Snapshot, outcomes: list[Evidence]) -> Evaluation:
+def sounding_depth_cm(outcome: Evidence) -> float | None:
+    if outcome.unit != "см" or not (
+        outcome.measure == DAILY_DEPTH_OBSERVATION
+        or outcome.measure.startswith("Промер глубины на ")
+    ):
+        return None
+    try:
+        depth = float(outcome.value)
+    except ValueError:
+        return None
+    return depth if isfinite(depth) and depth >= 0 else None
+
+
+def hydro_checks(
+    view: Snapshot, outcomes: list[Evidence], bundle: Bundle
+) -> list[HydroCheck]:
+    offsets = {series.segment: series.local_offset_h for series in bundle.hydro}
+    forecasts = {}
+    for report in sorted(
+        known_reports(view.evidence, view.as_of), key=lambda r: r.issued_at
+    ):
+        if (
+            report.kind == "forecast"
+            and report.measure == DAILY_DEPTH_FORECAST
+            and report.unit == "см"
+        ):
+            for prediction in report.daily or []:
+                forecasts[report.segment, prediction.day] = report, prediction
+
+    soundings = {}
+    for outcome in sorted(outcomes, key=lambda r: max(r.known_at, r.issued_at)):
+        depth = sounding_depth_cm(outcome)
+        if depth is not None:
+            key = outcome.segment, outcome.period.start, outcome.period.end
+            soundings.setdefault(key, (outcome, depth))
+
+    checks = []
+    shipment = bundle.shipment
+    for path in (shipment.baseline, *shipment.alternatives):
+        for leg in path.legs:
+            if (
+                leg.mode != "river"
+                or leg.operation != "sail"
+                or leg.segment not in offsets
+            ):
+                continue
+            tz = timezone(timedelta(hours=offsets[leg.segment]))
+            required = (
+                (Decimal(str(leg.draft_m)) + Decimal(str(leg.margin_m))) * 100
+                if leg.draft_m is not None
+                else None
+            )
+            for day in passage_days(leg.start, leg.end, tz):
+                forecast = forecasts.get((leg.segment, day))
+                if forecast is None:
+                    continue
+                report, prediction = forecast
+                start = datetime.combine(day, time.min, tz)
+                end = start + DAY
+                if not report.period.start <= start < end <= report.period.end:
+                    continue
+                actual, actual_cm = soundings.get(
+                    (leg.segment, start, end), (None, None)
+                )
+                available_at = (
+                    max(actual.issued_at, actual.known_at) if actual else None
+                )
+                if available_at is not None and (
+                    available_at < start
+                    or available_at <= max(report.issued_at, report.known_at)
+                ):
+                    actual, actual_cm, available_at = None, None, None
+                forecast_passable = enough_depth(prediction.cautious_cm, required)
+                actual_passable = enough_depth(actual_cm, required)
+                checks.append(
+                    HydroCheck(
+                        segment=leg.segment,
+                        path_id=path.id,
+                        path_label=path.label,
+                        target_date=day,
+                        forecast_issued_at=report.issued_at,
+                        forecast_source_ref=report.source_ref,
+                        forecast_depth_cm=prediction.estimate_cm,
+                        cautious_depth_cm=prediction.cautious_cm,
+                        historical_mae_cm=prediction.historical_mae_cm,
+                        persistence_mae_cm=prediction.persistence_mae_cm,
+                        n=prediction.n,
+                        actual_depth_cm=actual_cm,
+                        actual_available_at=available_at,
+                        actual_source_ref=actual.source_ref if actual else None,
+                        required_depth_cm=float(required)
+                        if required is not None
+                        else None,
+                        forecast_passable=forecast_passable,
+                        actual_passable=actual_passable,
+                        same_condition=forecast_passable == actual_passable
+                        if forecast_passable is not None and actual_passable is not None
+                        else None,
+                    )
+                )
+    return checks
+
+
+def enough_depth(depth: float | None, required: Decimal | None) -> bool | None:
+    if depth is None or not isfinite(depth) or required is None:
+        return None
+    return Decimal(str(depth)) >= required
+
+
+def compare(
+    view: Snapshot, outcomes: list[Evidence], bundle: Bundle | None = None
+) -> Evaluation:
+    outcomes = (
+        [r for r in outcomes if r.kind == "historical_outcome"] if view.risk else []
+    )
     return Evaluation(
         snapshot_id=view.snapshot_id,
         evidence_known=view.evidence,
-        observed=[r for r in outcomes if r.known_at <= view.as_of] if view.risk else [],
-        later=[r for r in outcomes if r.known_at > view.as_of] if view.risk else [],
+        observed=[r for r in outcomes if max(r.issued_at, r.known_at) <= view.as_of],
+        later=[r for r in outcomes if max(r.issued_at, r.known_at) > view.as_of],
         baseline_kg=view.risk.expected_kg if view.risk else None,
         alternatives=view.risk.strategies if view.risk else [],
+        hydro_checks=hydro_checks(view, outcomes, bundle)
+        if view.risk and bundle
+        else [],
         comparison_basis=(
             "Расчёт исходного и альтернативного рейсов использует одну партию и одни брони. "
-            "Промеры и ограничение относятся к участку Яны. Октябрьская авиадоставка относится "
-            "к другим партиям. История не подтверждает исполнение учебного рейса."
-            if view.scenario_id.startswith("yana-") else
-            "Одинаковые окна, объём партии и брони на дату решения. Исторический итог относится ко всему пункту выгрузки."
+            "Суточный промер Куйгинского переката проверяет глубину на дату расчётного прохода "
+            "при учебной осадке с запасом. Сквозной допуск, движение судна и приёмку груза эта "
+            "проверка не устанавливает. Октябрьская авиадоставка относится к другим партиям."
+            if view.scenario_id.startswith("yana-")
+            else "Одинаковые окна, объём партии и брони на дату решения. Исторический итог относится ко всему пункту выгрузки."
         ),
     )

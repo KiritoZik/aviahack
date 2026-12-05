@@ -195,6 +195,31 @@
       "capacity_kg": 5000,
       "capacity_m3": 8,
       "bookings": []
+    },
+    {
+      "id": "yana-training-shared",
+      "carrier": "Учебный перевозчик",
+      "node": "severny",
+      "available": {
+        "start": "2026-09-22T00:00:00Z",
+        "end": "2026-09-24T14:00:00Z"
+      },
+      "approach_to": "severny",
+      "approach_h": 2,
+      "cargoes": [
+        "food",
+        "municipal-equipment",
+        "household-goods"
+      ],
+      "capacity_kg": 10000,
+      "capacity_m3": 18,
+      "bookings": [
+        {
+          "shipment_id": "yana-training-protected-shipment",
+          "start": "2026-09-23T12:00:00Z",
+          "end": "2026-09-24T00:00:00Z"
+        }
+      ]
     }
   ],
   "evidence": [

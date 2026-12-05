@@ -10,3 +10,8 @@ class Scenario(BaseModel):
     label: str = Field(min_length=1)
     origin_class: Literal["synthetic", "historically_anchored"]
     reference_cutoffs: list[AwareDatetime] = Field(min_length=1)
+
+
+class PublishedScenario(Scenario):
+    default_point: str
+    default_cargo: str

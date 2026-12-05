@@ -1,4 +1,4 @@
-.forecast-panel, .recommendations-panel {
+.forecast-panel, .recommendations-panel, .history-panel {
   --analysis-ink: #20394c;
   --analysis-water: #23689a;
   --analysis-tint: #eef5f9;
@@ -82,6 +82,38 @@
 .path-capacity { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 7px 12px; font-size: 12px; padding: 9px 10px; margin: 8px 0; border-radius: 6px; background: #f5f8fa; }
 .path-capacity dt { color: var(--muted); }
 .path-capacity dd { margin-top: 2px; font-weight: 650; }
+.hydro-review, .allocation-comparison { padding: 14px; border: 1px solid var(--analysis-grid); border-radius: 9px; }
+.analysis-section-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 10px; }
+.analysis-section-heading p { margin-top: 2px; color: var(--muted); font-size: 12px; }
+.hydro-switch.segmented { flex-wrap: wrap; margin-bottom: 9px; }
+.hydro-switch button { min-height: 34px; text-align: left; }
+.hydro-date { margin-bottom: 6px; color: var(--analysis-ink); font-size: 12px; font-weight: 650; }
+.hydro-metrics, .hydro-quality dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
+.hydro-metrics > div { padding: 8px 10px; background: var(--analysis-tint); border-radius: 6px; }
+.hydro-metrics dt, .hydro-metrics dd, .hydro-quality dt { color: var(--muted); font-size: 12px; }
+.hydro-metrics dt { font-weight: 650; }
+.hydro-metrics .hydro-value { margin: 3px 0; color: var(--analysis-ink); font-size: clamp(16px, 2.4vw, 23px); font-weight: 710; line-height: 1.15; }
+.hydro-metrics .hydro-condition { color: var(--analysis-ink); font-weight: 650; }
+.analysis-sources { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 11px; }
+.analysis-sources li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; }
+.hydro-quality { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+.hydro-quality h4, .allocation-summary h4 { margin: 0; font-size: 12px; font-weight: 680; }
+.hydro-quality dl { margin-top: 5px; }
+.hydro-quality dd, .allocation-rows dd { color: var(--analysis-ink); font-weight: 650; }
+.allocation-comparison { margin-bottom: 16px; }
+.allocation-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.allocation-summary > div { padding: 7px 9px; background: var(--analysis-tint); border-radius: 6px; }
+.allocation-summary p { color: var(--muted); font-size: 12px; }
+.allocation-summary strong { color: var(--analysis-ink); font-size: 17px; }
+.allocation-rows { margin: 7px 0; padding: 0; list-style: none; }
+.allocation-rows > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; gap: 5px 16px; padding: 8px 0; }
+.allocation-rows > li + li { border-top: 1px solid var(--line); }
+.allocation-row-label { display: flex; flex-wrap: wrap; gap: 3px 7px; align-items: baseline; }
+.allocation-rows dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 8px; }
+.allocation-rows dt, .allocation-reasons { color: var(--muted); font-size: 11px; }
+.allocation-rows .allocation-remainder { color: var(--amber); }
+.allocation-reasons { grid-column: 2; padding-inline-start: 14px; margin: 0; }
+.allocation-resources > p { overflow-wrap: anywhere; font-size: 12px; }
 @media (max-width: 1040px) {
   .forecast-grid { grid-template-columns: minmax(0, 1fr) minmax(175px, 30%); }
   .route-compare-row { gap: 12px; }
@@ -97,4 +129,11 @@
   .route-compare-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; }
   .route-compare-title > button { min-height: 40px; }
   .route-compare-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hydro-review, .allocation-comparison { padding: 9px; }
+  .hydro-switch button { min-height: 40px; }
+  .hydro-metrics { column-gap: 4px; }
+  .hydro-metrics > div { padding: 6px; }
+  .hydro-metrics dt, .hydro-metrics dd { font-size: 11px; }
+  .allocation-rows > li { grid-template-columns: minmax(0, 1fr); }
+  .allocation-reasons { grid-column: auto; }
 }

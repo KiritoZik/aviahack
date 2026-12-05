@@ -4,6 +4,7 @@ import { demoId, fetchEvaluation, fetchSnapshot, listScenarios } from "./api";
 import type { Evaluation, PublishedFact, Scenario, Snapshot, Totals } from "./contracts";
 import { Recommendations } from "./Recommendations";
 import { EvidenceDetails, Forecast, RiskEvidence } from "./Forecast";
+import { HydroReview } from "./HydroReview";
 import { Icon, type IconName } from "./icons";
 import { date, nodeLabel, number, riskStatus, rub, stamp, strategyLabel, time, tonnes, yanaId, scenarioContext } from "./presentation";
 import { RouteMap } from "./RouteMap";
@@ -186,19 +187,19 @@ function History({ snapshot, query }: { snapshot: Snapshot; query: string }) {
   useEffect(() => {
     const controller = new AbortController();
     setFailed(false);
-    fetchEvaluation(snapshot.scenario_id, query, controller.signal).then(result => {
+    fetchEvaluation(snapshot.scenario_id, query, controller.signal, snapshot.revision).then(result => {
       if (!controller.signal.aborted) setResult(result);
     }).catch(() => {
       if (!controller.signal.aborted) setFailed(true);
     });
     return () => controller.abort();
-  }, [query, retry, snapshot.scenario_id]);
+  }, [query, retry, snapshot.scenario_id, snapshot.revision]);
   return <section className="panel history-panel" id="history" aria-labelledby="history-title">
     <div className="panel-header"><div className="panel-title"><span className="heading-icon blue"><Icon name="history"/></span><h2 id="history-title" tabIndex={-1}>Исторический исход</h2></div>
     </div>
     <div className="panel-body">
       {failed ? <p role="alert" className="inline-error">Не удалось загрузить исход. <button type="button" className="small-button" onClick={() => setRetry(value => value + 1)}>Повторить</button></p> : result ? <>
-
+        {Boolean(result.hydro_checks?.length) && <HydroReview checks={result.hydro_checks ?? []}/>}
         <div className="history-results">
           <div><h3>Без корректировки · модель</h3><strong>{tonnes(result.baseline_kg)}</strong><p>Ожидаемая приёмка к сроку</p></div>
           <div><h3>С корректировкой · модель</h3>{result.alternatives.length > 0 ? <dl className="short-data">{result.alternatives.map(strategy => <div key={strategy.strategy}><dt>{strategyLabel[strategy.strategy]}</dt><dd>{tonnes(strategy.deadline_kg)} · {rub(strategy.total_cost_rub)}</dd></div>)}</dl> : <p>Сопоставимых вариантов нет.</p>}</div>
@@ -220,8 +221,8 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const matchedUrl = initialScenario === scenario.id;
   const initialCutoff = matchedUrl ? initialUrl.get("as_of") : null;
   const [asOf, setDate] = useState(scenario.reference_cutoffs.find(value => value === initialCutoff) ?? scenario.reference_cutoffs[0] ?? "");
-  const [point, setPoint] = useState(matchedUrl && initialUrl.get("point") || context?.point || "");
-  const [cargo, setCargo] = useState(matchedUrl && initialUrl.get("cargo") || context?.cargo || "");
+  const [point, setPoint] = useState(matchedUrl && initialUrl.get("point") || scenario.default_point || context?.point || "");
+  const [cargo, setCargo] = useState(matchedUrl && initialUrl.get("cargo") || scenario.default_cargo || context?.cargo || "");
   const [view, setView] = useState<{ query: string; data: Snapshot }>();
   const [failed, setFailed] = useState("");
   const [retry, setRetry] = useState(0);
@@ -313,7 +314,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
           setBasinView(false);
           go("route-map");
         }}/>}
-        {section === "history" && <History snapshot={active} query={query}/>}
+        {section === "history" && <History key={active.snapshot_id} snapshot={active} query={query}/>}
         <footer className="content-footer"><details><summary>О срезе</summary>
           <p>Версия плана <code>{active.totals.plan_version ?? "не указана"}</code></p>
           <p>Идентификатор расчёта <code>{active.snapshot_id}</code></p>

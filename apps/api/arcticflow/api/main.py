@@ -1,14 +1,14 @@
 from typing import Literal
 
-from contracts.scenario import Scenario
+from contracts.scenario import PublishedScenario
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import and_, select
 from sqlalchemy.exc import OperationalError
 
 from arcticflow.api.decisions import router
 from arcticflow.db import engine
-from arcticflow.monitoring.catalog import releases, scenarios
+from arcticflow.monitoring.catalog import active_revisions, revisions, scenarios
 
 app = FastAPI(
     title="ArcticFlow",
@@ -31,19 +31,29 @@ class Health(BaseModel):
 def health() -> Health:
     try:
         with engine.connect() as connection:
-            connection.execute(select(releases.c.id).limit(1))
+            connection.execute(select(active_revisions.c.scenario_id).limit(1))
     except OperationalError as error:
         raise HTTPException(status_code=503, detail="database_unavailable") from error
     return Health()
 
 
-@app.get("/api/v1/scenarios", response_model=list[Scenario])
-def list_scenarios() -> list[Scenario]:
+@app.get("/api/v1/scenarios", response_model=list[PublishedScenario])
+def list_scenarios() -> list[PublishedScenario]:
     try:
         with engine.connect() as connection:
             rows = connection.execute(
-                select(scenarios).join(releases, scenarios.c.id == releases.c.id).order_by(scenarios.c.id)
+                select(
+                    scenarios,
+                    revisions.c.bundle["shipment"]["point"].as_string().label("default_point"),
+                    revisions.c.bundle["shipment"]["cargo"].as_string().label("default_cargo"),
+                )
+                .join(active_revisions, scenarios.c.id == active_revisions.c.scenario_id)
+                .join(revisions, and_(
+                    revisions.c.scenario_id == active_revisions.c.scenario_id,
+                    revisions.c.digest == active_revisions.c.digest,
+                ))
+                .order_by(scenarios.c.id)
             ).mappings()
-            return [Scenario.model_validate(row) for row in rows]
+            return [PublishedScenario.model_validate(row) for row in rows]
     except OperationalError as error:
         raise HTTPException(status_code=503, detail="database_unavailable") from error

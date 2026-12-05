@@ -137,6 +137,64 @@ class Shipment(Record):
     alternatives: list[Path]
 
 
+class AllocationDemand(Record):
+    shipment: Shipment
+    cargo_label: str
+    planned_kg: Mass
+
+
+class AllocationCase(Record):
+    known_at: UTC
+    resource_id: str
+    source_ref: str
+    demands: list[AllocationDemand] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def check_manifest(self):
+        for identifiers in ([d.shipment.id for d in self.demands], [d.shipment.lot for d in self.demands]):
+            if len(identifiers) != len(set(identifiers)):
+                raise ValueError("Duplicate shipment or lot in shared manifest")
+        if any(d.planned_kg > d.shipment.mass_kg for d in self.demands):
+            raise ValueError("Allocated cargo exceeds lot mass")
+        legs = self.demands[0].shipment.baseline.legs
+        if any(leg.resources != [self.resource_id] or leg.operation != "sail" for leg in legs):
+            raise ValueError("Shared voyage must use exactly its declared vessel")
+        if any(d.shipment.baseline.legs != legs for d in self.demands):
+            raise ValueError("All allocations must refer to the same voyage")
+        return self
+
+
+class AllocationLoad(Record):
+    loaded_kg: Mass
+    loaded_m3: float = Field(ge=0)
+    remaining_kg: Mass
+
+
+class AllocationRow(Record):
+    shipment_id: str
+    lot: str
+    cargo: str
+    cargo_label: str
+    priority: int = Field(ge=1)
+    requested_kg: Mass
+    baseline_kg: Mass
+    adjusted_kg: Mass
+    remaining_kg: Mass
+    reasons: list[str]
+
+
+class Allocation(Record):
+    resource_id: str
+    capacity_kg: Mass
+    capacity_m3: float = Field(ge=0)
+    period: Period
+    source_ref: str
+    protected_bookings: list[Booking]
+    baseline: AllocationLoad
+    adjusted: AllocationLoad
+    rows: list[AllocationRow]
+
+
 class HydroReading(Record):
     day: date
     known_at: UTC
@@ -173,6 +231,7 @@ class Bundle(Record):
     receipts: list[Receipt]
     resources: list[Resource]
     shipment: Shipment
+    allocation: AllocationCase | None = None
     evidence: list[Evidence]
     hydro: list[ReachSeries] = Field(default_factory=list)
     published_facts: list[PublishedFact] = Field(default_factory=list)
@@ -184,6 +243,8 @@ class Bundle(Record):
         for ids in ([r.id for r in self.resources], [p.id for p in paths]):
             if len(set(ids)) != len(ids):
                 raise ValueError("Duplicate resource or path identifier")
+        if self.allocation and self.allocation.resource_id not in {r.id for r in self.resources}:
+            raise ValueError("Shared vessel missing from fleet")
         if shipment.reserve_kg > shipment.mass_kg:
             raise ValueError("Independent reserve exceeds shipment mass")
         if any(e.kind == "historical_outcome" for e in self.evidence):
@@ -259,6 +320,8 @@ class Risk(Record):
 class Snapshot(Record):
     scenario_id: str
     snapshot_id: str
+    revision: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    allocation: Allocation | None = Field(default=None, exclude_if=lambda v: v is None)
     as_of: UTC
     point: str
     cargo: str
@@ -272,7 +335,29 @@ class Snapshot(Record):
     published_facts: list[PublishedFact] = Field(default_factory=list, exclude_if=lambda facts: not facts)
 
 
+class HydroCheck(Record):
+    segment: str
+    target_date: date
+    path_id: str
+    path_label: str
+    forecast_issued_at: UTC
+    forecast_source_ref: str
+    forecast_depth_cm: float
+    cautious_depth_cm: float | None
+    actual_depth_cm: float | None
+    actual_available_at: UTC | None
+    actual_source_ref: str | None
+    required_depth_cm: float | None
+    forecast_passable: bool | None
+    actual_passable: bool | None
+    same_condition: bool | None
+    historical_mae_cm: float | None
+    persistence_mae_cm: float | None
+    n: int = Field(ge=0)
+
+
 class Evaluation(Record):
+    hydro_checks: list[HydroCheck] = Field(default_factory=list)
     snapshot_id: str
     evidence_known: list[Evidence]
     observed: list[Evidence] = Field(default_factory=list)

@@ -2,9 +2,10 @@ from contracts.decision import Bundle, Snapshot, Totals
 from forecast.evidence import known_reports
 from forecast.river import forecast
 from logistics.risks.decision import evaluate
+from logistics.routing.allocation import allocate
 
 
-def snapshot(bundle: Bundle, as_of, point: str, cargo: str) -> Snapshot:
+def snapshot(bundle: Bundle, as_of, point: str, cargo: str, revision: str | None = None) -> Snapshot:
     if (
         bundle.known_at > as_of
         or point not in bundle.points
@@ -60,9 +61,17 @@ def snapshot(bundle: Bundle, as_of, point: str, cargo: str) -> Snapshot:
         if complete and selected
         else None
     )
+    allocation = (
+        allocate(bundle.allocation, bundle.resources, as_of, forecasts=forecasts,
+                 reports=reports, receipts=bundle.receipts)
+        if bundle.allocation and selected and complete else None
+    )
+    snapshot_id = f"{bundle.id}/{as_of.isoformat()}/{point}/{cargo}"
     return Snapshot(
         scenario_id=bundle.id,
-        snapshot_id=f"{bundle.id}/{as_of.isoformat()}/{point}/{cargo}",
+        snapshot_id=f"{snapshot_id}/{revision}" if revision else snapshot_id,
+        revision=revision,
+        allocation=allocation,
         origin_class=bundle.origin_class,
         as_of=as_of,
         point=point,
