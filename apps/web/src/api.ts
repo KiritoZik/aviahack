@@ -1,14 +1,23 @@
-export interface Scenario {
-  id: string;
-  label: string;
-  origin_class: "synthetic" | "historically_anchored";
-  reference_cutoffs: string[];
+import type { Evaluation, Scenario, Snapshot } from "./contracts";
+
+export const demoId = "demo-indigirka-coal-v1";
+
+async function get<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(path, { signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
 }
 
-export async function listScenarios(signal: AbortSignal): Promise<Scenario[]> {
-  const response = await fetch("/api/v1/scenarios", { signal });
-  if (!response.ok) {
-    throw new Error(`Scenario catalog returned HTTP ${response.status}`);
-  }
-  return response.json();
+const endpoint = (id: string, resource: string, query: string) => `/api/v1/scenarios/${encodeURIComponent(id)}/${resource}?${query}`;
+
+export function listScenarios(signal: AbortSignal) {
+  return get<Scenario[]>("/api/v1/scenarios", signal);
+}
+
+export function fetchSnapshot(id: string, query: string, signal: AbortSignal) {
+  return get<Snapshot>(endpoint(id, "snapshot", query), signal);
+}
+
+export function fetchEvaluation(id: string, query: string, signal: AbortSignal) {
+  return get<Evaluation>(endpoint(id, "evaluation", query), signal);
 }

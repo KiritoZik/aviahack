@@ -1,0 +1,715 @@
+{
+  "id": "demo-indigirka-coal-v1",
+  "origin_class": "synthetic",
+  "known_at": "2026-09-21T00:00:00Z",
+  "points": {
+    "belaya-gora": "Белая Гора",
+    "chokurdakh": "Чокурдах"
+  },
+  "cargos": {
+    "coal": "Уголь",
+    "oil": "Нефть"
+  },
+  "complete_pairs": [
+    [
+      "belaya-gora",
+      "coal"
+    ],
+    [
+      "chokurdakh",
+      "coal"
+    ],
+    [
+      "chokurdakh",
+      "oil"
+    ]
+  ],
+  "plans": [
+    {
+      "version": "demo-may",
+      "known_at": "2026-05-16T00:00:00Z",
+      "point": "belaya-gora",
+      "cargo": "coal",
+      "season_kg": 120000,
+      "schedule": {
+        "2026-09-21T00:00:00Z": 40000,
+        "2026-09-27T00:00:00Z": 80000
+      }
+    },
+    {
+      "version": "demo-nov",
+      "known_at": "2026-11-05T00:00:00Z",
+      "point": "belaya-gora",
+      "cargo": "coal",
+      "season_kg": 150000,
+      "schedule": {
+        "2026-09-21T00:00:00Z": 55000,
+        "2026-09-27T00:00:00Z": 95000
+      }
+    },
+    {
+      "version": "demo-may",
+      "known_at": "2026-05-16T00:00:00Z",
+      "point": "chokurdakh",
+      "cargo": "coal",
+      "season_kg": 24000,
+      "schedule": {
+        "2026-09-21T00:00:00Z": 12000,
+        "2026-09-27T00:00:00Z": 12000
+      }
+    },
+    {
+      "version": "demo-may",
+      "known_at": "2026-05-16T00:00:00Z",
+      "point": "chokurdakh",
+      "cargo": "oil",
+      "season_kg": 5000,
+      "schedule": {
+        "2026-09-21T00:00:00Z": 2000,
+        "2026-09-27T00:00:00Z": 3000
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "act_id": "demo-act-1",
+      "lot": "demo-coal-lot",
+      "point": "belaya-gora",
+      "cargo": "coal",
+      "kind": "final",
+      "kg": 30000,
+      "occurred_at": "2026-09-21T00:00:00Z",
+      "known_at": "2026-09-21T00:00:00Z",
+      "node": "belaya-gora"
+    },
+    {
+      "act_id": "demo-act-1",
+      "lot": "demo-coal-lot",
+      "point": "belaya-gora",
+      "cargo": "coal",
+      "kind": "final",
+      "kg": 30000,
+      "occurred_at": "2026-09-21T00:00:00Z",
+      "known_at": "2026-09-21T00:00:00Z",
+      "node": "belaya-gora"
+    },
+    {
+      "act_id": "demo-transfer",
+      "lot": "demo-coal-lot",
+      "point": "belaya-gora",
+      "cargo": "coal",
+      "kind": "transfer",
+      "kg": 40000,
+      "occurred_at": "2026-09-21T00:00:00Z",
+      "known_at": "2026-09-21T00:00:00Z",
+      "node": "chokurdakh"
+    },
+    {
+      "act_id": "demo-late",
+      "lot": "demo-coal-lot",
+      "point": "belaya-gora",
+      "cargo": "coal",
+      "kind": "final",
+      "kg": 10000,
+      "occurred_at": "2026-09-21T00:00:00Z",
+      "known_at": "2026-09-23T00:00:00Z",
+      "node": "belaya-gora"
+    },
+    {
+      "act_id": "demo-ch",
+      "lot": "demo-ch-lot",
+      "point": "chokurdakh",
+      "cargo": "coal",
+      "kind": "final",
+      "kg": 7000,
+      "occurred_at": "2026-09-21T00:00:00Z",
+      "known_at": "2026-09-21T00:00:00Z",
+      "node": "chokurdakh"
+    }
+  ],
+  "shipment": {
+    "id": "demo-coal-shipment",
+    "lot": "demo-coal-lot",
+    "point": "belaya-gora",
+    "origin": "chokurdakh",
+    "cargo": "coal",
+    "priority": 1,
+    "mass_kg": 120000,
+    "volume_m3": 150,
+    "deadline": "2026-09-27T00:00:00Z",
+    "reserve_kg": 40000,
+    "baseline": {
+      "id": "direct",
+      "label": "Исходный рейс",
+      "legs": [
+        {
+          "origin": "chokurdakh",
+          "destination": "belaya-gora",
+          "segment": "demo-main-channel",
+          "operation": "sail",
+          "mode": "river",
+          "start": "2026-09-25T00:00:00Z",
+          "end": "2026-09-26T12:00:00Z",
+          "resources": [
+            "demo-direct"
+          ],
+          "window": {
+            "start": "2026-09-20T00:00:00Z",
+            "end": "2026-09-28T00:00:00Z"
+          },
+          "depth_m": 1.8,
+          "draft_m": 1.4,
+          "margin_m": 0.2,
+          "bans": [],
+          "transfer_kg_h": null
+        }
+      ],
+      "rate_rub_kg": 2,
+      "exposure": 2,
+      "mobilize_h": 0
+    },
+    "alternatives": [
+      {
+        "id": "lighter",
+        "label": "Баржа с буксиром",
+        "legs": [
+          {
+            "origin": "chokurdakh",
+            "destination": "demo-transfer",
+            "segment": "demo-feeder",
+            "operation": "sail",
+            "mode": "river",
+            "start": "2026-09-24T00:00:00Z",
+            "end": "2026-09-24T12:00:00Z",
+            "resources": [
+              "demo-feeder"
+            ],
+            "window": {
+              "start": "2026-09-20T00:00:00Z",
+              "end": "2026-09-28T00:00:00Z"
+            },
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": null
+          },
+          {
+            "origin": "demo-transfer",
+            "destination": "demo-transfer",
+            "segment": "demo-berth",
+            "operation": "transfer",
+            "mode": "river",
+            "start": "2026-09-24T12:00:00Z",
+            "end": "2026-09-24T16:00:00Z",
+            "resources": [
+              "demo-crane"
+            ],
+            "window": {
+              "start": "2026-09-20T00:00:00Z",
+              "end": "2026-09-28T00:00:00Z"
+            },
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": 12000
+          },
+          {
+            "origin": "demo-transfer",
+            "destination": "belaya-gora",
+            "segment": "demo-shallow",
+            "operation": "sail",
+            "mode": "river",
+            "start": "2026-09-24T18:00:00Z",
+            "end": "2026-09-26T00:00:00Z",
+            "resources": [
+              "demo-barge",
+              "demo-tug"
+            ],
+            "window": {
+              "start": "2026-09-20T00:00:00Z",
+              "end": "2026-09-28T00:00:00Z"
+            },
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ],
+        "rate_rub_kg": 5,
+        "exposure": 1,
+        "mobilize_h": 24
+      },
+      {
+        "id": "compact",
+        "label": "Малый трюм",
+        "legs": [
+          {
+            "origin": "chokurdakh",
+            "destination": "demo-transfer",
+            "segment": "demo-feeder",
+            "operation": "sail",
+            "mode": "river",
+            "start": "2026-09-24T00:00:00Z",
+            "end": "2026-09-24T12:00:00Z",
+            "resources": [
+              "demo-feeder"
+            ],
+            "window": {
+              "start": "2026-09-20T00:00:00Z",
+              "end": "2026-09-28T00:00:00Z"
+            },
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": null
+          },
+          {
+            "origin": "demo-transfer",
+            "destination": "demo-transfer",
+            "segment": "demo-berth",
+            "operation": "transfer",
+            "mode": "river",
+            "start": "2026-09-24T12:00:00Z",
+            "end": "2026-09-24T16:00:00Z",
+            "resources": [
+              "demo-crane"
+            ],
+            "window": {
+              "start": "2026-09-20T00:00:00Z",
+              "end": "2026-09-28T00:00:00Z"
+            },
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": 12000
+          },
+          {
+            "origin": "demo-transfer",
+            "destination": "belaya-gora",
+            "segment": "demo-shallow",
+            "operation": "sail",
+            "mode": "river",
+            "start": "2026-09-24T18:00:00Z",
+            "end": "2026-09-26T00:00:00Z",
+            "resources": [
+              "demo-compact",
+              "demo-tug"
+            ],
+            "window": {
+              "start": "2026-09-20T00:00:00Z",
+              "end": "2026-09-28T00:00:00Z"
+            },
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ],
+        "rate_rub_kg": 3,
+        "exposure": 2,
+        "mobilize_h": 24
+      },
+      {
+        "id": "busy",
+        "label": "Резервная баржа",
+        "legs": [
+          {
+            "origin": "chokurdakh",
+            "destination": "demo-transfer",
+            "segment": "demo-feeder",
+            "operation": "sail",
+            "mode": "river",
+            "start": "2026-09-24T00:00:00Z",
+            "end": "2026-09-24T12:00:00Z",
+            "resources": [
+              "demo-feeder"
+            ],
+            "window": {
+              "start": "2026-09-20T00:00:00Z",
+              "end": "2026-09-28T00:00:00Z"
+            },
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": null
+          },
+          {
+            "origin": "demo-transfer",
+            "destination": "demo-transfer",
+            "segment": "demo-berth",
+            "operation": "transfer",
+            "mode": "river",
+            "start": "2026-09-24T12:00:00Z",
+            "end": "2026-09-24T16:00:00Z",
+            "resources": [
+              "demo-crane"
+            ],
+            "window": {
+              "start": "2026-09-20T00:00:00Z",
+              "end": "2026-09-28T00:00:00Z"
+            },
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": 12000
+          },
+          {
+            "origin": "demo-transfer",
+            "destination": "belaya-gora",
+            "segment": "demo-shallow",
+            "operation": "sail",
+            "mode": "river",
+            "start": "2026-09-24T18:00:00Z",
+            "end": "2026-09-26T00:00:00Z",
+            "resources": [
+              "demo-busy",
+              "demo-tug"
+            ],
+            "window": {
+              "start": "2026-09-20T00:00:00Z",
+              "end": "2026-09-28T00:00:00Z"
+            },
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ],
+        "rate_rub_kg": 2,
+        "exposure": 2,
+        "mobilize_h": 24
+      },
+      {
+        "id": "unsurveyed",
+        "label": "Запасная протока",
+        "legs": [
+          {
+            "origin": "chokurdakh",
+            "destination": "demo-transfer",
+            "segment": "demo-feeder",
+            "operation": "sail",
+            "mode": "river",
+            "start": "2026-09-24T00:00:00Z",
+            "end": "2026-09-24T12:00:00Z",
+            "resources": [
+              "demo-feeder"
+            ],
+            "window": {
+              "start": "2026-09-20T00:00:00Z",
+              "end": "2026-09-28T00:00:00Z"
+            },
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": null
+          },
+          {
+            "origin": "demo-transfer",
+            "destination": "demo-transfer",
+            "segment": "demo-berth",
+            "operation": "transfer",
+            "mode": "river",
+            "start": "2026-09-24T12:00:00Z",
+            "end": "2026-09-24T16:00:00Z",
+            "resources": [
+              "demo-crane"
+            ],
+            "window": {
+              "start": "2026-09-20T00:00:00Z",
+              "end": "2026-09-28T00:00:00Z"
+            },
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": 12000
+          },
+          {
+            "origin": "demo-transfer",
+            "destination": "belaya-gora",
+            "segment": "demo-unsurveyed",
+            "operation": "sail",
+            "mode": "river",
+            "start": "2026-09-24T18:00:00Z",
+            "end": "2026-09-26T00:00:00Z",
+            "resources": [
+              "demo-barge",
+              "demo-tug"
+            ],
+            "window": {
+              "start": "2026-09-20T00:00:00Z",
+              "end": "2026-09-28T00:00:00Z"
+            },
+            "depth_m": null,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ],
+        "rate_rub_kg": 2,
+        "exposure": 2,
+        "mobilize_h": 24
+      },
+      {
+        "id": "winter",
+        "label": "Зимник",
+        "legs": [
+          {
+            "origin": "chokurdakh",
+            "destination": "belaya-gora",
+            "segment": "demo-winter",
+            "operation": "sail",
+            "mode": "road",
+            "start": "2026-09-24T00:00:00Z",
+            "end": "2026-09-25T00:00:00Z",
+            "resources": [
+              "demo-winter"
+            ],
+            "window": null,
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ],
+        "rate_rub_kg": 6,
+        "exposure": 3,
+        "mobilize_h": 24
+      },
+      {
+        "id": "air",
+        "label": "Авиация",
+        "legs": [
+          {
+            "origin": "chokurdakh",
+            "destination": "belaya-gora",
+            "segment": "demo-air",
+            "operation": "sail",
+            "mode": "air",
+            "start": "2026-09-24T00:00:00Z",
+            "end": "2026-09-25T00:00:00Z",
+            "resources": [
+              "demo-air"
+            ],
+            "window": null,
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ],
+        "rate_rub_kg": 6,
+        "exposure": 3,
+        "mobilize_h": 24
+      },
+      {
+        "id": "sea",
+        "label": "Морское плечо",
+        "legs": [
+          {
+            "origin": "chokurdakh",
+            "destination": "belaya-gora",
+            "segment": "demo-sea",
+            "operation": "sail",
+            "mode": "sea",
+            "start": "2026-09-24T00:00:00Z",
+            "end": "2026-09-25T00:00:00Z",
+            "resources": [
+              "demo-sea"
+            ],
+            "window": null,
+            "depth_m": 1.8,
+            "draft_m": 1.4,
+            "margin_m": 0.2,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ],
+        "rate_rub_kg": 6,
+        "exposure": 3,
+        "mobilize_h": 24
+      }
+    ]
+  },
+  "resources": [
+    {
+      "id": "demo-direct",
+      "node": "chokurdakh",
+      "carrier": "demo-east",
+      "available": {
+        "start": "2026-09-20T00:00:00Z",
+        "end": "2026-09-28T00:00:00Z"
+      },
+      "approach_to": "chokurdakh",
+      "approach_h": 2,
+      "cargoes": [
+        "coal"
+      ],
+      "capacity_kg": 50000,
+      "capacity_m3": 80,
+      "bookings": []
+    },
+    {
+      "id": "demo-feeder",
+      "node": "chokurdakh",
+      "carrier": "demo-east",
+      "available": {
+        "start": "2026-09-20T00:00:00Z",
+        "end": "2026-09-28T00:00:00Z"
+      },
+      "approach_to": "chokurdakh",
+      "approach_h": 2,
+      "cargoes": [
+        "coal"
+      ],
+      "capacity_kg": 45000,
+      "capacity_m3": 70,
+      "bookings": []
+    },
+    {
+      "id": "demo-crane",
+      "node": "demo-transfer",
+      "carrier": "demo-east",
+      "available": {
+        "start": "2026-09-20T00:00:00Z",
+        "end": "2026-09-28T00:00:00Z"
+      },
+      "approach_to": "demo-transfer",
+      "approach_h": 2,
+      "cargoes": [
+        "coal"
+      ],
+      "capacity_kg": 60000,
+      "capacity_m3": 100,
+      "bookings": []
+    },
+    {
+      "id": "demo-barge",
+      "node": "demo-transfer",
+      "carrier": "demo-east",
+      "available": {
+        "start": "2026-09-20T00:00:00Z",
+        "end": "2026-09-28T00:00:00Z"
+      },
+      "approach_to": "demo-transfer",
+      "approach_h": 2,
+      "cargoes": [
+        "coal"
+      ],
+      "capacity_kg": 50000,
+      "capacity_m3": 65,
+      "bookings": [],
+      "requires": [
+        "demo-tug"
+      ]
+    },
+    {
+      "id": "demo-tug",
+      "node": "demo-transfer",
+      "carrier": "demo-north",
+      "available": {
+        "start": "2026-09-20T00:00:00Z",
+        "end": "2026-09-28T00:00:00Z"
+      },
+      "approach_to": "demo-transfer",
+      "approach_h": 2,
+      "cargoes": [
+        "coal"
+      ],
+      "capacity_kg": 50000,
+      "capacity_m3": 65,
+      "bookings": []
+    },
+    {
+      "id": "demo-compact",
+      "node": "demo-transfer",
+      "carrier": "demo-east",
+      "available": {
+        "start": "2026-09-20T00:00:00Z",
+        "end": "2026-09-28T00:00:00Z"
+      },
+      "approach_to": "demo-transfer",
+      "approach_h": 2,
+      "cargoes": [
+        "coal"
+      ],
+      "capacity_kg": 50000,
+      "capacity_m3": 45,
+      "bookings": [],
+      "requires": [
+        "demo-tug"
+      ]
+    },
+    {
+      "id": "demo-busy",
+      "node": "demo-transfer",
+      "carrier": "demo-east",
+      "available": {
+        "start": "2026-09-20T00:00:00Z",
+        "end": "2026-09-28T00:00:00Z"
+      },
+      "approach_to": "demo-transfer",
+      "approach_h": 2,
+      "cargoes": [
+        "coal"
+      ],
+      "capacity_kg": 60000,
+      "capacity_m3": 80,
+      "bookings": [
+        {
+          "start": "2026-09-24T18:00:00Z",
+          "end": "2026-09-25T01:00:00Z",
+          "shipment_id": "demo-other"
+        }
+      ],
+      "requires": [
+        "demo-tug"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "observation",
+      "segment": "Чокурдах — Белая Гора",
+      "measure": "Условия движения",
+      "unit": "категория",
+      "value": "Снижение уровня осложнило движение",
+      "issued_at": "2026-09-15T00:00:00Z",
+      "known_at": "2026-09-16T00:00:00Z",
+      "period": {
+        "start": "2026-09-15T00:00:00Z",
+        "end": "2026-09-16T00:00:00Z"
+      },
+      "source_ref": "https://gtrksakha.ru/news/2026/09/15/premer-yakutii-kirill-bychkov-provyol-soveshanie-po-hodu-severnogo-zavoza-v-rajony-indigirskoj-gruppy/",
+      "quality": "Дневная точность публикации. Доступность принята с начала следующих суток UTC."
+    },
+    {
+      "kind": "forecast",
+      "segment": "Усть-Мома — Белая Гора",
+      "measure": "Первые плавучие формы льда",
+      "unit": "интервал дат",
+      "value": "4–8 октября",
+      "issued_at": "2026-09-21T00:00:00Z",
+      "known_at": "2026-09-22T00:00:00Z",
+      "period": {
+        "start": "2026-10-04T00:00:00Z",
+        "end": "2026-10-09T00:00:00Z"
+      },
+      "source_ref": "https://14.mchs.gov.ru/deyatelnost/press-centr/operativnaya-informaciya/prognozy/5829763",
+      "quality": "Дневная точность публикации. Доступность принята с начала следующих суток UTC."
+    }
+  ]
+}
