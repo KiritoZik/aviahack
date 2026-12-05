@@ -1,0 +1,539 @@
+{
+  "inputs_sha256": {
+    "data/synthetic/yana-food-v2.json": "5ac176f12a5401a1fa1c56bb368ea1faaa3b72fb2bf9b17a29271df5c9d0986a",
+    "data/synthetic/demo-indigirka-coal-v1.json": "efc315bd4fbb3f3eee93a931f56431e0b9931faa4b4cde96cc197a63741bb05c",
+    "data/synthetic/yana-food-v2.outcomes.json": "cd0cd4067e6e2ce0088592251d22430f799878834941e84623189e405bde6d75"
+  },
+  "forecast_code_sha256": {
+    "river.py": "ebcb216fd049202f283b096e36e2fba2ad858c480f029aa0002ebb02e0080cee",
+    "stations.py": "99a0e03685c16a2744caaec5684b028380e8965a6a348e7176c60389a561011b"
+  },
+  "series": [
+    {
+      "series": "yana-level",
+      "label": "Яна · уровень Усть-Куйги",
+      "quantity": "level_cm",
+      "operational_observations": 118,
+      "observation_start": "2026-05-27",
+      "observation_end": "2026-09-24",
+      "local_utc_offset_hours": 10.0,
+      "missing_values_in_export": 2,
+      "missing_calendar_days": 1,
+      "held_out_labels_after_export": 0,
+      "forecast_cutoffs_checked": 118,
+      "unscored_origin_counts": {
+        "1": 4,
+        "3": 6,
+        "5": 8
+      }
+    },
+    {
+      "series": "yana-depth",
+      "label": "Яна · глубина № 1399",
+      "quantity": "depth_cm",
+      "operational_observations": 55,
+      "observation_start": "2026-06-13",
+      "observation_end": "2026-09-24",
+      "local_utc_offset_hours": 10.0,
+      "missing_values_in_export": 65,
+      "missing_calendar_days": 1,
+      "held_out_labels_after_export": 4,
+      "forecast_cutoffs_checked": 55,
+      "unscored_origin_counts": {
+        "1": 4,
+        "3": 7,
+        "5": 12
+      }
+    },
+    {
+      "series": "belaya-gora",
+      "label": "Индигирка · уровень Белая Гора",
+      "quantity": "level_cm",
+      "operational_observations": 137,
+      "observation_start": "2026-05-27",
+      "observation_end": "2026-10-11",
+      "local_utc_offset_hours": 11.0,
+      "missing_values_in_export": 0,
+      "missing_calendar_days": 1,
+      "held_out_labels_after_export": 0,
+      "forecast_cutoffs_checked": 137,
+      "unscored_origin_counts": {
+        "1": 2,
+        "3": 4,
+        "5": 6
+      }
+    },
+    {
+      "series": "chokurdakh",
+      "label": "Индигирка · уровень Чокурдах",
+      "quantity": "level_cm",
+      "operational_observations": 137,
+      "observation_start": "2026-05-27",
+      "observation_end": "2026-10-11",
+      "local_utc_offset_hours": 11.0,
+      "missing_values_in_export": 0,
+      "missing_calendar_days": 1,
+      "held_out_labels_after_export": 0,
+      "forecast_cutoffs_checked": 137,
+      "unscored_origin_counts": {
+        "1": 2,
+        "3": 4,
+        "5": 6
+      }
+    }
+  ],
+  "metrics": {
+    "belaya-gora": {
+      "1": {
+        "n": 135,
+        "target_start": "2026-05-28",
+        "target_end": "2026-10-11",
+        "estimators": {
+          "live_model": {
+            "mae_cm": 16.2,
+            "rmse_cm": 32.865,
+            "bias_cm": -2.9985
+          },
+          "persistence": {
+            "mae_cm": 19.363,
+            "rmse_cm": 34.5236,
+            "bias_cm": 0.1926
+          },
+          "fixed_half_trend": {
+            "mae_cm": 15.1793,
+            "rmse_cm": 30.6765,
+            "bias_cm": -0.5526
+          }
+        },
+        "mae_gain_pct": 16.34
+      },
+      "3": {
+        "n": 133,
+        "target_start": "2026-05-30",
+        "target_end": "2026-10-11",
+        "estimators": {
+          "live_model": {
+            "mae_cm": 46.2068,
+            "rmse_cm": 80.1686,
+            "bias_cm": 0.0414
+          },
+          "persistence": {
+            "mae_cm": 51.0526,
+            "rmse_cm": 83.2573,
+            "bias_cm": 5.3534
+          },
+          "fixed_half_trend": {
+            "mae_cm": 43.6654,
+            "rmse_cm": 77.4347,
+            "bias_cm": 3.4248
+          }
+        },
+        "mae_gain_pct": 9.49
+      },
+      "5": {
+        "n": 131,
+        "target_start": "2026-06-01",
+        "target_end": "2026-10-11",
+        "estimators": {
+          "live_model": {
+            "mae_cm": 72.971,
+            "rmse_cm": 111.4688,
+            "bias_cm": 9.1435
+          },
+          "persistence": {
+            "mae_cm": 76.626,
+            "rmse_cm": 114.1626,
+            "bias_cm": 14.9924
+          },
+          "fixed_half_trend": {
+            "mae_cm": 74.716,
+            "rmse_cm": 113.8124,
+            "bias_cm": 12.1389
+          }
+        },
+        "mae_gain_pct": 4.77
+      }
+    },
+    "chokurdakh": {
+      "1": {
+        "n": 135,
+        "target_start": "2026-05-28",
+        "target_end": "2026-10-11",
+        "estimators": {
+          "live_model": {
+            "mae_cm": 10.9741,
+            "rmse_cm": 25.8043,
+            "bias_cm": -1.3193
+          },
+          "persistence": {
+            "mae_cm": 11.6148,
+            "rmse_cm": 26.448,
+            "bias_cm": -0.4296
+          },
+          "fixed_half_trend": {
+            "mae_cm": 9.2659,
+            "rmse_cm": 21.5774,
+            "bias_cm": -0.1607
+          }
+        },
+        "mae_gain_pct": 5.52
+      },
+      "3": {
+        "n": 133,
+        "target_start": "2026-05-30",
+        "target_end": "2026-10-11",
+        "estimators": {
+          "live_model": {
+            "mae_cm": 31.5602,
+            "rmse_cm": 70.1591,
+            "bias_cm": -3.3797
+          },
+          "persistence": {
+            "mae_cm": 31.5038,
+            "rmse_cm": 69.3051,
+            "bias_cm": -1.3985
+          },
+          "fixed_half_trend": {
+            "mae_cm": 25.7632,
+            "rmse_cm": 58.2724,
+            "bias_cm": -0.297
+          }
+        },
+        "mae_gain_pct": -0.18
+      },
+      "5": {
+        "n": 131,
+        "target_start": "2026-06-01",
+        "target_end": "2026-10-11",
+        "estimators": {
+          "live_model": {
+            "mae_cm": 44.2069,
+            "rmse_cm": 102.0163,
+            "bias_cm": -5.0695
+          },
+          "persistence": {
+            "mae_cm": 47.2061,
+            "rmse_cm": 103.6261,
+            "bias_cm": 0.1069
+          },
+          "fixed_half_trend": {
+            "mae_cm": 42.3435,
+            "rmse_cm": 93.2845,
+            "bias_cm": 2.4214
+          }
+        },
+        "mae_gain_pct": 6.35
+      }
+    },
+    "yana-depth": {
+      "1": {
+        "n": 51,
+        "target_start": "2026-06-14",
+        "target_end": "2026-09-25",
+        "estimators": {
+          "live_model": {
+            "mae_cm": 11.3569,
+            "rmse_cm": 16.5007,
+            "bias_cm": 2.5608
+          },
+          "persistence": {
+            "mae_cm": 11.4706,
+            "rmse_cm": 16.5535,
+            "bias_cm": 3.4314
+          },
+          "fixed_half_trend": {
+            "mae_cm": 11.6471,
+            "rmse_cm": 16.8038,
+            "bias_cm": -2.4902
+          }
+        },
+        "mae_gain_pct": 0.99,
+        "depth_safety": {
+          "center_overestimates": 29,
+          "center_overestimates_gt_10_cm": 11,
+          "lower_n": 43,
+          "lower_covered": 34,
+          "thresholds_cm": {
+            "175": {
+              "center": {
+                "false_clearances": 1,
+                "predicted_clearances": 44,
+                "scored": 51
+              },
+              "cautious": {
+                "false_clearances": 1,
+                "predicted_clearances": 35,
+                "scored": 43
+              }
+            },
+            "120": {
+              "center": {
+                "false_clearances": 1,
+                "predicted_clearances": 51,
+                "scored": 51
+              },
+              "cautious": {
+                "false_clearances": 1,
+                "predicted_clearances": 43,
+                "scored": 43
+              }
+            }
+          }
+        }
+      },
+      "3": {
+        "n": 48,
+        "target_start": "2026-06-16",
+        "target_end": "2026-09-27",
+        "estimators": {
+          "live_model": {
+            "mae_cm": 27.2646,
+            "rmse_cm": 33.3716,
+            "bias_cm": 9.6063
+          },
+          "persistence": {
+            "mae_cm": 28.4375,
+            "rmse_cm": 34.2859,
+            "bias_cm": 10.9375
+          },
+          "fixed_half_trend": {
+            "mae_cm": 29.2292,
+            "rmse_cm": 38.1816,
+            "bias_cm": -5.7917
+          }
+        },
+        "mae_gain_pct": 4.12,
+        "depth_safety": {
+          "center_overestimates": 29,
+          "center_overestimates_gt_10_cm": 26,
+          "lower_n": 40,
+          "lower_covered": 29,
+          "thresholds_cm": {
+            "175": {
+              "center": {
+                "false_clearances": 2,
+                "predicted_clearances": 40,
+                "scored": 48
+              },
+              "cautious": {
+                "false_clearances": 0,
+                "predicted_clearances": 26,
+                "scored": 40
+              }
+            },
+            "120": {
+              "center": {
+                "false_clearances": 3,
+                "predicted_clearances": 48,
+                "scored": 48
+              },
+              "cautious": {
+                "false_clearances": 0,
+                "predicted_clearances": 35,
+                "scored": 40
+              }
+            }
+          }
+        }
+      },
+      "5": {
+        "n": 43,
+        "target_start": "2026-06-18",
+        "target_end": "2026-09-28",
+        "estimators": {
+          "live_model": {
+            "mae_cm": 39.6512,
+            "rmse_cm": 46.4495,
+            "bias_cm": 19.6512
+          },
+          "persistence": {
+            "mae_cm": 39.6512,
+            "rmse_cm": 46.4495,
+            "bias_cm": 19.6512
+          },
+          "fixed_half_trend": {
+            "mae_cm": 42.6884,
+            "rmse_cm": 54.0803,
+            "bias_cm": -4.4419
+          }
+        },
+        "mae_gain_pct": 0.0,
+        "depth_safety": {
+          "center_overestimates": 29,
+          "center_overestimates_gt_10_cm": 24,
+          "lower_n": 31,
+          "lower_covered": 22,
+          "thresholds_cm": {
+            "175": {
+              "center": {
+                "false_clearances": 6,
+                "predicted_clearances": 38,
+                "scored": 43
+              },
+              "cautious": {
+                "false_clearances": 1,
+                "predicted_clearances": 13,
+                "scored": 31
+              }
+            },
+            "120": {
+              "center": {
+                "false_clearances": 4,
+                "predicted_clearances": 43,
+                "scored": 43
+              },
+              "cautious": {
+                "false_clearances": 0,
+                "predicted_clearances": 25,
+                "scored": 31
+              }
+            }
+          }
+        }
+      }
+    },
+    "yana-level": {
+      "1": {
+        "n": 114,
+        "target_start": "2026-05-28",
+        "target_end": "2026-09-24",
+        "estimators": {
+          "live_model": {
+            "mae_cm": 26.7482,
+            "rmse_cm": 39.0838,
+            "bias_cm": 3.5061
+          },
+          "persistence": {
+            "mae_cm": 28.0789,
+            "rmse_cm": 39.0657,
+            "bias_cm": 3.3947
+          },
+          "fixed_half_trend": {
+            "mae_cm": 26.1816,
+            "rmse_cm": 38.4695,
+            "bias_cm": 1.7658
+          }
+        },
+        "mae_gain_pct": 4.74
+      },
+      "3": {
+        "n": 112,
+        "target_start": "2026-05-30",
+        "target_end": "2026-09-24",
+        "estimators": {
+          "live_model": {
+            "mae_cm": 68.7536,
+            "rmse_cm": 88.7051,
+            "bias_cm": 13.6464
+          },
+          "persistence": {
+            "mae_cm": 68.0268,
+            "rmse_cm": 86.7384,
+            "bias_cm": 12.1696
+          },
+          "fixed_half_trend": {
+            "mae_cm": 65.4688,
+            "rmse_cm": 89.4771,
+            "bias_cm": 7.3348
+          }
+        },
+        "mae_gain_pct": -1.07
+      },
+      "5": {
+        "n": 110,
+        "target_start": "2026-06-01",
+        "target_end": "2026-09-24",
+        "estimators": {
+          "live_model": {
+            "mae_cm": 100.7691,
+            "rmse_cm": 124.3369,
+            "bias_cm": 13.5782
+          },
+          "persistence": {
+            "mae_cm": 99.0636,
+            "rmse_cm": 119.1886,
+            "bias_cm": 20.9
+          },
+          "fixed_half_trend": {
+            "mae_cm": 101.5373,
+            "rmse_cm": 127.2014,
+            "bias_cm": 12.2973
+          }
+        },
+        "mae_gain_pct": -1.72
+      }
+    }
+  },
+  "control_profile": {
+    "as_of": "2026-09-22T00:00:00+00:00",
+    "thresholds_cm": {
+      "yana-main": 175.0,
+      "yana-shallow": 120.0
+    },
+    "days": [
+      {
+        "target": "2026-09-22",
+        "model_cm": 157.6,
+        "trend_weight": 0.25,
+        "calibration_count": 47,
+        "lower_cm": 147.6,
+        "actual_cm": 160.0,
+        "actual_known_at": "2026-09-23T00:00:00+00:00"
+      },
+      {
+        "target": "2026-09-23",
+        "model_cm": 155.2,
+        "trend_weight": 0.25,
+        "calibration_count": 44,
+        "lower_cm": 135.2,
+        "actual_cm": 155.0,
+        "actual_known_at": "2026-09-24T00:00:00+00:00"
+      },
+      {
+        "target": "2026-09-24",
+        "model_cm": 152.8,
+        "trend_weight": 0.25,
+        "calibration_count": 42,
+        "lower_cm": 112.8,
+        "actual_cm": 135.0,
+        "actual_known_at": "2026-09-25T00:00:00+00:00"
+      },
+      {
+        "target": "2026-09-25",
+        "model_cm": 160.0,
+        "trend_weight": 0.0,
+        "calibration_count": 39,
+        "lower_cm": 110.0,
+        "actual_cm": 105.0,
+        "actual_known_at": "2026-09-26T00:00:00+00:00"
+      },
+      {
+        "target": "2026-09-26",
+        "model_cm": 160.0,
+        "trend_weight": 0.0,
+        "calibration_count": 36,
+        "lower_cm": 100.0,
+        "actual_cm": 105.0,
+        "actual_known_at": "2026-09-27T00:00:00+00:00"
+      },
+      {
+        "target": "2026-09-27",
+        "model_cm": 160.0,
+        "trend_weight": 0.0,
+        "calibration_count": 33,
+        "lower_cm": 90.0,
+        "actual_cm": 105.0,
+        "actual_known_at": "2026-09-28T00:00:00+00:00"
+      },
+      {
+        "target": "2026-09-28",
+        "model_cm": 160.0,
+        "trend_weight": 0.0,
+        "calibration_count": 31,
+        "lower_cm": 80.0,
+        "actual_cm": 100.0,
+        "actual_known_at": "2026-09-29T00:00:00+00:00"
+      }
+    ]
+  }
+}

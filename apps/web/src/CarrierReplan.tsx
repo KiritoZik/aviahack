@@ -255,8 +255,11 @@ function Comparison({ result, plan, lot, onLot, onStrategy, canChoose }: {
           <div><dt>Срез расчёта</dt><dd>{displayTime(result.preview.as_of)}</dd></div>
         </dl>}
         {event && <p className="carrier-replan-context"><SourceLink source={event.source_ref} label="Источник промера"/>{event.received_at && <> · Запись в журнале {displayTime(event.received_at)}</>}</p>}
+        {trips.some(trip => trip.max_kg !== null) && <p className="carrier-replan-context">
+          Предел пути по массе указан до учёта грузового объёма и распределения партий.
+        </p>}
         {trips.map(trip => <div className="carrier-replan-limit" key={trip.path_id}>
-          <p><strong>{trip.label}</strong> · {trip.max_kg === null ? "Грузоподъёмность неизвестна" : `Доступно ${tonnes(trip.max_kg)}`}</p>
+          <p><strong>{trip.label}</strong> · {trip.max_kg === null ? "Предел пути по массе неизвестен" : `Предел пути по массе ${tonnes(trip.max_kg)}`}</p>
           <ul className="carrier-replan-reasons">{trip.reasons.map((reason, index) => <li key={`${reason}-${index}`}>{reason}</li>)}</ul>
           {trip.event_source_ref && <SourceLink source={trip.event_source_ref}/>}
           {Boolean(trip.leg_limits?.length) && <LegLimits limits={trip.leg_limits ?? []}/>}

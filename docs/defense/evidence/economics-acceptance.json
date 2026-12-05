@@ -1,0 +1,158 @@
+{
+  "frozen": {
+    "snapshot_id": "snapshot-e126006a079fbef2e665fb857b5705ba74c6df92dc25372c326044b25990d77e",
+    "as_of": "2026-09-22T03:30:00Z",
+    "known_mass": [
+      {
+        "lot_id": "yana-food-lot-v1",
+        "point": "ust-kuyga",
+        "cargo": "food",
+        "obligation_kg": 8000,
+        "accepted_kg": 0,
+        "remaining_kg": 8000,
+        "locations_kg": {
+          "severny": 8000
+        }
+      },
+      {
+        "lot_id": "yana-municipal-equipment-lot-v1",
+        "point": "ust-kuyga",
+        "cargo": "municipal-equipment",
+        "obligation_kg": 4000,
+        "accepted_kg": 0,
+        "remaining_kg": 4000,
+        "locations_kg": {
+          "severny": 4000
+        }
+      },
+      {
+        "lot_id": "yana-household-goods-lot-v1",
+        "point": "ust-kuyga",
+        "cargo": "household-goods",
+        "obligation_kg": 3000,
+        "accepted_kg": 0,
+        "remaining_kg": 3000,
+        "locations_kg": {
+          "severny": 3000
+        }
+      }
+    ]
+  },
+  "before_availability": {
+    "snapshot_id": "yana-food-v2/2026-09-24T06:09:59+00:00/ust-kuyga/food/ee53d0ececd017040634aab61d6ea68faaf6c83acaa0dd5ac108086c93e39113/2bca33c78fae811f15d96cf82b7176dc92d3fad19910b7460e4e793c361afe91",
+    "as_of": "2026-09-24T06:09:59Z",
+    "known_mass": [
+      {
+        "lot_id": "yana-food-lot-v1",
+        "point": "ust-kuyga",
+        "cargo": "food",
+        "obligation_kg": 8000,
+        "accepted_kg": 0,
+        "remaining_kg": 8000,
+        "locations_kg": {
+          "severny": 8000
+        }
+      },
+      {
+        "lot_id": "yana-municipal-equipment-lot-v1",
+        "point": "ust-kuyga",
+        "cargo": "municipal-equipment",
+        "obligation_kg": 4000,
+        "accepted_kg": 0,
+        "remaining_kg": 4000,
+        "locations_kg": {
+          "severny": 4000
+        }
+      },
+      {
+        "lot_id": "yana-household-goods-lot-v1",
+        "point": "ust-kuyga",
+        "cargo": "household-goods",
+        "obligation_kg": 3000,
+        "accepted_kg": 0,
+        "remaining_kg": 3000,
+        "locations_kg": {
+          "severny": 3000
+        }
+      }
+    ]
+  },
+  "after_availability": {
+    "snapshot_id": "yana-food-v2/2026-09-24T06:10:00+00:00/ust-kuyga/food/ee53d0ececd017040634aab61d6ea68faaf6c83acaa0dd5ac108086c93e39113/f4429fd85232e7295a044029567235bf34f4243ff855f2dba2b04cef3c6a594a",
+    "as_of": "2026-09-24T06:10:00Z",
+    "known_mass": [
+      {
+        "lot_id": "yana-food-lot-v1",
+        "point": "ust-kuyga",
+        "cargo": "food",
+        "obligation_kg": 8000,
+        "accepted_kg": 2000,
+        "remaining_kg": 6000,
+        "locations_kg": {
+          "severny": 6000
+        }
+      },
+      {
+        "lot_id": "yana-municipal-equipment-lot-v1",
+        "point": "ust-kuyga",
+        "cargo": "municipal-equipment",
+        "obligation_kg": 4000,
+        "accepted_kg": 0,
+        "remaining_kg": 4000,
+        "locations_kg": {
+          "severny": 4000
+        }
+      },
+      {
+        "lot_id": "yana-household-goods-lot-v1",
+        "point": "ust-kuyga",
+        "cargo": "household-goods",
+        "obligation_kg": 3000,
+        "accepted_kg": 0,
+        "remaining_kg": 3000,
+        "locations_kg": {
+          "severny": 3000
+        }
+      }
+    ]
+  },
+  "after_second_act": {
+    "snapshot_id": "yana-food-v2/2026-09-24T06:20:00+00:00/ust-kuyga/food/ee53d0ececd017040634aab61d6ea68faaf6c83acaa0dd5ac108086c93e39113/1411291fa67085c8036eec99c8872964ed4299a8bcbe64a65068e93f9e485f9e",
+    "as_of": "2026-09-24T06:20:00Z",
+    "known_mass": [
+      {
+        "lot_id": "yana-food-lot-v1",
+        "point": "ust-kuyga",
+        "cargo": "food",
+        "obligation_kg": 8000,
+        "accepted_kg": 4000,
+        "remaining_kg": 4000,
+        "locations_kg": {
+          "severny": 4000
+        }
+      },
+      {
+        "lot_id": "yana-municipal-equipment-lot-v1",
+        "point": "ust-kuyga",
+        "cargo": "municipal-equipment",
+        "obligation_kg": 4000,
+        "accepted_kg": 0,
+        "remaining_kg": 4000,
+        "locations_kg": {
+          "severny": 4000
+        }
+      },
+      {
+        "lot_id": "yana-household-goods-lot-v1",
+        "point": "ust-kuyga",
+        "cargo": "household-goods",
+        "obligation_kg": 3000,
+        "accepted_kg": 0,
+        "remaining_kg": 3000,
+        "locations_kg": {
+          "severny": 3000
+        }
+      }
+    ]
+  }
+}

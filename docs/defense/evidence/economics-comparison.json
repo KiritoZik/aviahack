@@ -1,0 +1,4195 @@
+{
+  "revision": "db9249ed12d4a6150072d28b9f890e21edc412b7",
+  "input_sha256": {
+    "data/synthetic/yana-food-v2.json": "5ac176f12a5401a1fa1c56bb368ea1faaa3b72fb2bf9b17a29271df5c9d0986a",
+    "data/synthetic/yana-food-v2.allocation.json": "87dbf0c323328665f7b22c6bc36211c6265eb9d044abf56f523c9a8fa8887381",
+    "data/synthetic/carrier/yana-food-v2.json": "0809c8506d4c56e9035bd1665e45aaed6bbd7b3f1cf0813a4565ed4f436b9cfb",
+    "data/synthetic/demo-indigirka-coal-v1.json": "efc315bd4fbb3f3eee93a931f56431e0b9931faa4b4cde96cc197a63741bb05c",
+    "data/synthetic/carrier/demo-indigirka-coal-v1.json": "a49fd10ef7b70c6f8914da999a4203df5fc527e48a280587e0afb5af9822190c",
+    "data/processed/gefs-operating-v1.json": "4b76c5889a8acabdd76aa391d9e805682fe14608ceeb80bac255f1319ff4671d"
+  },
+  "cutoff": "2026-09-22T03:30:00+00:00",
+  "weather_release": "gefs-2026092118",
+  "weather_basis": [
+    {
+      "member": "c00",
+      "lead_hours": 6,
+      "known_at": "2026-09-21T21:48:20Z",
+      "valid_to": "2026-09-22T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f006",
+      "wind_10m_max_m_s": 5.047
+    },
+    {
+      "member": "c00",
+      "lead_hours": 24,
+      "known_at": "2026-09-21T21:54:47Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f024",
+      "wind_10m_max_m_s": 3.814
+    },
+    {
+      "member": "c00",
+      "lead_hours": 48,
+      "known_at": "2026-09-21T22:02:25Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+      "wind_10m_max_m_s": 7.092
+    },
+    {
+      "member": "c00",
+      "lead_hours": 72,
+      "known_at": "2026-09-21T22:12:51Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072",
+      "wind_10m_max_m_s": 6.122
+    },
+    {
+      "member": "c00",
+      "lead_hours": 120,
+      "known_at": "2026-09-21T22:28:29Z",
+      "valid_to": "2026-09-26T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+      "wind_10m_max_m_s": 2.281
+    },
+    {
+      "member": "p01",
+      "lead_hours": 6,
+      "known_at": "2026-09-21T21:48:16Z",
+      "valid_to": "2026-09-22T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f006",
+      "wind_10m_max_m_s": 4.823
+    },
+    {
+      "member": "p01",
+      "lead_hours": 24,
+      "known_at": "2026-09-21T21:57:42Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f024",
+      "wind_10m_max_m_s": 3.621
+    },
+    {
+      "member": "p01",
+      "lead_hours": 48,
+      "known_at": "2026-09-21T22:07:56Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048",
+      "wind_10m_max_m_s": 7.417
+    },
+    {
+      "member": "p01",
+      "lead_hours": 72,
+      "known_at": "2026-09-21T22:18:17Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f072",
+      "wind_10m_max_m_s": 6.481
+    },
+    {
+      "member": "p01",
+      "lead_hours": 120,
+      "known_at": "2026-09-21T22:38:54Z",
+      "valid_to": "2026-09-26T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f120",
+      "wind_10m_max_m_s": 5.53
+    },
+    {
+      "member": "p02",
+      "lead_hours": 6,
+      "known_at": "2026-09-21T21:48:17Z",
+      "valid_to": "2026-09-22T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f006",
+      "wind_10m_max_m_s": 4.727
+    },
+    {
+      "member": "p02",
+      "lead_hours": 24,
+      "known_at": "2026-09-21T21:57:42Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f024",
+      "wind_10m_max_m_s": 3.66
+    },
+    {
+      "member": "p02",
+      "lead_hours": 48,
+      "known_at": "2026-09-21T22:07:56Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048",
+      "wind_10m_max_m_s": 5.342
+    },
+    {
+      "member": "p02",
+      "lead_hours": 72,
+      "known_at": "2026-09-21T22:18:17Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f072",
+      "wind_10m_max_m_s": 2.913
+    },
+    {
+      "member": "p02",
+      "lead_hours": 120,
+      "known_at": "2026-09-21T22:38:54Z",
+      "valid_to": "2026-09-26T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f120",
+      "wind_10m_max_m_s": 3.85
+    }
+  ],
+  "before_observation": {
+    "as_of": "2026-09-22T03:30:00Z",
+    "revision": "024cdac6581b98ab6e51ec429a399023bb63e7ce5ae40bead3df1ad79abf0f68",
+    "status": "partial",
+    "search": {
+      "enumerated": 823,
+      "loading_unit_kg": 500,
+      "candidate_paths": [
+        "yana-shared-voyage",
+        "yana-reserve"
+      ]
+    },
+    "hard_floor_kg": {
+      "1": 8000,
+      "2": 1000
+    },
+    "trips": [
+      {
+        "path_id": "yana-shared-voyage",
+        "label": "Совместный учебный рейс Северный — Усть-Куйга",
+        "status": "feasible",
+        "reasons": [
+          "Глубина 135 см, запас под килем 10 см, предел массы по осадке 10000 кг",
+          "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+        ],
+        "depth_cm": 135.0,
+        "max_kg": 10000,
+        "event_id": "event-ea5e668278dc61f597ce037ab3bc884101da60a2e523f0cf590d4855ced8ad8d",
+        "source_ref": "Учебная кривая осадки и фиксированная ставка совместного рейса.",
+        "event_source_ref": "Учебный исходный промер № 1399. Сценарий «Северный Альянс».",
+        "latest_start": "2026-09-22T04:00:00Z",
+        "acceptance_at": "2026-09-23T12:00:00Z",
+        "leg_limits": [
+          {
+            "start": "2026-09-23T00:00:00Z",
+            "end": "2026-09-23T12:00:00Z",
+            "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+            "limit_kind": "depth",
+            "depth_cm": 135.0,
+            "required_depth_cm": 92.0,
+            "margin_cm": 10.0,
+            "spare_cm": 43.0,
+            "max_kg": 10000,
+            "known_at": "2026-09-22T00:00:00Z",
+            "source_ref": "Учебный исходный промер № 1399. Сценарий «Северный Альянс».",
+            "status": "observed",
+            "reason": "Глубина 135 см, запас под килем 10 см, предел массы по осадке 10000 кг"
+          },
+          {
+            "start": "2026-09-23T00:00:00Z",
+            "end": "2026-09-23T12:00:00Z",
+            "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+            "limit_kind": "wind",
+            "depth_cm": null,
+            "required_depth_cm": null,
+            "margin_cm": null,
+            "spare_cm": null,
+            "max_kg": null,
+            "known_at": "2026-09-21T22:02:25Z",
+            "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+            "status": "scenario",
+            "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+          }
+        ]
+      },
+      {
+        "path_id": "yana-reserve",
+        "label": "Учебное резервное судно · малый трюм",
+        "status": "standby",
+        "reasons": [
+          "Глубина 112.8 см, запас под килем 10 см, предел массы по осадке 5000 кг",
+          "Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+          "yana-training-reserve · трюм 8 м³ вмещает 4000 кг",
+          "yana-training-reserve · груз несовместим",
+          "Общие рейсы вмещают утверждённые назначения"
+        ],
+        "depth_cm": 112.8,
+        "max_kg": 5000,
+        "event_id": "event-ea5e668278dc61f597ce037ab3bc884101da60a2e523f0cf590d4855ced8ad8d",
+        "source_ref": "Учебная кривая осадки и фиксированная ставка малого резерва.",
+        "event_source_ref": "Учебный исходный промер № 1399. Сценарий «Северный Альянс».",
+        "latest_start": "2026-09-23T08:00:00Z",
+        "acceptance_at": "2026-09-24T06:00:00Z",
+        "leg_limits": [
+          {
+            "start": "2026-09-23T16:00:00Z",
+            "end": "2026-09-24T06:00:00Z",
+            "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+            "limit_kind": "depth",
+            "depth_cm": 112.8,
+            "required_depth_cm": 90.0,
+            "margin_cm": 10.0,
+            "spare_cm": 22.8,
+            "max_kg": 5000,
+            "known_at": "2026-09-22T03:30:00Z",
+            "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-21-09-2026",
+            "status": "forecast",
+            "reason": "Глубина 112.8 см, запас под килем 10 см, предел массы по осадке 5000 кг"
+          },
+          {
+            "start": "2026-09-23T16:00:00Z",
+            "end": "2026-09-24T06:00:00Z",
+            "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+            "limit_kind": "wind",
+            "depth_cm": null,
+            "required_depth_cm": null,
+            "margin_cm": null,
+            "spare_cm": null,
+            "max_kg": null,
+            "known_at": "2026-09-21T22:02:25Z",
+            "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+            "status": "scenario",
+            "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+          },
+          {
+            "start": "2026-09-23T16:00:00Z",
+            "end": "2026-09-24T06:00:00Z",
+            "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+            "limit_kind": "wind",
+            "depth_cm": null,
+            "required_depth_cm": null,
+            "margin_cm": null,
+            "spare_cm": null,
+            "max_kg": null,
+            "known_at": "2026-09-21T22:12:51Z",
+            "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+            "status": "scenario",
+            "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+          }
+        ]
+      }
+    ],
+    "baseline": {
+      "strategy": "baseline",
+      "rows": [
+        {
+          "lot": "yana-food-lot-v1",
+          "cargo_label": "Продовольствие",
+          "priority": 1,
+          "requested_kg": 8000,
+          "delivered_kg": 4000,
+          "remaining_kg": 4000,
+          "reasons": [
+            "В утверждённом манифесте 4000 кг; к сроку 4000 кг",
+            "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+            "Учебное резервное судно · малый трюм · yana-training-reserve · трюм 8 м³ вмещает 4000 кг"
+          ]
+        },
+        {
+          "lot": "yana-municipal-equipment-lot-v1",
+          "cargo_label": "Оборудование для муниципального пункта",
+          "priority": 2,
+          "requested_kg": 4000,
+          "delivered_kg": 3000,
+          "remaining_kg": 1000,
+          "reasons": [
+            "В утверждённом манифесте 3000 кг; к сроку 3000 кг",
+            "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+            "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+          ]
+        },
+        {
+          "lot": "yana-household-goods-lot-v1",
+          "cargo_label": "Бытовые товары",
+          "priority": 3,
+          "requested_kg": 3000,
+          "delivered_kg": 2000,
+          "remaining_kg": 1000,
+          "reasons": [
+            "В утверждённом манифесте 2000 кг; к сроку 2000 кг",
+            "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+            "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+          ]
+        }
+      ],
+      "delivered_kg": 9000,
+      "critical_shortfall_kg": 4000,
+      "remaining_kg": 6000,
+      "direct_cost_rub": 171000,
+      "shortfall_cost_rub": 1310000,
+      "total_cost_rub": 1481000,
+      "latest_start": "2026-09-22T04:00:00Z",
+      "acceptance_at": "2026-09-23T12:00:00Z",
+      "retained_moves": [],
+      "scenario_costs": [
+        {
+          "scenario_id": "gefs-2026092118-c00",
+          "weather_release_id": "gefs-2026092118",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "delivered_kg": 9000,
+          "shortfall_cost_rub": 1310000
+        },
+        {
+          "scenario_id": "gefs-2026092118-p01",
+          "weather_release_id": "gefs-2026092118",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "delivered_kg": 9000,
+          "shortfall_cost_rub": 1310000
+        },
+        {
+          "scenario_id": "gefs-2026092118-p02",
+          "weather_release_id": "gefs-2026092118",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "delivered_kg": 9000,
+          "shortfall_cost_rub": 1310000
+        }
+      ],
+      "moves": [
+        {
+          "path_id": "yana-shared-voyage",
+          "label": "Совместный учебный рейс Северный — Усть-Куйга",
+          "resource_id": "yana-training-shared",
+          "kg": 9000,
+          "volume_m3": 16.0,
+          "draft_cm": 107.2,
+          "latest_start": "2026-09-22T04:00:00Z",
+          "acceptance_at": "2026-09-23T12:00:00Z",
+          "assignments": [
+            {
+              "lot": "yana-food-lot-v1",
+              "kg": 4000
+            },
+            {
+              "lot": "yana-municipal-equipment-lot-v1",
+              "kg": 3000
+            },
+            {
+              "lot": "yana-household-goods-lot-v1",
+              "kg": 2000
+            }
+          ],
+          "actions": [
+            {
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "origin": "severny",
+              "destination": "ust-kuyga",
+              "mode": "river",
+              "operation": "sail",
+              "resources": [
+                "yana-training-shared"
+              ],
+              "start": "2026-09-23T00:00:00Z",
+              "end": "2026-09-23T12:00:00Z"
+            }
+          ],
+          "reservations": [
+            {
+              "start": "2026-09-22T22:00:00Z",
+              "end": "2026-09-23T12:00:00Z",
+              "resource_id": "yana-training-shared"
+            }
+          ],
+          "leg_limits": [
+            {
+              "start": "2026-09-23T00:00:00Z",
+              "end": "2026-09-23T12:00:00Z",
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "limit_kind": "depth",
+              "depth_cm": 135.0,
+              "required_depth_cm": 117.2,
+              "margin_cm": 10.0,
+              "spare_cm": 17.8,
+              "max_kg": 10000,
+              "known_at": "2026-09-22T00:00:00Z",
+              "source_ref": "Учебный исходный промер № 1399. Сценарий «Северный Альянс».",
+              "status": "observed",
+              "reason": "Глубина 135 см, запас под килем 10 см, предел массы по осадке 10000 кг"
+            },
+            {
+              "start": "2026-09-23T00:00:00Z",
+              "end": "2026-09-23T12:00:00Z",
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "limit_kind": "wind",
+              "depth_cm": null,
+              "required_depth_cm": null,
+              "margin_cm": null,
+              "spare_cm": null,
+              "max_kg": null,
+              "known_at": "2026-09-21T22:02:25Z",
+              "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+              "status": "scenario",
+              "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+            }
+          ]
+        }
+      ]
+    },
+    "plans": [
+      {
+        "strategy": "critical",
+        "rows": [
+          {
+            "lot": "yana-food-lot-v1",
+            "cargo_label": "Продовольствие",
+            "priority": 1,
+            "requested_kg": 8000,
+            "delivered_kg": 8000,
+            "remaining_kg": 0,
+            "reasons": []
+          },
+          {
+            "lot": "yana-municipal-equipment-lot-v1",
+            "cargo_label": "Оборудование для муниципального пункта",
+            "priority": 2,
+            "requested_kg": 4000,
+            "delivered_kg": 1000,
+            "remaining_kg": 3000,
+            "reasons": [
+              "Совместный учебный рейс Северный — Усть-Куйга · свободного объёма трюма меньше шага загрузки",
+              "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+              "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+            ]
+          },
+          {
+            "lot": "yana-household-goods-lot-v1",
+            "cargo_label": "Бытовые товары",
+            "priority": 3,
+            "requested_kg": 3000,
+            "delivered_kg": 0,
+            "remaining_kg": 3000,
+            "reasons": [
+              "Совместный учебный рейс Северный — Усть-Куйга · свободного объёма трюма меньше шага загрузки",
+              "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+              "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+            ]
+          }
+        ],
+        "delivered_kg": 9000,
+        "critical_shortfall_kg": 0,
+        "remaining_kg": 6000,
+        "direct_cost_rub": 171000,
+        "shortfall_cost_rub": 330000,
+        "total_cost_rub": 501000,
+        "latest_start": "2026-09-22T04:00:00Z",
+        "acceptance_at": "2026-09-23T12:00:00Z",
+        "retained_moves": [],
+        "scenario_costs": [
+          {
+            "scenario_id": "gefs-2026092118-c00",
+            "weather_release_id": "gefs-2026092118",
+            "weight": 1,
+            "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+            "delivered_kg": 9000,
+            "shortfall_cost_rub": 330000
+          },
+          {
+            "scenario_id": "gefs-2026092118-p01",
+            "weather_release_id": "gefs-2026092118",
+            "weight": 1,
+            "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+            "delivered_kg": 9000,
+            "shortfall_cost_rub": 330000
+          },
+          {
+            "scenario_id": "gefs-2026092118-p02",
+            "weather_release_id": "gefs-2026092118",
+            "weight": 1,
+            "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+            "delivered_kg": 9000,
+            "shortfall_cost_rub": 330000
+          }
+        ],
+        "moves": [
+          {
+            "path_id": "yana-shared-voyage",
+            "label": "Совместный учебный рейс Северный — Усть-Куйга",
+            "resource_id": "yana-training-shared",
+            "kg": 9000,
+            "volume_m3": 18.0,
+            "draft_cm": 107.2,
+            "latest_start": "2026-09-22T04:00:00Z",
+            "acceptance_at": "2026-09-23T12:00:00Z",
+            "assignments": [
+              {
+                "lot": "yana-food-lot-v1",
+                "kg": 8000
+              },
+              {
+                "lot": "yana-municipal-equipment-lot-v1",
+                "kg": 1000
+              }
+            ],
+            "actions": [
+              {
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "origin": "severny",
+                "destination": "ust-kuyga",
+                "mode": "river",
+                "operation": "sail",
+                "resources": [
+                  "yana-training-shared"
+                ],
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z"
+              }
+            ],
+            "reservations": [
+              {
+                "start": "2026-09-22T22:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "resource_id": "yana-training-shared"
+              }
+            ],
+            "leg_limits": [
+              {
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "depth",
+                "depth_cm": 135.0,
+                "required_depth_cm": 117.2,
+                "margin_cm": 10.0,
+                "spare_cm": 17.8,
+                "max_kg": 10000,
+                "known_at": "2026-09-22T00:00:00Z",
+                "source_ref": "Учебный исходный промер № 1399. Сценарий «Северный Альянс».",
+                "status": "observed",
+                "reason": "Глубина 135 см, запас под килем 10 см, предел массы по осадке 10000 кг"
+              },
+              {
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "wind",
+                "depth_cm": null,
+                "required_depth_cm": null,
+                "margin_cm": null,
+                "spare_cm": null,
+                "max_kg": null,
+                "known_at": "2026-09-21T22:02:25Z",
+                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                "status": "scenario",
+                "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "strategy": "direct_cost",
+        "rows": [
+          {
+            "lot": "yana-food-lot-v1",
+            "cargo_label": "Продовольствие",
+            "priority": 1,
+            "requested_kg": 8000,
+            "delivered_kg": 8000,
+            "remaining_kg": 0,
+            "reasons": []
+          },
+          {
+            "lot": "yana-municipal-equipment-lot-v1",
+            "cargo_label": "Оборудование для муниципального пункта",
+            "priority": 2,
+            "requested_kg": 4000,
+            "delivered_kg": 1000,
+            "remaining_kg": 3000,
+            "reasons": [
+              "Совместный учебный рейс Северный — Усть-Куйга · свободного объёма трюма меньше шага загрузки",
+              "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+              "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+            ]
+          },
+          {
+            "lot": "yana-household-goods-lot-v1",
+            "cargo_label": "Бытовые товары",
+            "priority": 3,
+            "requested_kg": 3000,
+            "delivered_kg": 0,
+            "remaining_kg": 3000,
+            "reasons": [
+              "Совместный учебный рейс Северный — Усть-Куйга · свободного объёма трюма меньше шага загрузки",
+              "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+              "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+            ]
+          }
+        ],
+        "delivered_kg": 9000,
+        "critical_shortfall_kg": 0,
+        "remaining_kg": 6000,
+        "direct_cost_rub": 171000,
+        "shortfall_cost_rub": 330000,
+        "total_cost_rub": 501000,
+        "latest_start": "2026-09-22T04:00:00Z",
+        "acceptance_at": "2026-09-23T12:00:00Z",
+        "retained_moves": [],
+        "scenario_costs": [
+          {
+            "scenario_id": "gefs-2026092118-c00",
+            "weather_release_id": "gefs-2026092118",
+            "weight": 1,
+            "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+            "delivered_kg": 9000,
+            "shortfall_cost_rub": 330000
+          },
+          {
+            "scenario_id": "gefs-2026092118-p01",
+            "weather_release_id": "gefs-2026092118",
+            "weight": 1,
+            "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+            "delivered_kg": 9000,
+            "shortfall_cost_rub": 330000
+          },
+          {
+            "scenario_id": "gefs-2026092118-p02",
+            "weather_release_id": "gefs-2026092118",
+            "weight": 1,
+            "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+            "delivered_kg": 9000,
+            "shortfall_cost_rub": 330000
+          }
+        ],
+        "moves": [
+          {
+            "path_id": "yana-shared-voyage",
+            "label": "Совместный учебный рейс Северный — Усть-Куйга",
+            "resource_id": "yana-training-shared",
+            "kg": 9000,
+            "volume_m3": 18.0,
+            "draft_cm": 107.2,
+            "latest_start": "2026-09-22T04:00:00Z",
+            "acceptance_at": "2026-09-23T12:00:00Z",
+            "assignments": [
+              {
+                "lot": "yana-food-lot-v1",
+                "kg": 8000
+              },
+              {
+                "lot": "yana-municipal-equipment-lot-v1",
+                "kg": 1000
+              }
+            ],
+            "actions": [
+              {
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "origin": "severny",
+                "destination": "ust-kuyga",
+                "mode": "river",
+                "operation": "sail",
+                "resources": [
+                  "yana-training-shared"
+                ],
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z"
+              }
+            ],
+            "reservations": [
+              {
+                "start": "2026-09-22T22:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "resource_id": "yana-training-shared"
+              }
+            ],
+            "leg_limits": [
+              {
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "depth",
+                "depth_cm": 135.0,
+                "required_depth_cm": 117.2,
+                "margin_cm": 10.0,
+                "spare_cm": 17.8,
+                "max_kg": 10000,
+                "known_at": "2026-09-22T00:00:00Z",
+                "source_ref": "Учебный исходный промер № 1399. Сценарий «Северный Альянс».",
+                "status": "observed",
+                "reason": "Глубина 135 см, запас под килем 10 см, предел массы по осадке 10000 кг"
+              },
+              {
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "wind",
+                "depth_cm": null,
+                "required_depth_cm": null,
+                "margin_cm": null,
+                "spare_cm": null,
+                "max_kg": null,
+                "known_at": "2026-09-21T22:02:25Z",
+                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                "status": "scenario",
+                "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "strategy": "total_cost",
+        "rows": [
+          {
+            "lot": "yana-food-lot-v1",
+            "cargo_label": "Продовольствие",
+            "priority": 1,
+            "requested_kg": 8000,
+            "delivered_kg": 8000,
+            "remaining_kg": 0,
+            "reasons": []
+          },
+          {
+            "lot": "yana-municipal-equipment-lot-v1",
+            "cargo_label": "Оборудование для муниципального пункта",
+            "priority": 2,
+            "requested_kg": 4000,
+            "delivered_kg": 1000,
+            "remaining_kg": 3000,
+            "reasons": [
+              "Совместный учебный рейс Северный — Усть-Куйга · свободного объёма трюма меньше шага загрузки",
+              "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+              "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+            ]
+          },
+          {
+            "lot": "yana-household-goods-lot-v1",
+            "cargo_label": "Бытовые товары",
+            "priority": 3,
+            "requested_kg": 3000,
+            "delivered_kg": 0,
+            "remaining_kg": 3000,
+            "reasons": [
+              "Совместный учебный рейс Северный — Усть-Куйга · свободного объёма трюма меньше шага загрузки",
+              "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+              "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+            ]
+          }
+        ],
+        "delivered_kg": 9000,
+        "critical_shortfall_kg": 0,
+        "remaining_kg": 6000,
+        "direct_cost_rub": 171000,
+        "shortfall_cost_rub": 330000,
+        "total_cost_rub": 501000,
+        "latest_start": "2026-09-22T04:00:00Z",
+        "acceptance_at": "2026-09-23T12:00:00Z",
+        "retained_moves": [],
+        "scenario_costs": [
+          {
+            "scenario_id": "gefs-2026092118-c00",
+            "weather_release_id": "gefs-2026092118",
+            "weight": 1,
+            "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+            "delivered_kg": 9000,
+            "shortfall_cost_rub": 330000
+          },
+          {
+            "scenario_id": "gefs-2026092118-p01",
+            "weather_release_id": "gefs-2026092118",
+            "weight": 1,
+            "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+            "delivered_kg": 9000,
+            "shortfall_cost_rub": 330000
+          },
+          {
+            "scenario_id": "gefs-2026092118-p02",
+            "weather_release_id": "gefs-2026092118",
+            "weight": 1,
+            "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+            "delivered_kg": 9000,
+            "shortfall_cost_rub": 330000
+          }
+        ],
+        "moves": [
+          {
+            "path_id": "yana-shared-voyage",
+            "label": "Совместный учебный рейс Северный — Усть-Куйга",
+            "resource_id": "yana-training-shared",
+            "kg": 9000,
+            "volume_m3": 18.0,
+            "draft_cm": 107.2,
+            "latest_start": "2026-09-22T04:00:00Z",
+            "acceptance_at": "2026-09-23T12:00:00Z",
+            "assignments": [
+              {
+                "lot": "yana-food-lot-v1",
+                "kg": 8000
+              },
+              {
+                "lot": "yana-municipal-equipment-lot-v1",
+                "kg": 1000
+              }
+            ],
+            "actions": [
+              {
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "origin": "severny",
+                "destination": "ust-kuyga",
+                "mode": "river",
+                "operation": "sail",
+                "resources": [
+                  "yana-training-shared"
+                ],
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z"
+              }
+            ],
+            "reservations": [
+              {
+                "start": "2026-09-22T22:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "resource_id": "yana-training-shared"
+              }
+            ],
+            "leg_limits": [
+              {
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "depth",
+                "depth_cm": 135.0,
+                "required_depth_cm": 117.2,
+                "margin_cm": 10.0,
+                "spare_cm": 17.8,
+                "max_kg": 10000,
+                "known_at": "2026-09-22T00:00:00Z",
+                "source_ref": "Учебный исходный промер № 1399. Сценарий «Северный Альянс».",
+                "status": "observed",
+                "reason": "Глубина 135 см, запас под килем 10 см, предел массы по осадке 10000 кг"
+              },
+              {
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "wind",
+                "depth_cm": null,
+                "required_depth_cm": null,
+                "margin_cm": null,
+                "spare_cm": null,
+                "max_kg": null,
+                "known_at": "2026-09-21T22:02:25Z",
+                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                "status": "scenario",
+                "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "same_volume_plans": [
+      {
+        "strategy": "critical",
+        "delivered_kg": 9000,
+        "remaining_kg": 6000,
+        "direct_cost_rub": 171000,
+        "shortfall_cost_rub": 330000,
+        "total_cost_rub": 501000
+      },
+      {
+        "strategy": "direct_cost",
+        "delivered_kg": 9000,
+        "remaining_kg": 6000,
+        "direct_cost_rub": 171000,
+        "shortfall_cost_rub": 330000,
+        "total_cost_rub": 501000
+      },
+      {
+        "strategy": "total_cost",
+        "delivered_kg": 9000,
+        "remaining_kg": 6000,
+        "direct_cost_rub": 171000,
+        "shortfall_cost_rub": 330000,
+        "total_cost_rub": 501000
+      }
+    ]
+  },
+  "water": {
+    "2026-09-22": {
+      "value": 157.6,
+      "lower": 147.6,
+      "weight": 0.25,
+      "n": 47
+    },
+    "2026-09-23": {
+      "value": 155.2,
+      "lower": 135.2,
+      "weight": 0.25,
+      "n": 44
+    },
+    "2026-09-24": {
+      "value": 152.8,
+      "lower": 112.8,
+      "weight": 0.25,
+      "n": 42
+    },
+    "2026-09-25": {
+      "value": 160.0,
+      "lower": 110.0,
+      "weight": 0.0,
+      "n": 39
+    },
+    "2026-09-26": {
+      "value": 160.0,
+      "lower": 100.0,
+      "weight": 0.0,
+      "n": 36
+    },
+    "2026-09-27": {
+      "value": 160.0,
+      "lower": 90.0,
+      "weight": 0.0,
+      "n": 33
+    },
+    "2026-09-28": {
+      "value": 160.0,
+      "lower": 80.0,
+      "weight": 0.0,
+      "n": 31
+    }
+  },
+  "yana": {
+    "104": {
+      "manual": {
+        "baseline": {
+          "delivered_kg": 4000,
+          "remaining_kg": 11000,
+          "direct_cost_rub": 101000,
+          "shortfall_cost_rub": 1620000,
+          "total_cost_rub": 1721000
+        },
+        "plans": {
+          "critical": {
+            "delivered_kg": 8000,
+            "remaining_kg": 7000,
+            "direct_cost_rub": 169000,
+            "shortfall_cost_rub": 420000,
+            "total_cost_rub": 589000
+          },
+          "direct_cost": {
+            "delivered_kg": 8000,
+            "remaining_kg": 7000,
+            "direct_cost_rub": 169000,
+            "shortfall_cost_rub": 420000,
+            "total_cost_rub": 589000
+          },
+          "total_cost": {
+            "delivered_kg": 8000,
+            "remaining_kg": 7000,
+            "direct_cost_rub": 169000,
+            "shortfall_cost_rub": 420000,
+            "total_cost_rub": 589000
+          }
+        },
+        "same_volume": {
+          "critical": {
+            "delivered_kg": 8000,
+            "remaining_kg": 7000,
+            "direct_cost_rub": 169000,
+            "shortfall_cost_rub": 420000,
+            "total_cost_rub": 589000
+          },
+          "direct_cost": {
+            "delivered_kg": 8000,
+            "remaining_kg": 7000,
+            "direct_cost_rub": 169000,
+            "shortfall_cost_rub": 420000,
+            "total_cost_rub": 589000
+          },
+          "total_cost": {
+            "delivered_kg": 8000,
+            "remaining_kg": 7000,
+            "direct_cost_rub": 169000,
+            "shortfall_cost_rub": 420000,
+            "total_cost_rub": 589000
+          }
+        },
+        "depth_limits_kg": [
+          4000,
+          4500
+        ],
+        "reserve_food_kg": 4000,
+        "assignments_considered": 1449
+      },
+      "result": {
+        "as_of": "2026-09-22T03:30:00Z",
+        "revision": "6f0bc346f6a1baf20d597422c7c0fcd692123d483c36dfd11a764e1a94e4aa0a",
+        "status": "partial",
+        "search": {
+          "enumerated": 1449,
+          "loading_unit_kg": 500,
+          "candidate_paths": [
+            "yana-shared-voyage",
+            "yana-reserve"
+          ]
+        },
+        "hard_floor_kg": {
+          "1": 8000,
+          "2": 0
+        },
+        "trips": [
+          {
+            "path_id": "yana-shared-voyage",
+            "label": "Совместный учебный рейс Северный — Усть-Куйга",
+            "status": "feasible",
+            "reasons": [
+              "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
+              "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+            ],
+            "depth_cm": 104.0,
+            "max_kg": 4000,
+            "event_id": "event-92ef11919ed662598fdfe89bd628385d0842d9e267f3837b9eab7e51f26a7a93",
+            "source_ref": "Учебная кривая осадки и фиксированная ставка совместного рейса.",
+            "event_source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+            "latest_start": "2026-09-22T04:00:00Z",
+            "acceptance_at": "2026-09-23T12:00:00Z",
+            "leg_limits": [
+              {
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "depth",
+                "depth_cm": 104.0,
+                "required_depth_cm": 92.0,
+                "margin_cm": 10.0,
+                "spare_cm": 12.0,
+                "max_kg": 4285,
+                "known_at": "2026-09-22T03:30:00Z",
+                "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                "status": "observed",
+                "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг"
+              },
+              {
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "wind",
+                "depth_cm": null,
+                "required_depth_cm": null,
+                "margin_cm": null,
+                "spare_cm": null,
+                "max_kg": null,
+                "known_at": "2026-09-21T22:02:25Z",
+                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                "status": "scenario",
+                "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+              }
+            ]
+          },
+          {
+            "path_id": "yana-reserve",
+            "label": "Учебное резервное судно · малый трюм",
+            "status": "feasible",
+            "reasons": [
+              "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4500 кг",
+              "Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+              "yana-training-reserve · трюм 8 м³ вмещает 4000 кг",
+              "yana-training-reserve · груз несовместим"
+            ],
+            "depth_cm": 104.0,
+            "max_kg": 4500,
+            "event_id": "event-92ef11919ed662598fdfe89bd628385d0842d9e267f3837b9eab7e51f26a7a93",
+            "source_ref": "Учебная кривая осадки и фиксированная ставка малого резерва.",
+            "event_source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+            "latest_start": "2026-09-23T08:00:00Z",
+            "acceptance_at": "2026-09-24T06:00:00Z",
+            "leg_limits": [
+              {
+                "start": "2026-09-23T16:00:00Z",
+                "end": "2026-09-24T06:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "depth",
+                "depth_cm": 104.0,
+                "required_depth_cm": 90.0,
+                "margin_cm": 10.0,
+                "spare_cm": 14.0,
+                "max_kg": 4666,
+                "known_at": "2026-09-22T03:30:00Z",
+                "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                "status": "observed",
+                "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4500 кг"
+              },
+              {
+                "start": "2026-09-23T16:00:00Z",
+                "end": "2026-09-24T06:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "wind",
+                "depth_cm": null,
+                "required_depth_cm": null,
+                "margin_cm": null,
+                "spare_cm": null,
+                "max_kg": null,
+                "known_at": "2026-09-21T22:02:25Z",
+                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                "status": "scenario",
+                "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+              },
+              {
+                "start": "2026-09-23T16:00:00Z",
+                "end": "2026-09-24T06:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "wind",
+                "depth_cm": null,
+                "required_depth_cm": null,
+                "margin_cm": null,
+                "spare_cm": null,
+                "max_kg": null,
+                "known_at": "2026-09-21T22:12:51Z",
+                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                "status": "scenario",
+                "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+              }
+            ]
+          }
+        ],
+        "baseline": {
+          "strategy": "baseline",
+          "rows": [
+            {
+              "lot": "yana-food-lot-v1",
+              "cargo_label": "Продовольствие",
+              "priority": 1,
+              "requested_kg": 8000,
+              "delivered_kg": 4000,
+              "remaining_kg": 4000,
+              "reasons": [
+                "В утверждённом манифесте 4000 кг; к сроку 4000 кг",
+                "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг"
+              ]
+            },
+            {
+              "lot": "yana-municipal-equipment-lot-v1",
+              "cargo_label": "Оборудование для муниципального пункта",
+              "priority": 2,
+              "requested_kg": 4000,
+              "delivered_kg": 0,
+              "remaining_kg": 4000,
+              "reasons": [
+                "В утверждённом манифесте 3000 кг; к сроку 0 кг",
+                "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
+                "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+              ]
+            },
+            {
+              "lot": "yana-household-goods-lot-v1",
+              "cargo_label": "Бытовые товары",
+              "priority": 3,
+              "requested_kg": 3000,
+              "delivered_kg": 0,
+              "remaining_kg": 3000,
+              "reasons": [
+                "В утверждённом манифесте 2000 кг; к сроку 0 кг",
+                "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
+                "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+              ]
+            }
+          ],
+          "delivered_kg": 4000,
+          "critical_shortfall_kg": 4000,
+          "remaining_kg": 11000,
+          "direct_cost_rub": 101000,
+          "shortfall_cost_rub": 1620000,
+          "total_cost_rub": 1721000,
+          "latest_start": "2026-09-22T04:00:00Z",
+          "acceptance_at": "2026-09-23T12:00:00Z",
+          "retained_moves": [],
+          "scenario_costs": [
+            {
+              "scenario_id": "gefs-2026092118-c00",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 4000,
+              "shortfall_cost_rub": 1620000
+            },
+            {
+              "scenario_id": "gefs-2026092118-p01",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 4000,
+              "shortfall_cost_rub": 1620000
+            },
+            {
+              "scenario_id": "gefs-2026092118-p02",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 4000,
+              "shortfall_cost_rub": 1620000
+            }
+          ],
+          "moves": [
+            {
+              "path_id": "yana-shared-voyage",
+              "label": "Совместный учебный рейс Северный — Усть-Куйга",
+              "resource_id": "yana-training-shared",
+              "kg": 4000,
+              "volume_m3": 8.0,
+              "draft_cm": 93.2,
+              "latest_start": "2026-09-22T04:00:00Z",
+              "acceptance_at": "2026-09-23T12:00:00Z",
+              "assignments": [
+                {
+                  "lot": "yana-food-lot-v1",
+                  "kg": 4000
+                }
+              ],
+              "actions": [
+                {
+                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                  "origin": "severny",
+                  "destination": "ust-kuyga",
+                  "mode": "river",
+                  "operation": "sail",
+                  "resources": [
+                    "yana-training-shared"
+                  ],
+                  "start": "2026-09-23T00:00:00Z",
+                  "end": "2026-09-23T12:00:00Z"
+                }
+              ],
+              "reservations": [
+                {
+                  "start": "2026-09-22T22:00:00Z",
+                  "end": "2026-09-23T12:00:00Z",
+                  "resource_id": "yana-training-shared"
+                }
+              ],
+              "leg_limits": [
+                {
+                  "start": "2026-09-23T00:00:00Z",
+                  "end": "2026-09-23T12:00:00Z",
+                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                  "limit_kind": "depth",
+                  "depth_cm": 104.0,
+                  "required_depth_cm": 103.2,
+                  "margin_cm": 10.0,
+                  "spare_cm": 0.8,
+                  "max_kg": 4285,
+                  "known_at": "2026-09-22T03:30:00Z",
+                  "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                  "status": "observed",
+                  "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг"
+                },
+                {
+                  "start": "2026-09-23T00:00:00Z",
+                  "end": "2026-09-23T12:00:00Z",
+                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                  "limit_kind": "wind",
+                  "depth_cm": null,
+                  "required_depth_cm": null,
+                  "margin_cm": null,
+                  "spare_cm": null,
+                  "max_kg": null,
+                  "known_at": "2026-09-21T22:02:25Z",
+                  "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                  "status": "scenario",
+                  "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                }
+              ]
+            }
+          ]
+        },
+        "plans": [
+          {
+            "strategy": "critical",
+            "rows": [
+              {
+                "lot": "yana-food-lot-v1",
+                "cargo_label": "Продовольствие",
+                "priority": 1,
+                "requested_kg": 8000,
+                "delivered_kg": 8000,
+                "remaining_kg": 0,
+                "reasons": []
+              },
+              {
+                "lot": "yana-municipal-equipment-lot-v1",
+                "cargo_label": "Оборудование для муниципального пункта",
+                "priority": 2,
+                "requested_kg": 4000,
+                "delivered_kg": 0,
+                "remaining_kg": 4000,
+                "reasons": [
+                  "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
+                  "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+                ]
+              },
+              {
+                "lot": "yana-household-goods-lot-v1",
+                "cargo_label": "Бытовые товары",
+                "priority": 3,
+                "requested_kg": 3000,
+                "delivered_kg": 0,
+                "remaining_kg": 3000,
+                "reasons": [
+                  "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
+                  "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+                ]
+              }
+            ],
+            "delivered_kg": 8000,
+            "critical_shortfall_kg": 0,
+            "remaining_kg": 7000,
+            "direct_cost_rub": 169000,
+            "shortfall_cost_rub": 420000,
+            "total_cost_rub": 589000,
+            "latest_start": "2026-09-22T04:00:00Z",
+            "acceptance_at": "2026-09-24T06:00:00Z",
+            "retained_moves": [],
+            "scenario_costs": [
+              {
+                "scenario_id": "gefs-2026092118-c00",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 8000,
+                "shortfall_cost_rub": 420000
+              },
+              {
+                "scenario_id": "gefs-2026092118-p01",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 8000,
+                "shortfall_cost_rub": 420000
+              },
+              {
+                "scenario_id": "gefs-2026092118-p02",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 8000,
+                "shortfall_cost_rub": 420000
+              }
+            ],
+            "moves": [
+              {
+                "path_id": "yana-shared-voyage",
+                "label": "Совместный учебный рейс Северный — Усть-Куйга",
+                "resource_id": "yana-training-shared",
+                "kg": 4000,
+                "volume_m3": 8.0,
+                "draft_cm": 93.2,
+                "latest_start": "2026-09-22T04:00:00Z",
+                "acceptance_at": "2026-09-23T12:00:00Z",
+                "assignments": [
+                  {
+                    "lot": "yana-food-lot-v1",
+                    "kg": 4000
+                  }
+                ],
+                "actions": [
+                  {
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "origin": "severny",
+                    "destination": "ust-kuyga",
+                    "mode": "river",
+                    "operation": "sail",
+                    "resources": [
+                      "yana-training-shared"
+                    ],
+                    "start": "2026-09-23T00:00:00Z",
+                    "end": "2026-09-23T12:00:00Z"
+                  }
+                ],
+                "reservations": [
+                  {
+                    "start": "2026-09-22T22:00:00Z",
+                    "end": "2026-09-23T12:00:00Z",
+                    "resource_id": "yana-training-shared"
+                  }
+                ],
+                "leg_limits": [
+                  {
+                    "start": "2026-09-23T00:00:00Z",
+                    "end": "2026-09-23T12:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "depth",
+                    "depth_cm": 104.0,
+                    "required_depth_cm": 103.2,
+                    "margin_cm": 10.0,
+                    "spare_cm": 0.8,
+                    "max_kg": 4285,
+                    "known_at": "2026-09-22T03:30:00Z",
+                    "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                    "status": "observed",
+                    "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг"
+                  },
+                  {
+                    "start": "2026-09-23T00:00:00Z",
+                    "end": "2026-09-23T12:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:02:25Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  }
+                ]
+              },
+              {
+                "path_id": "yana-reserve",
+                "label": "Учебное резервное судно · малый трюм",
+                "resource_id": "yana-training-reserve",
+                "kg": 4000,
+                "volume_m3": 8.0,
+                "draft_cm": 92.0,
+                "latest_start": "2026-09-23T08:00:00Z",
+                "acceptance_at": "2026-09-24T06:00:00Z",
+                "assignments": [
+                  {
+                    "lot": "yana-food-lot-v1",
+                    "kg": 4000
+                  }
+                ],
+                "actions": [
+                  {
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "origin": "severny",
+                    "destination": "ust-kuyga",
+                    "mode": "river",
+                    "operation": "sail",
+                    "resources": [
+                      "yana-training-reserve"
+                    ],
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z"
+                  }
+                ],
+                "reservations": [
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "resource_id": "yana-training-reserve"
+                  }
+                ],
+                "leg_limits": [
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "depth",
+                    "depth_cm": 104.0,
+                    "required_depth_cm": 102.0,
+                    "margin_cm": 10.0,
+                    "spare_cm": 2.0,
+                    "max_kg": 4666,
+                    "known_at": "2026-09-22T03:30:00Z",
+                    "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                    "status": "observed",
+                    "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4500 кг"
+                  },
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:02:25Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  },
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:12:51Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "strategy": "direct_cost",
+            "rows": [
+              {
+                "lot": "yana-food-lot-v1",
+                "cargo_label": "Продовольствие",
+                "priority": 1,
+                "requested_kg": 8000,
+                "delivered_kg": 8000,
+                "remaining_kg": 0,
+                "reasons": []
+              },
+              {
+                "lot": "yana-municipal-equipment-lot-v1",
+                "cargo_label": "Оборудование для муниципального пункта",
+                "priority": 2,
+                "requested_kg": 4000,
+                "delivered_kg": 0,
+                "remaining_kg": 4000,
+                "reasons": [
+                  "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
+                  "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+                ]
+              },
+              {
+                "lot": "yana-household-goods-lot-v1",
+                "cargo_label": "Бытовые товары",
+                "priority": 3,
+                "requested_kg": 3000,
+                "delivered_kg": 0,
+                "remaining_kg": 3000,
+                "reasons": [
+                  "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
+                  "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+                ]
+              }
+            ],
+            "delivered_kg": 8000,
+            "critical_shortfall_kg": 0,
+            "remaining_kg": 7000,
+            "direct_cost_rub": 169000,
+            "shortfall_cost_rub": 420000,
+            "total_cost_rub": 589000,
+            "latest_start": "2026-09-22T04:00:00Z",
+            "acceptance_at": "2026-09-24T06:00:00Z",
+            "retained_moves": [],
+            "scenario_costs": [
+              {
+                "scenario_id": "gefs-2026092118-c00",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 8000,
+                "shortfall_cost_rub": 420000
+              },
+              {
+                "scenario_id": "gefs-2026092118-p01",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 8000,
+                "shortfall_cost_rub": 420000
+              },
+              {
+                "scenario_id": "gefs-2026092118-p02",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 8000,
+                "shortfall_cost_rub": 420000
+              }
+            ],
+            "moves": [
+              {
+                "path_id": "yana-shared-voyage",
+                "label": "Совместный учебный рейс Северный — Усть-Куйга",
+                "resource_id": "yana-training-shared",
+                "kg": 4000,
+                "volume_m3": 8.0,
+                "draft_cm": 93.2,
+                "latest_start": "2026-09-22T04:00:00Z",
+                "acceptance_at": "2026-09-23T12:00:00Z",
+                "assignments": [
+                  {
+                    "lot": "yana-food-lot-v1",
+                    "kg": 4000
+                  }
+                ],
+                "actions": [
+                  {
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "origin": "severny",
+                    "destination": "ust-kuyga",
+                    "mode": "river",
+                    "operation": "sail",
+                    "resources": [
+                      "yana-training-shared"
+                    ],
+                    "start": "2026-09-23T00:00:00Z",
+                    "end": "2026-09-23T12:00:00Z"
+                  }
+                ],
+                "reservations": [
+                  {
+                    "start": "2026-09-22T22:00:00Z",
+                    "end": "2026-09-23T12:00:00Z",
+                    "resource_id": "yana-training-shared"
+                  }
+                ],
+                "leg_limits": [
+                  {
+                    "start": "2026-09-23T00:00:00Z",
+                    "end": "2026-09-23T12:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "depth",
+                    "depth_cm": 104.0,
+                    "required_depth_cm": 103.2,
+                    "margin_cm": 10.0,
+                    "spare_cm": 0.8,
+                    "max_kg": 4285,
+                    "known_at": "2026-09-22T03:30:00Z",
+                    "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                    "status": "observed",
+                    "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг"
+                  },
+                  {
+                    "start": "2026-09-23T00:00:00Z",
+                    "end": "2026-09-23T12:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:02:25Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  }
+                ]
+              },
+              {
+                "path_id": "yana-reserve",
+                "label": "Учебное резервное судно · малый трюм",
+                "resource_id": "yana-training-reserve",
+                "kg": 4000,
+                "volume_m3": 8.0,
+                "draft_cm": 92.0,
+                "latest_start": "2026-09-23T08:00:00Z",
+                "acceptance_at": "2026-09-24T06:00:00Z",
+                "assignments": [
+                  {
+                    "lot": "yana-food-lot-v1",
+                    "kg": 4000
+                  }
+                ],
+                "actions": [
+                  {
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "origin": "severny",
+                    "destination": "ust-kuyga",
+                    "mode": "river",
+                    "operation": "sail",
+                    "resources": [
+                      "yana-training-reserve"
+                    ],
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z"
+                  }
+                ],
+                "reservations": [
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "resource_id": "yana-training-reserve"
+                  }
+                ],
+                "leg_limits": [
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "depth",
+                    "depth_cm": 104.0,
+                    "required_depth_cm": 102.0,
+                    "margin_cm": 10.0,
+                    "spare_cm": 2.0,
+                    "max_kg": 4666,
+                    "known_at": "2026-09-22T03:30:00Z",
+                    "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                    "status": "observed",
+                    "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4500 кг"
+                  },
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:02:25Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  },
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:12:51Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "strategy": "total_cost",
+            "rows": [
+              {
+                "lot": "yana-food-lot-v1",
+                "cargo_label": "Продовольствие",
+                "priority": 1,
+                "requested_kg": 8000,
+                "delivered_kg": 8000,
+                "remaining_kg": 0,
+                "reasons": []
+              },
+              {
+                "lot": "yana-municipal-equipment-lot-v1",
+                "cargo_label": "Оборудование для муниципального пункта",
+                "priority": 2,
+                "requested_kg": 4000,
+                "delivered_kg": 0,
+                "remaining_kg": 4000,
+                "reasons": [
+                  "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
+                  "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+                ]
+              },
+              {
+                "lot": "yana-household-goods-lot-v1",
+                "cargo_label": "Бытовые товары",
+                "priority": 3,
+                "requested_kg": 3000,
+                "delivered_kg": 0,
+                "remaining_kg": 3000,
+                "reasons": [
+                  "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
+                  "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+                ]
+              }
+            ],
+            "delivered_kg": 8000,
+            "critical_shortfall_kg": 0,
+            "remaining_kg": 7000,
+            "direct_cost_rub": 169000,
+            "shortfall_cost_rub": 420000,
+            "total_cost_rub": 589000,
+            "latest_start": "2026-09-22T04:00:00Z",
+            "acceptance_at": "2026-09-24T06:00:00Z",
+            "retained_moves": [],
+            "scenario_costs": [
+              {
+                "scenario_id": "gefs-2026092118-c00",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 8000,
+                "shortfall_cost_rub": 420000
+              },
+              {
+                "scenario_id": "gefs-2026092118-p01",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 8000,
+                "shortfall_cost_rub": 420000
+              },
+              {
+                "scenario_id": "gefs-2026092118-p02",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 8000,
+                "shortfall_cost_rub": 420000
+              }
+            ],
+            "moves": [
+              {
+                "path_id": "yana-shared-voyage",
+                "label": "Совместный учебный рейс Северный — Усть-Куйга",
+                "resource_id": "yana-training-shared",
+                "kg": 4000,
+                "volume_m3": 8.0,
+                "draft_cm": 93.2,
+                "latest_start": "2026-09-22T04:00:00Z",
+                "acceptance_at": "2026-09-23T12:00:00Z",
+                "assignments": [
+                  {
+                    "lot": "yana-food-lot-v1",
+                    "kg": 4000
+                  }
+                ],
+                "actions": [
+                  {
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "origin": "severny",
+                    "destination": "ust-kuyga",
+                    "mode": "river",
+                    "operation": "sail",
+                    "resources": [
+                      "yana-training-shared"
+                    ],
+                    "start": "2026-09-23T00:00:00Z",
+                    "end": "2026-09-23T12:00:00Z"
+                  }
+                ],
+                "reservations": [
+                  {
+                    "start": "2026-09-22T22:00:00Z",
+                    "end": "2026-09-23T12:00:00Z",
+                    "resource_id": "yana-training-shared"
+                  }
+                ],
+                "leg_limits": [
+                  {
+                    "start": "2026-09-23T00:00:00Z",
+                    "end": "2026-09-23T12:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "depth",
+                    "depth_cm": 104.0,
+                    "required_depth_cm": 103.2,
+                    "margin_cm": 10.0,
+                    "spare_cm": 0.8,
+                    "max_kg": 4285,
+                    "known_at": "2026-09-22T03:30:00Z",
+                    "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                    "status": "observed",
+                    "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг"
+                  },
+                  {
+                    "start": "2026-09-23T00:00:00Z",
+                    "end": "2026-09-23T12:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:02:25Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  }
+                ]
+              },
+              {
+                "path_id": "yana-reserve",
+                "label": "Учебное резервное судно · малый трюм",
+                "resource_id": "yana-training-reserve",
+                "kg": 4000,
+                "volume_m3": 8.0,
+                "draft_cm": 92.0,
+                "latest_start": "2026-09-23T08:00:00Z",
+                "acceptance_at": "2026-09-24T06:00:00Z",
+                "assignments": [
+                  {
+                    "lot": "yana-food-lot-v1",
+                    "kg": 4000
+                  }
+                ],
+                "actions": [
+                  {
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "origin": "severny",
+                    "destination": "ust-kuyga",
+                    "mode": "river",
+                    "operation": "sail",
+                    "resources": [
+                      "yana-training-reserve"
+                    ],
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z"
+                  }
+                ],
+                "reservations": [
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "resource_id": "yana-training-reserve"
+                  }
+                ],
+                "leg_limits": [
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "depth",
+                    "depth_cm": 104.0,
+                    "required_depth_cm": 102.0,
+                    "margin_cm": 10.0,
+                    "spare_cm": 2.0,
+                    "max_kg": 4666,
+                    "known_at": "2026-09-22T03:30:00Z",
+                    "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                    "status": "observed",
+                    "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4500 кг"
+                  },
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:02:25Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  },
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:12:51Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "same_volume_plans": [
+          {
+            "strategy": "critical",
+            "delivered_kg": 8000,
+            "remaining_kg": 7000,
+            "direct_cost_rub": 169000,
+            "shortfall_cost_rub": 420000,
+            "total_cost_rub": 589000
+          },
+          {
+            "strategy": "direct_cost",
+            "delivered_kg": 8000,
+            "remaining_kg": 7000,
+            "direct_cost_rub": 169000,
+            "shortfall_cost_rub": 420000,
+            "total_cost_rub": 589000
+          },
+          {
+            "strategy": "total_cost",
+            "delivered_kg": 8000,
+            "remaining_kg": 7000,
+            "direct_cost_rub": 169000,
+            "shortfall_cost_rub": 420000,
+            "total_cost_rub": 589000
+          }
+        ]
+      }
+    },
+    "93": {
+      "manual": {
+        "baseline": {
+          "delivered_kg": 0,
+          "remaining_kg": 15000,
+          "direct_cost_rub": 0,
+          "shortfall_cost_rub": 2820000,
+          "total_cost_rub": 2820000
+        },
+        "plans": {
+          "critical": {
+            "delivered_kg": 1000,
+            "remaining_kg": 14000,
+            "direct_cost_rub": 35000,
+            "shortfall_cost_rub": 2520000,
+            "total_cost_rub": 2555000
+          },
+          "direct_cost": {
+            "delivered_kg": 1000,
+            "remaining_kg": 14000,
+            "direct_cost_rub": 35000,
+            "shortfall_cost_rub": 2520000,
+            "total_cost_rub": 2555000
+          },
+          "total_cost": {
+            "delivered_kg": 1000,
+            "remaining_kg": 14000,
+            "direct_cost_rub": 35000,
+            "shortfall_cost_rub": 2520000,
+            "total_cost_rub": 2555000
+          }
+        },
+        "same_volume": {
+          "critical": {
+            "delivered_kg": 1000,
+            "remaining_kg": 14000,
+            "direct_cost_rub": 35000,
+            "shortfall_cost_rub": 2520000,
+            "total_cost_rub": 2555000
+          },
+          "direct_cost": {
+            "delivered_kg": 1000,
+            "remaining_kg": 14000,
+            "direct_cost_rub": 35000,
+            "shortfall_cost_rub": 2520000,
+            "total_cost_rub": 2555000
+          },
+          "total_cost": {
+            "delivered_kg": 1000,
+            "remaining_kg": 14000,
+            "direct_cost_rub": 35000,
+            "shortfall_cost_rub": 2520000,
+            "total_cost_rub": 2555000
+          }
+        },
+        "depth_limits_kg": [
+          0,
+          1000
+        ],
+        "reserve_food_kg": 1000,
+        "assignments_considered": 3
+      },
+      "result": {
+        "as_of": "2026-09-22T03:30:00Z",
+        "revision": "5af973eae23fab79b8de32362ae6e88f04f32129b8b5335651003ab59c3a2991",
+        "status": "partial",
+        "search": {
+          "enumerated": 3,
+          "loading_unit_kg": 500,
+          "candidate_paths": [
+            "yana-shared-voyage",
+            "yana-reserve"
+          ]
+        },
+        "hard_floor_kg": {
+          "1": 1000,
+          "2": 0
+        },
+        "trips": [
+          {
+            "path_id": "yana-shared-voyage",
+            "label": "Совместный учебный рейс Северный — Усть-Куйга",
+            "status": "excluded",
+            "reasons": [
+              "Глубина 93 см, запас под килем 10 см, предел массы по осадке 0 кг",
+              "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+            ],
+            "depth_cm": 93.0,
+            "max_kg": 0,
+            "event_id": "event-92ef11919ed662598fdfe89bd628385d0842d9e267f3837b9eab7e51f26a7a93",
+            "source_ref": "Учебная кривая осадки и фиксированная ставка совместного рейса.",
+            "event_source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+            "latest_start": "2026-09-22T04:00:00Z",
+            "acceptance_at": "2026-09-23T12:00:00Z",
+            "leg_limits": [
+              {
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "depth",
+                "depth_cm": 93.0,
+                "required_depth_cm": 92.0,
+                "margin_cm": 10.0,
+                "spare_cm": 1.0,
+                "max_kg": 357,
+                "known_at": "2026-09-22T03:30:00Z",
+                "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                "status": "observed",
+                "reason": "Глубина 93 см, запас под килем 10 см, предел массы по осадке 0 кг"
+              },
+              {
+                "start": "2026-09-23T00:00:00Z",
+                "end": "2026-09-23T12:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "wind",
+                "depth_cm": null,
+                "required_depth_cm": null,
+                "margin_cm": null,
+                "spare_cm": null,
+                "max_kg": null,
+                "known_at": "2026-09-21T22:02:25Z",
+                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                "status": "scenario",
+                "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+              }
+            ]
+          },
+          {
+            "path_id": "yana-reserve",
+            "label": "Учебное резервное судно · малый трюм",
+            "status": "feasible",
+            "reasons": [
+              "Глубина 93 см, запас под килем 10 см, предел массы по осадке 1000 кг",
+              "Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+              "yana-training-reserve · трюм 8 м³ вмещает 4000 кг",
+              "yana-training-reserve · груз несовместим"
+            ],
+            "depth_cm": 93.0,
+            "max_kg": 1000,
+            "event_id": "event-92ef11919ed662598fdfe89bd628385d0842d9e267f3837b9eab7e51f26a7a93",
+            "source_ref": "Учебная кривая осадки и фиксированная ставка малого резерва.",
+            "event_source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+            "latest_start": "2026-09-23T08:00:00Z",
+            "acceptance_at": "2026-09-24T06:00:00Z",
+            "leg_limits": [
+              {
+                "start": "2026-09-23T16:00:00Z",
+                "end": "2026-09-24T06:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "depth",
+                "depth_cm": 93.0,
+                "required_depth_cm": 90.0,
+                "margin_cm": 10.0,
+                "spare_cm": 3.0,
+                "max_kg": 1000,
+                "known_at": "2026-09-22T03:30:00Z",
+                "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                "status": "observed",
+                "reason": "Глубина 93 см, запас под килем 10 см, предел массы по осадке 1000 кг"
+              },
+              {
+                "start": "2026-09-23T16:00:00Z",
+                "end": "2026-09-24T06:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "wind",
+                "depth_cm": null,
+                "required_depth_cm": null,
+                "margin_cm": null,
+                "spare_cm": null,
+                "max_kg": null,
+                "known_at": "2026-09-21T22:02:25Z",
+                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                "status": "scenario",
+                "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+              },
+              {
+                "start": "2026-09-23T16:00:00Z",
+                "end": "2026-09-24T06:00:00Z",
+                "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                "limit_kind": "wind",
+                "depth_cm": null,
+                "required_depth_cm": null,
+                "margin_cm": null,
+                "spare_cm": null,
+                "max_kg": null,
+                "known_at": "2026-09-21T22:12:51Z",
+                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                "status": "scenario",
+                "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+              }
+            ]
+          }
+        ],
+        "baseline": {
+          "strategy": "baseline",
+          "rows": [
+            {
+              "lot": "yana-food-lot-v1",
+              "cargo_label": "Продовольствие",
+              "priority": 1,
+              "requested_kg": 8000,
+              "delivered_kg": 0,
+              "remaining_kg": 8000,
+              "reasons": [
+                "В утверждённом манифесте 4000 кг; к сроку 0 кг",
+                "Совместный учебный рейс Северный — Усть-Куйга · Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+              ]
+            },
+            {
+              "lot": "yana-municipal-equipment-lot-v1",
+              "cargo_label": "Оборудование для муниципального пункта",
+              "priority": 2,
+              "requested_kg": 4000,
+              "delivered_kg": 0,
+              "remaining_kg": 4000,
+              "reasons": [
+                "В утверждённом манифесте 3000 кг; к сроку 0 кг",
+                "Совместный учебный рейс Северный — Усть-Куйга · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+              ]
+            },
+            {
+              "lot": "yana-household-goods-lot-v1",
+              "cargo_label": "Бытовые товары",
+              "priority": 3,
+              "requested_kg": 3000,
+              "delivered_kg": 0,
+              "remaining_kg": 3000,
+              "reasons": [
+                "В утверждённом манифесте 2000 кг; к сроку 0 кг",
+                "Совместный учебный рейс Северный — Усть-Куйга · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+              ]
+            }
+          ],
+          "delivered_kg": 0,
+          "critical_shortfall_kg": 8000,
+          "remaining_kg": 15000,
+          "direct_cost_rub": 0,
+          "shortfall_cost_rub": 2820000,
+          "total_cost_rub": 2820000,
+          "latest_start": null,
+          "acceptance_at": null,
+          "retained_moves": [],
+          "scenario_costs": [
+            {
+              "scenario_id": "gefs-2026092118-c00",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 0,
+              "shortfall_cost_rub": 2820000
+            },
+            {
+              "scenario_id": "gefs-2026092118-p01",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 0,
+              "shortfall_cost_rub": 2820000
+            },
+            {
+              "scenario_id": "gefs-2026092118-p02",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 0,
+              "shortfall_cost_rub": 2820000
+            }
+          ],
+          "moves": []
+        },
+        "plans": [
+          {
+            "strategy": "critical",
+            "rows": [
+              {
+                "lot": "yana-food-lot-v1",
+                "cargo_label": "Продовольствие",
+                "priority": 1,
+                "requested_kg": 8000,
+                "delivered_kg": 1000,
+                "remaining_kg": 7000,
+                "reasons": [
+                  "Совместный учебный рейс Северный — Усть-Куйга · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · Глубина 93 см, запас под килем 10 см, предел массы по осадке 1000 кг"
+                ]
+              },
+              {
+                "lot": "yana-municipal-equipment-lot-v1",
+                "cargo_label": "Оборудование для муниципального пункта",
+                "priority": 2,
+                "requested_kg": 4000,
+                "delivered_kg": 0,
+                "remaining_kg": 4000,
+                "reasons": [
+                  "Совместный учебный рейс Северный — Усть-Куйга · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+                ]
+              },
+              {
+                "lot": "yana-household-goods-lot-v1",
+                "cargo_label": "Бытовые товары",
+                "priority": 3,
+                "requested_kg": 3000,
+                "delivered_kg": 0,
+                "remaining_kg": 3000,
+                "reasons": [
+                  "Совместный учебный рейс Северный — Усть-Куйга · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+                ]
+              }
+            ],
+            "delivered_kg": 1000,
+            "critical_shortfall_kg": 7000,
+            "remaining_kg": 14000,
+            "direct_cost_rub": 35000,
+            "shortfall_cost_rub": 2520000,
+            "total_cost_rub": 2555000,
+            "latest_start": "2026-09-23T08:00:00Z",
+            "acceptance_at": "2026-09-24T06:00:00Z",
+            "retained_moves": [],
+            "scenario_costs": [
+              {
+                "scenario_id": "gefs-2026092118-c00",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 1000,
+                "shortfall_cost_rub": 2520000
+              },
+              {
+                "scenario_id": "gefs-2026092118-p01",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 1000,
+                "shortfall_cost_rub": 2520000
+              },
+              {
+                "scenario_id": "gefs-2026092118-p02",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 1000,
+                "shortfall_cost_rub": 2520000
+              }
+            ],
+            "moves": [
+              {
+                "path_id": "yana-reserve",
+                "label": "Учебное резервное судно · малый трюм",
+                "resource_id": "yana-training-reserve",
+                "kg": 1000,
+                "volume_m3": 2.0,
+                "draft_cm": 83.0,
+                "latest_start": "2026-09-23T08:00:00Z",
+                "acceptance_at": "2026-09-24T06:00:00Z",
+                "assignments": [
+                  {
+                    "lot": "yana-food-lot-v1",
+                    "kg": 1000
+                  }
+                ],
+                "actions": [
+                  {
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "origin": "severny",
+                    "destination": "ust-kuyga",
+                    "mode": "river",
+                    "operation": "sail",
+                    "resources": [
+                      "yana-training-reserve"
+                    ],
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z"
+                  }
+                ],
+                "reservations": [
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "resource_id": "yana-training-reserve"
+                  }
+                ],
+                "leg_limits": [
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "depth",
+                    "depth_cm": 93.0,
+                    "required_depth_cm": 93.0,
+                    "margin_cm": 10.0,
+                    "spare_cm": 0.0,
+                    "max_kg": 1000,
+                    "known_at": "2026-09-22T03:30:00Z",
+                    "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                    "status": "observed",
+                    "reason": "Глубина 93 см, запас под килем 10 см, предел массы по осадке 1000 кг"
+                  },
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:02:25Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  },
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:12:51Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "strategy": "direct_cost",
+            "rows": [
+              {
+                "lot": "yana-food-lot-v1",
+                "cargo_label": "Продовольствие",
+                "priority": 1,
+                "requested_kg": 8000,
+                "delivered_kg": 1000,
+                "remaining_kg": 7000,
+                "reasons": [
+                  "Совместный учебный рейс Северный — Усть-Куйга · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · Глубина 93 см, запас под килем 10 см, предел массы по осадке 1000 кг"
+                ]
+              },
+              {
+                "lot": "yana-municipal-equipment-lot-v1",
+                "cargo_label": "Оборудование для муниципального пункта",
+                "priority": 2,
+                "requested_kg": 4000,
+                "delivered_kg": 0,
+                "remaining_kg": 4000,
+                "reasons": [
+                  "Совместный учебный рейс Северный — Усть-Куйга · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+                ]
+              },
+              {
+                "lot": "yana-household-goods-lot-v1",
+                "cargo_label": "Бытовые товары",
+                "priority": 3,
+                "requested_kg": 3000,
+                "delivered_kg": 0,
+                "remaining_kg": 3000,
+                "reasons": [
+                  "Совместный учебный рейс Северный — Усть-Куйга · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+                ]
+              }
+            ],
+            "delivered_kg": 1000,
+            "critical_shortfall_kg": 7000,
+            "remaining_kg": 14000,
+            "direct_cost_rub": 35000,
+            "shortfall_cost_rub": 2520000,
+            "total_cost_rub": 2555000,
+            "latest_start": "2026-09-23T08:00:00Z",
+            "acceptance_at": "2026-09-24T06:00:00Z",
+            "retained_moves": [],
+            "scenario_costs": [
+              {
+                "scenario_id": "gefs-2026092118-c00",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 1000,
+                "shortfall_cost_rub": 2520000
+              },
+              {
+                "scenario_id": "gefs-2026092118-p01",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 1000,
+                "shortfall_cost_rub": 2520000
+              },
+              {
+                "scenario_id": "gefs-2026092118-p02",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 1000,
+                "shortfall_cost_rub": 2520000
+              }
+            ],
+            "moves": [
+              {
+                "path_id": "yana-reserve",
+                "label": "Учебное резервное судно · малый трюм",
+                "resource_id": "yana-training-reserve",
+                "kg": 1000,
+                "volume_m3": 2.0,
+                "draft_cm": 83.0,
+                "latest_start": "2026-09-23T08:00:00Z",
+                "acceptance_at": "2026-09-24T06:00:00Z",
+                "assignments": [
+                  {
+                    "lot": "yana-food-lot-v1",
+                    "kg": 1000
+                  }
+                ],
+                "actions": [
+                  {
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "origin": "severny",
+                    "destination": "ust-kuyga",
+                    "mode": "river",
+                    "operation": "sail",
+                    "resources": [
+                      "yana-training-reserve"
+                    ],
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z"
+                  }
+                ],
+                "reservations": [
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "resource_id": "yana-training-reserve"
+                  }
+                ],
+                "leg_limits": [
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "depth",
+                    "depth_cm": 93.0,
+                    "required_depth_cm": 93.0,
+                    "margin_cm": 10.0,
+                    "spare_cm": 0.0,
+                    "max_kg": 1000,
+                    "known_at": "2026-09-22T03:30:00Z",
+                    "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                    "status": "observed",
+                    "reason": "Глубина 93 см, запас под килем 10 см, предел массы по осадке 1000 кг"
+                  },
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:02:25Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  },
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:12:51Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "strategy": "total_cost",
+            "rows": [
+              {
+                "lot": "yana-food-lot-v1",
+                "cargo_label": "Продовольствие",
+                "priority": 1,
+                "requested_kg": 8000,
+                "delivered_kg": 1000,
+                "remaining_kg": 7000,
+                "reasons": [
+                  "Совместный учебный рейс Северный — Усть-Куйга · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · Глубина 93 см, запас под килем 10 см, предел массы по осадке 1000 кг"
+                ]
+              },
+              {
+                "lot": "yana-municipal-equipment-lot-v1",
+                "cargo_label": "Оборудование для муниципального пункта",
+                "priority": 2,
+                "requested_kg": 4000,
+                "delivered_kg": 0,
+                "remaining_kg": 4000,
+                "reasons": [
+                  "Совместный учебный рейс Северный — Усть-Куйга · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+                ]
+              },
+              {
+                "lot": "yana-household-goods-lot-v1",
+                "cargo_label": "Бытовые товары",
+                "priority": 3,
+                "requested_kg": 3000,
+                "delivered_kg": 0,
+                "remaining_kg": 3000,
+                "reasons": [
+                  "Совместный учебный рейс Северный — Усть-Куйга · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · Ветер 7.1 м/с при учебном пределе 8.0 м/с",
+                  "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим"
+                ]
+              }
+            ],
+            "delivered_kg": 1000,
+            "critical_shortfall_kg": 7000,
+            "remaining_kg": 14000,
+            "direct_cost_rub": 35000,
+            "shortfall_cost_rub": 2520000,
+            "total_cost_rub": 2555000,
+            "latest_start": "2026-09-23T08:00:00Z",
+            "acceptance_at": "2026-09-24T06:00:00Z",
+            "retained_moves": [],
+            "scenario_costs": [
+              {
+                "scenario_id": "gefs-2026092118-c00",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 1000,
+                "shortfall_cost_rub": 2520000
+              },
+              {
+                "scenario_id": "gefs-2026092118-p01",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 1000,
+                "shortfall_cost_rub": 2520000
+              },
+              {
+                "scenario_id": "gefs-2026092118-p02",
+                "weather_release_id": "gefs-2026092118",
+                "weight": 1,
+                "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+                "delivered_kg": 1000,
+                "shortfall_cost_rub": 2520000
+              }
+            ],
+            "moves": [
+              {
+                "path_id": "yana-reserve",
+                "label": "Учебное резервное судно · малый трюм",
+                "resource_id": "yana-training-reserve",
+                "kg": 1000,
+                "volume_m3": 2.0,
+                "draft_cm": 83.0,
+                "latest_start": "2026-09-23T08:00:00Z",
+                "acceptance_at": "2026-09-24T06:00:00Z",
+                "assignments": [
+                  {
+                    "lot": "yana-food-lot-v1",
+                    "kg": 1000
+                  }
+                ],
+                "actions": [
+                  {
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "origin": "severny",
+                    "destination": "ust-kuyga",
+                    "mode": "river",
+                    "operation": "sail",
+                    "resources": [
+                      "yana-training-reserve"
+                    ],
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z"
+                  }
+                ],
+                "reservations": [
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "resource_id": "yana-training-reserve"
+                  }
+                ],
+                "leg_limits": [
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "depth",
+                    "depth_cm": 93.0,
+                    "required_depth_cm": 93.0,
+                    "margin_cm": 10.0,
+                    "spare_cm": 0.0,
+                    "max_kg": 1000,
+                    "known_at": "2026-09-22T03:30:00Z",
+                    "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+                    "status": "observed",
+                    "reason": "Глубина 93 см, запас под килем 10 см, предел массы по осадке 1000 кг"
+                  },
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:02:25Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  },
+                  {
+                    "start": "2026-09-23T16:00:00Z",
+                    "end": "2026-09-24T06:00:00Z",
+                    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+                    "limit_kind": "wind",
+                    "depth_cm": null,
+                    "required_depth_cm": null,
+                    "margin_cm": null,
+                    "spare_cm": null,
+                    "max_kg": null,
+                    "known_at": "2026-09-21T22:12:51Z",
+                    "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+                    "status": "scenario",
+                    "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "same_volume_plans": [
+          {
+            "strategy": "critical",
+            "delivered_kg": 1000,
+            "remaining_kg": 14000,
+            "direct_cost_rub": 35000,
+            "shortfall_cost_rub": 2520000,
+            "total_cost_rub": 2555000
+          },
+          {
+            "strategy": "direct_cost",
+            "delivered_kg": 1000,
+            "remaining_kg": 14000,
+            "direct_cost_rub": 35000,
+            "shortfall_cost_rub": 2520000,
+            "total_cost_rub": 2555000
+          },
+          {
+            "strategy": "total_cost",
+            "delivered_kg": 1000,
+            "remaining_kg": 14000,
+            "direct_cost_rub": 35000,
+            "shortfall_cost_rub": 2520000,
+            "total_cost_rub": 2555000
+          }
+        ]
+      }
+    }
+  },
+  "equal_volume_control": {
+    "baseline": {
+      "delivered_kg": 4000,
+      "remaining_kg": 1000,
+      "direct_cost_rub": 101000,
+      "shortfall_cost_rub": 20000,
+      "total_cost_rub": 121000
+    },
+    "plans": {
+      "critical": {
+        "delivered_kg": 5000,
+        "remaining_kg": 0,
+        "direct_cost_rub": 115000,
+        "shortfall_cost_rub": 0,
+        "total_cost_rub": 115000
+      },
+      "direct_cost": {
+        "delivered_kg": 2000,
+        "remaining_kg": 3000,
+        "direct_cost_rub": 73000,
+        "shortfall_cost_rub": 60000,
+        "total_cost_rub": 133000
+      },
+      "total_cost": {
+        "delivered_kg": 5000,
+        "remaining_kg": 0,
+        "direct_cost_rub": 115000,
+        "shortfall_cost_rub": 0,
+        "total_cost_rub": 115000
+      }
+    },
+    "same_volume": {
+      "critical": {
+        "delivered_kg": 5000,
+        "remaining_kg": 0,
+        "direct_cost_rub": 115000,
+        "shortfall_cost_rub": 0,
+        "total_cost_rub": 115000
+      },
+      "direct_cost": {
+        "delivered_kg": 5000,
+        "remaining_kg": 0,
+        "direct_cost_rub": 115000,
+        "shortfall_cost_rub": 0,
+        "total_cost_rub": 115000
+      },
+      "total_cost": {
+        "delivered_kg": 5000,
+        "remaining_kg": 0,
+        "direct_cost_rub": 115000,
+        "shortfall_cost_rub": 0,
+        "total_cost_rub": 115000
+      }
+    },
+    "depth_limits_kg": [
+      10000,
+      5000
+    ],
+    "reserve_food_kg": 4000,
+    "assignments_considered": 63
+  },
+  "indigirka": {
+    "manual": {
+      "delivered_kg": 90000,
+      "remaining_kg": 0,
+      "direct_cost_rub": 300000,
+      "shortfall_cost_rub": 0,
+      "total_cost_rub": 300000
+    },
+    "computed": {
+      "as_of": "2026-09-22T00:00:00Z",
+      "revision": "c3808740c7ba18ced29d5d69c9a741d9ce0b92e6b3cc875be68017a39e253633",
+      "status": "proposal",
+      "search": {
+        "enumerated": 3927,
+        "loading_unit_kg": 1000,
+        "candidate_paths": [
+          "direct",
+          "busy",
+          "compact",
+          "lighter",
+          "unsurveyed"
+        ]
+      },
+      "hard_floor_kg": {
+        "1": 90000
+      },
+      "trips": [
+        {
+          "path_id": "direct",
+          "label": "Исходный рейс",
+          "status": "feasible",
+          "reasons": [
+            "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+          ],
+          "depth_cm": 180.0,
+          "max_kg": 50000,
+          "event_id": null,
+          "source_ref": "Учебные глубина и консервативная осадка основного хода. Версия demo-indigirka-coal-v1.",
+          "event_source_ref": null,
+          "latest_start": "2026-09-24T22:00:00Z",
+          "acceptance_at": "2026-09-26T12:00:00Z",
+          "leg_limits": [
+            {
+              "start": "2026-09-25T00:00:00Z",
+              "end": "2026-09-26T12:00:00Z",
+              "segment": "demo-main-channel",
+              "limit_kind": "depth",
+              "depth_cm": 180.0,
+              "required_depth_cm": 160.0,
+              "margin_cm": 20.0,
+              "spare_cm": 20.0,
+              "max_kg": 50000,
+              "known_at": "2026-09-21T00:00:00Z",
+              "source_ref": "Учебные глубина и консервативная осадка основного хода. Версия demo-indigirka-coal-v1.",
+              "status": "scenario",
+              "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+            }
+          ]
+        },
+        {
+          "path_id": "busy",
+          "label": "Резервная баржа",
+          "status": "excluded",
+          "reasons": [
+            "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг",
+            "Мощность перевалки за окно 48000 кг",
+            "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг",
+            "demo-busy · занят в интервале подхода или работы"
+          ],
+          "depth_cm": 180.0,
+          "max_kg": 0,
+          "event_id": null,
+          "source_ref": "Учебные параметры рейса и календарь баржи из demo-indigirka-coal-v1.",
+          "event_source_ref": null,
+          "latest_start": "2026-09-22T22:00:00Z",
+          "acceptance_at": "2026-09-26T00:00:00Z",
+          "leg_limits": [
+            {
+              "start": "2026-09-24T00:00:00Z",
+              "end": "2026-09-24T12:00:00Z",
+              "segment": "demo-feeder",
+              "limit_kind": "depth",
+              "depth_cm": 180.0,
+              "required_depth_cm": 160.0,
+              "margin_cm": 20.0,
+              "spare_cm": 20.0,
+              "max_kg": 45000,
+              "known_at": "2026-09-21T00:00:00Z",
+              "source_ref": "Учебные параметры рейса и календарь баржи из demo-indigirka-coal-v1.",
+              "status": "scenario",
+              "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг"
+            },
+            {
+              "start": "2026-09-24T12:00:00Z",
+              "end": "2026-09-24T16:00:00Z",
+              "segment": "demo-berth",
+              "limit_kind": "transfer",
+              "depth_cm": null,
+              "required_depth_cm": null,
+              "margin_cm": null,
+              "spare_cm": null,
+              "max_kg": 48000,
+              "known_at": null,
+              "source_ref": "Учебные параметры рейса и календарь баржи из demo-indigirka-coal-v1.",
+              "status": "scenario",
+              "reason": "Мощность перевалки за окно 48000 кг"
+            },
+            {
+              "start": "2026-09-24T18:00:00Z",
+              "end": "2026-09-26T00:00:00Z",
+              "segment": "demo-shallow",
+              "limit_kind": "depth",
+              "depth_cm": 180.0,
+              "required_depth_cm": 160.0,
+              "margin_cm": 20.0,
+              "spare_cm": 20.0,
+              "max_kg": 50000,
+              "known_at": "2026-09-21T00:00:00Z",
+              "source_ref": "Учебные параметры рейса и календарь баржи из demo-indigirka-coal-v1.",
+              "status": "scenario",
+              "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+            }
+          ]
+        },
+        {
+          "path_id": "compact",
+          "label": "Малый трюм",
+          "status": "feasible",
+          "reasons": [
+            "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг",
+            "Мощность перевалки за окно 48000 кг",
+            "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг",
+            "demo-compact · трюм 45 м³ вмещает 36000 кг"
+          ],
+          "depth_cm": 180.0,
+          "max_kg": 45000,
+          "event_id": null,
+          "source_ref": "Учебные промеры двух переходов и малый трюм из demo-indigirka-coal-v1.",
+          "event_source_ref": null,
+          "latest_start": "2026-09-22T22:00:00Z",
+          "acceptance_at": "2026-09-26T00:00:00Z",
+          "leg_limits": [
+            {
+              "start": "2026-09-24T00:00:00Z",
+              "end": "2026-09-24T12:00:00Z",
+              "segment": "demo-feeder",
+              "limit_kind": "depth",
+              "depth_cm": 180.0,
+              "required_depth_cm": 160.0,
+              "margin_cm": 20.0,
+              "spare_cm": 20.0,
+              "max_kg": 45000,
+              "known_at": "2026-09-21T00:00:00Z",
+              "source_ref": "Учебные промеры двух переходов и малый трюм из demo-indigirka-coal-v1.",
+              "status": "scenario",
+              "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг"
+            },
+            {
+              "start": "2026-09-24T12:00:00Z",
+              "end": "2026-09-24T16:00:00Z",
+              "segment": "demo-berth",
+              "limit_kind": "transfer",
+              "depth_cm": null,
+              "required_depth_cm": null,
+              "margin_cm": null,
+              "spare_cm": null,
+              "max_kg": 48000,
+              "known_at": null,
+              "source_ref": "Учебные промеры двух переходов и малый трюм из demo-indigirka-coal-v1.",
+              "status": "scenario",
+              "reason": "Мощность перевалки за окно 48000 кг"
+            },
+            {
+              "start": "2026-09-24T18:00:00Z",
+              "end": "2026-09-26T00:00:00Z",
+              "segment": "demo-shallow",
+              "limit_kind": "depth",
+              "depth_cm": 180.0,
+              "required_depth_cm": 160.0,
+              "margin_cm": 20.0,
+              "spare_cm": 20.0,
+              "max_kg": 50000,
+              "known_at": "2026-09-21T00:00:00Z",
+              "source_ref": "Учебные промеры двух переходов и малый трюм из demo-indigirka-coal-v1.",
+              "status": "scenario",
+              "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+            }
+          ]
+        },
+        {
+          "path_id": "lighter",
+          "label": "Баржа с буксиром",
+          "status": "feasible",
+          "reasons": [
+            "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг",
+            "Мощность перевалки за окно 48000 кг",
+            "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+          ],
+          "depth_cm": 180.0,
+          "max_kg": 45000,
+          "event_id": null,
+          "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+          "event_source_ref": null,
+          "latest_start": "2026-09-22T22:00:00Z",
+          "acceptance_at": "2026-09-26T00:00:00Z",
+          "leg_limits": [
+            {
+              "start": "2026-09-24T00:00:00Z",
+              "end": "2026-09-24T12:00:00Z",
+              "segment": "demo-feeder",
+              "limit_kind": "depth",
+              "depth_cm": 180.0,
+              "required_depth_cm": 160.0,
+              "margin_cm": 20.0,
+              "spare_cm": 20.0,
+              "max_kg": 45000,
+              "known_at": "2026-09-21T00:00:00Z",
+              "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+              "status": "scenario",
+              "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг"
+            },
+            {
+              "start": "2026-09-24T12:00:00Z",
+              "end": "2026-09-24T16:00:00Z",
+              "segment": "demo-berth",
+              "limit_kind": "transfer",
+              "depth_cm": null,
+              "required_depth_cm": null,
+              "margin_cm": null,
+              "spare_cm": null,
+              "max_kg": 48000,
+              "known_at": null,
+              "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+              "status": "scenario",
+              "reason": "Мощность перевалки за окно 48000 кг"
+            },
+            {
+              "start": "2026-09-24T18:00:00Z",
+              "end": "2026-09-26T00:00:00Z",
+              "segment": "demo-shallow",
+              "limit_kind": "depth",
+              "depth_cm": 180.0,
+              "required_depth_cm": 160.0,
+              "margin_cm": 20.0,
+              "spare_cm": 20.0,
+              "max_kg": 50000,
+              "known_at": "2026-09-21T00:00:00Z",
+              "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+              "status": "scenario",
+              "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+            }
+          ]
+        },
+        {
+          "path_id": "unsurveyed",
+          "label": "Запасная протока",
+          "status": "conditional",
+          "reasons": [
+            "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг",
+            "Мощность перевалки за окно 48000 кг",
+            "Нет промера, покрывающего весь интервал перехода",
+            "demo-unsurveyed · нет глубины или осадки"
+          ],
+          "depth_cm": 180.0,
+          "max_kg": null,
+          "event_id": null,
+          "source_ref": "Учебная запасная протока из demo-indigirka-coal-v1. Глубина на последнем плече отсутствует.",
+          "event_source_ref": null,
+          "latest_start": "2026-09-22T22:00:00Z",
+          "acceptance_at": "2026-09-26T00:00:00Z",
+          "leg_limits": [
+            {
+              "start": "2026-09-24T00:00:00Z",
+              "end": "2026-09-24T12:00:00Z",
+              "segment": "demo-feeder",
+              "limit_kind": "depth",
+              "depth_cm": 180.0,
+              "required_depth_cm": 160.0,
+              "margin_cm": 20.0,
+              "spare_cm": 20.0,
+              "max_kg": 45000,
+              "known_at": "2026-09-21T00:00:00Z",
+              "source_ref": "Учебная запасная протока из demo-indigirka-coal-v1. Глубина на последнем плече отсутствует.",
+              "status": "scenario",
+              "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг"
+            },
+            {
+              "start": "2026-09-24T12:00:00Z",
+              "end": "2026-09-24T16:00:00Z",
+              "segment": "demo-berth",
+              "limit_kind": "transfer",
+              "depth_cm": null,
+              "required_depth_cm": null,
+              "margin_cm": null,
+              "spare_cm": null,
+              "max_kg": 48000,
+              "known_at": null,
+              "source_ref": "Учебная запасная протока из demo-indigirka-coal-v1. Глубина на последнем плече отсутствует.",
+              "status": "scenario",
+              "reason": "Мощность перевалки за окно 48000 кг"
+            },
+            {
+              "start": "2026-09-24T18:00:00Z",
+              "end": "2026-09-26T00:00:00Z",
+              "segment": "demo-unsurveyed",
+              "limit_kind": "depth",
+              "depth_cm": null,
+              "required_depth_cm": 160.0,
+              "margin_cm": 20.0,
+              "spare_cm": null,
+              "max_kg": null,
+              "known_at": "2026-09-21T00:00:00Z",
+              "source_ref": "Учебная запасная протока из demo-indigirka-coal-v1. Глубина на последнем плече отсутствует.",
+              "status": "unknown",
+              "reason": "Нет промера, покрывающего весь интервал перехода"
+            }
+          ]
+        }
+      ],
+      "baseline": {
+        "strategy": "baseline",
+        "rows": [
+          {
+            "lot": "demo-coal-lot",
+            "cargo_label": "Уголь",
+            "priority": 1,
+            "requested_kg": 90000,
+            "delivered_kg": 50000,
+            "remaining_kg": 40000,
+            "reasons": [
+              "В утверждённом манифесте 80000 кг; к сроку 50000 кг",
+              "demo-main-channel · Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг",
+              "Резервная баржа · demo-busy · занят в интервале подхода или работы",
+              "Запасная протока · demo-unsurveyed · нет глубины или осадки"
+            ]
+          }
+        ],
+        "delivered_kg": 50000,
+        "critical_shortfall_kg": 40000,
+        "remaining_kg": 40000,
+        "direct_cost_rub": 100000,
+        "shortfall_cost_rub": 800000,
+        "total_cost_rub": 900000,
+        "latest_start": "2026-09-24T22:00:00Z",
+        "acceptance_at": "2026-09-26T12:00:00Z",
+        "retained_moves": [],
+        "scenario_costs": [
+          {
+            "scenario_id": "gefs-2026092118-c00",
+            "weather_release_id": "gefs-2026092118",
+            "weight": 1,
+            "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+            "delivered_kg": 50000,
+            "shortfall_cost_rub": 800000
+          },
+          {
+            "scenario_id": "gefs-2026092118-p01",
+            "weather_release_id": "gefs-2026092118",
+            "weight": 1,
+            "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+            "delivered_kg": 50000,
+            "shortfall_cost_rub": 800000
+          },
+          {
+            "scenario_id": "gefs-2026092118-p02",
+            "weather_release_id": "gefs-2026092118",
+            "weight": 1,
+            "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+            "delivered_kg": 50000,
+            "shortfall_cost_rub": 800000
+          }
+        ],
+        "moves": [
+          {
+            "path_id": "direct",
+            "label": "Исходный рейс",
+            "resource_id": "demo-direct",
+            "kg": 50000,
+            "volume_m3": 62.5,
+            "draft_cm": 140.0,
+            "latest_start": "2026-09-24T22:00:00Z",
+            "acceptance_at": "2026-09-26T12:00:00Z",
+            "assignments": [
+              {
+                "lot": "demo-coal-lot",
+                "kg": 50000
+              }
+            ],
+            "actions": [
+              {
+                "segment": "demo-main-channel",
+                "origin": "chokurdakh",
+                "destination": "belaya-gora",
+                "mode": "river",
+                "operation": "sail",
+                "resources": [
+                  "demo-direct"
+                ],
+                "start": "2026-09-25T00:00:00Z",
+                "end": "2026-09-26T12:00:00Z"
+              }
+            ],
+            "reservations": [
+              {
+                "start": "2026-09-24T22:00:00Z",
+                "end": "2026-09-26T12:00:00Z",
+                "resource_id": "demo-direct"
+              }
+            ],
+            "leg_limits": [
+              {
+                "start": "2026-09-25T00:00:00Z",
+                "end": "2026-09-26T12:00:00Z",
+                "segment": "demo-main-channel",
+                "limit_kind": "depth",
+                "depth_cm": 180.0,
+                "required_depth_cm": 160.0,
+                "margin_cm": 20.0,
+                "spare_cm": 20.0,
+                "max_kg": 50000,
+                "known_at": "2026-09-21T00:00:00Z",
+                "source_ref": "Учебные глубина и консервативная осадка основного хода. Версия demo-indigirka-coal-v1.",
+                "status": "scenario",
+                "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+              }
+            ]
+          }
+        ]
+      },
+      "plans": [
+        {
+          "strategy": "critical",
+          "rows": [
+            {
+              "lot": "demo-coal-lot",
+              "cargo_label": "Уголь",
+              "priority": 1,
+              "requested_kg": 90000,
+              "delivered_kg": 90000,
+              "remaining_kg": 0,
+              "reasons": []
+            }
+          ],
+          "delivered_kg": 90000,
+          "critical_shortfall_kg": 0,
+          "remaining_kg": 0,
+          "direct_cost_rub": 300000,
+          "shortfall_cost_rub": 0,
+          "total_cost_rub": 300000,
+          "latest_start": "2026-09-22T22:00:00Z",
+          "acceptance_at": "2026-09-26T12:00:00Z",
+          "retained_moves": [],
+          "scenario_costs": [
+            {
+              "scenario_id": "gefs-2026092118-c00",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 90000,
+              "shortfall_cost_rub": 0
+            },
+            {
+              "scenario_id": "gefs-2026092118-p01",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 90000,
+              "shortfall_cost_rub": 0
+            },
+            {
+              "scenario_id": "gefs-2026092118-p02",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 90000,
+              "shortfall_cost_rub": 0
+            }
+          ],
+          "moves": [
+            {
+              "path_id": "direct",
+              "label": "Исходный рейс",
+              "resource_id": "demo-direct",
+              "kg": 50000,
+              "volume_m3": 62.5,
+              "draft_cm": 140.0,
+              "latest_start": "2026-09-24T22:00:00Z",
+              "acceptance_at": "2026-09-26T12:00:00Z",
+              "assignments": [
+                {
+                  "lot": "demo-coal-lot",
+                  "kg": 50000
+                }
+              ],
+              "actions": [
+                {
+                  "segment": "demo-main-channel",
+                  "origin": "chokurdakh",
+                  "destination": "belaya-gora",
+                  "mode": "river",
+                  "operation": "sail",
+                  "resources": [
+                    "demo-direct"
+                  ],
+                  "start": "2026-09-25T00:00:00Z",
+                  "end": "2026-09-26T12:00:00Z"
+                }
+              ],
+              "reservations": [
+                {
+                  "start": "2026-09-24T22:00:00Z",
+                  "end": "2026-09-26T12:00:00Z",
+                  "resource_id": "demo-direct"
+                }
+              ],
+              "leg_limits": [
+                {
+                  "start": "2026-09-25T00:00:00Z",
+                  "end": "2026-09-26T12:00:00Z",
+                  "segment": "demo-main-channel",
+                  "limit_kind": "depth",
+                  "depth_cm": 180.0,
+                  "required_depth_cm": 160.0,
+                  "margin_cm": 20.0,
+                  "spare_cm": 20.0,
+                  "max_kg": 50000,
+                  "known_at": "2026-09-21T00:00:00Z",
+                  "source_ref": "Учебные глубина и консервативная осадка основного хода. Версия demo-indigirka-coal-v1.",
+                  "status": "scenario",
+                  "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+                }
+              ]
+            },
+            {
+              "path_id": "lighter",
+              "label": "Баржа с буксиром",
+              "resource_id": "demo-feeder",
+              "kg": 40000,
+              "volume_m3": 50.0,
+              "draft_cm": 140.0,
+              "latest_start": "2026-09-22T22:00:00Z",
+              "acceptance_at": "2026-09-26T00:00:00Z",
+              "assignments": [
+                {
+                  "lot": "demo-coal-lot",
+                  "kg": 40000
+                }
+              ],
+              "actions": [
+                {
+                  "segment": "demo-feeder",
+                  "origin": "chokurdakh",
+                  "destination": "demo-transfer",
+                  "mode": "river",
+                  "operation": "sail",
+                  "resources": [
+                    "demo-feeder"
+                  ],
+                  "start": "2026-09-24T00:00:00Z",
+                  "end": "2026-09-24T12:00:00Z"
+                },
+                {
+                  "segment": "demo-berth",
+                  "origin": "demo-transfer",
+                  "destination": "demo-transfer",
+                  "mode": "river",
+                  "operation": "transfer",
+                  "resources": [
+                    "demo-crane"
+                  ],
+                  "start": "2026-09-24T12:00:00Z",
+                  "end": "2026-09-24T16:00:00Z"
+                },
+                {
+                  "segment": "demo-shallow",
+                  "origin": "demo-transfer",
+                  "destination": "belaya-gora",
+                  "mode": "river",
+                  "operation": "sail",
+                  "resources": [
+                    "demo-barge",
+                    "demo-tug"
+                  ],
+                  "start": "2026-09-24T18:00:00Z",
+                  "end": "2026-09-26T00:00:00Z"
+                }
+              ],
+              "reservations": [
+                {
+                  "start": "2026-09-23T22:00:00Z",
+                  "end": "2026-09-24T12:00:00Z",
+                  "resource_id": "demo-feeder"
+                },
+                {
+                  "start": "2026-09-24T10:00:00Z",
+                  "end": "2026-09-24T16:00:00Z",
+                  "resource_id": "demo-crane"
+                },
+                {
+                  "start": "2026-09-24T16:00:00Z",
+                  "end": "2026-09-26T00:00:00Z",
+                  "resource_id": "demo-barge"
+                },
+                {
+                  "start": "2026-09-24T16:00:00Z",
+                  "end": "2026-09-26T00:00:00Z",
+                  "resource_id": "demo-tug"
+                }
+              ],
+              "leg_limits": [
+                {
+                  "start": "2026-09-24T00:00:00Z",
+                  "end": "2026-09-24T12:00:00Z",
+                  "segment": "demo-feeder",
+                  "limit_kind": "depth",
+                  "depth_cm": 180.0,
+                  "required_depth_cm": 160.0,
+                  "margin_cm": 20.0,
+                  "spare_cm": 20.0,
+                  "max_kg": 45000,
+                  "known_at": "2026-09-21T00:00:00Z",
+                  "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+                  "status": "scenario",
+                  "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг"
+                },
+                {
+                  "start": "2026-09-24T12:00:00Z",
+                  "end": "2026-09-24T16:00:00Z",
+                  "segment": "demo-berth",
+                  "limit_kind": "transfer",
+                  "depth_cm": null,
+                  "required_depth_cm": null,
+                  "margin_cm": null,
+                  "spare_cm": null,
+                  "max_kg": 48000,
+                  "known_at": null,
+                  "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+                  "status": "scenario",
+                  "reason": "Мощность перевалки за окно 48000 кг"
+                },
+                {
+                  "start": "2026-09-24T18:00:00Z",
+                  "end": "2026-09-26T00:00:00Z",
+                  "segment": "demo-shallow",
+                  "limit_kind": "depth",
+                  "depth_cm": 180.0,
+                  "required_depth_cm": 160.0,
+                  "margin_cm": 20.0,
+                  "spare_cm": 20.0,
+                  "max_kg": 50000,
+                  "known_at": "2026-09-21T00:00:00Z",
+                  "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+                  "status": "scenario",
+                  "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "strategy": "direct_cost",
+          "rows": [
+            {
+              "lot": "demo-coal-lot",
+              "cargo_label": "Уголь",
+              "priority": 1,
+              "requested_kg": 90000,
+              "delivered_kg": 90000,
+              "remaining_kg": 0,
+              "reasons": []
+            }
+          ],
+          "delivered_kg": 90000,
+          "critical_shortfall_kg": 0,
+          "remaining_kg": 0,
+          "direct_cost_rub": 300000,
+          "shortfall_cost_rub": 0,
+          "total_cost_rub": 300000,
+          "latest_start": "2026-09-22T22:00:00Z",
+          "acceptance_at": "2026-09-26T12:00:00Z",
+          "retained_moves": [],
+          "scenario_costs": [
+            {
+              "scenario_id": "gefs-2026092118-c00",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 90000,
+              "shortfall_cost_rub": 0
+            },
+            {
+              "scenario_id": "gefs-2026092118-p01",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 90000,
+              "shortfall_cost_rub": 0
+            },
+            {
+              "scenario_id": "gefs-2026092118-p02",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 90000,
+              "shortfall_cost_rub": 0
+            }
+          ],
+          "moves": [
+            {
+              "path_id": "direct",
+              "label": "Исходный рейс",
+              "resource_id": "demo-direct",
+              "kg": 50000,
+              "volume_m3": 62.5,
+              "draft_cm": 140.0,
+              "latest_start": "2026-09-24T22:00:00Z",
+              "acceptance_at": "2026-09-26T12:00:00Z",
+              "assignments": [
+                {
+                  "lot": "demo-coal-lot",
+                  "kg": 50000
+                }
+              ],
+              "actions": [
+                {
+                  "segment": "demo-main-channel",
+                  "origin": "chokurdakh",
+                  "destination": "belaya-gora",
+                  "mode": "river",
+                  "operation": "sail",
+                  "resources": [
+                    "demo-direct"
+                  ],
+                  "start": "2026-09-25T00:00:00Z",
+                  "end": "2026-09-26T12:00:00Z"
+                }
+              ],
+              "reservations": [
+                {
+                  "start": "2026-09-24T22:00:00Z",
+                  "end": "2026-09-26T12:00:00Z",
+                  "resource_id": "demo-direct"
+                }
+              ],
+              "leg_limits": [
+                {
+                  "start": "2026-09-25T00:00:00Z",
+                  "end": "2026-09-26T12:00:00Z",
+                  "segment": "demo-main-channel",
+                  "limit_kind": "depth",
+                  "depth_cm": 180.0,
+                  "required_depth_cm": 160.0,
+                  "margin_cm": 20.0,
+                  "spare_cm": 20.0,
+                  "max_kg": 50000,
+                  "known_at": "2026-09-21T00:00:00Z",
+                  "source_ref": "Учебные глубина и консервативная осадка основного хода. Версия demo-indigirka-coal-v1.",
+                  "status": "scenario",
+                  "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+                }
+              ]
+            },
+            {
+              "path_id": "lighter",
+              "label": "Баржа с буксиром",
+              "resource_id": "demo-feeder",
+              "kg": 40000,
+              "volume_m3": 50.0,
+              "draft_cm": 140.0,
+              "latest_start": "2026-09-22T22:00:00Z",
+              "acceptance_at": "2026-09-26T00:00:00Z",
+              "assignments": [
+                {
+                  "lot": "demo-coal-lot",
+                  "kg": 40000
+                }
+              ],
+              "actions": [
+                {
+                  "segment": "demo-feeder",
+                  "origin": "chokurdakh",
+                  "destination": "demo-transfer",
+                  "mode": "river",
+                  "operation": "sail",
+                  "resources": [
+                    "demo-feeder"
+                  ],
+                  "start": "2026-09-24T00:00:00Z",
+                  "end": "2026-09-24T12:00:00Z"
+                },
+                {
+                  "segment": "demo-berth",
+                  "origin": "demo-transfer",
+                  "destination": "demo-transfer",
+                  "mode": "river",
+                  "operation": "transfer",
+                  "resources": [
+                    "demo-crane"
+                  ],
+                  "start": "2026-09-24T12:00:00Z",
+                  "end": "2026-09-24T16:00:00Z"
+                },
+                {
+                  "segment": "demo-shallow",
+                  "origin": "demo-transfer",
+                  "destination": "belaya-gora",
+                  "mode": "river",
+                  "operation": "sail",
+                  "resources": [
+                    "demo-barge",
+                    "demo-tug"
+                  ],
+                  "start": "2026-09-24T18:00:00Z",
+                  "end": "2026-09-26T00:00:00Z"
+                }
+              ],
+              "reservations": [
+                {
+                  "start": "2026-09-23T22:00:00Z",
+                  "end": "2026-09-24T12:00:00Z",
+                  "resource_id": "demo-feeder"
+                },
+                {
+                  "start": "2026-09-24T10:00:00Z",
+                  "end": "2026-09-24T16:00:00Z",
+                  "resource_id": "demo-crane"
+                },
+                {
+                  "start": "2026-09-24T16:00:00Z",
+                  "end": "2026-09-26T00:00:00Z",
+                  "resource_id": "demo-barge"
+                },
+                {
+                  "start": "2026-09-24T16:00:00Z",
+                  "end": "2026-09-26T00:00:00Z",
+                  "resource_id": "demo-tug"
+                }
+              ],
+              "leg_limits": [
+                {
+                  "start": "2026-09-24T00:00:00Z",
+                  "end": "2026-09-24T12:00:00Z",
+                  "segment": "demo-feeder",
+                  "limit_kind": "depth",
+                  "depth_cm": 180.0,
+                  "required_depth_cm": 160.0,
+                  "margin_cm": 20.0,
+                  "spare_cm": 20.0,
+                  "max_kg": 45000,
+                  "known_at": "2026-09-21T00:00:00Z",
+                  "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+                  "status": "scenario",
+                  "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг"
+                },
+                {
+                  "start": "2026-09-24T12:00:00Z",
+                  "end": "2026-09-24T16:00:00Z",
+                  "segment": "demo-berth",
+                  "limit_kind": "transfer",
+                  "depth_cm": null,
+                  "required_depth_cm": null,
+                  "margin_cm": null,
+                  "spare_cm": null,
+                  "max_kg": 48000,
+                  "known_at": null,
+                  "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+                  "status": "scenario",
+                  "reason": "Мощность перевалки за окно 48000 кг"
+                },
+                {
+                  "start": "2026-09-24T18:00:00Z",
+                  "end": "2026-09-26T00:00:00Z",
+                  "segment": "demo-shallow",
+                  "limit_kind": "depth",
+                  "depth_cm": 180.0,
+                  "required_depth_cm": 160.0,
+                  "margin_cm": 20.0,
+                  "spare_cm": 20.0,
+                  "max_kg": 50000,
+                  "known_at": "2026-09-21T00:00:00Z",
+                  "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+                  "status": "scenario",
+                  "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "strategy": "total_cost",
+          "rows": [
+            {
+              "lot": "demo-coal-lot",
+              "cargo_label": "Уголь",
+              "priority": 1,
+              "requested_kg": 90000,
+              "delivered_kg": 90000,
+              "remaining_kg": 0,
+              "reasons": []
+            }
+          ],
+          "delivered_kg": 90000,
+          "critical_shortfall_kg": 0,
+          "remaining_kg": 0,
+          "direct_cost_rub": 300000,
+          "shortfall_cost_rub": 0,
+          "total_cost_rub": 300000,
+          "latest_start": "2026-09-22T22:00:00Z",
+          "acceptance_at": "2026-09-26T12:00:00Z",
+          "retained_moves": [],
+          "scenario_costs": [
+            {
+              "scenario_id": "gefs-2026092118-c00",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 90000,
+              "shortfall_cost_rub": 0
+            },
+            {
+              "scenario_id": "gefs-2026092118-p01",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 90000,
+              "shortfall_cost_rub": 0
+            },
+            {
+              "scenario_id": "gefs-2026092118-p02",
+              "weather_release_id": "gefs-2026092118",
+              "weight": 1,
+              "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+              "delivered_kg": 90000,
+              "shortfall_cost_rub": 0
+            }
+          ],
+          "moves": [
+            {
+              "path_id": "direct",
+              "label": "Исходный рейс",
+              "resource_id": "demo-direct",
+              "kg": 50000,
+              "volume_m3": 62.5,
+              "draft_cm": 140.0,
+              "latest_start": "2026-09-24T22:00:00Z",
+              "acceptance_at": "2026-09-26T12:00:00Z",
+              "assignments": [
+                {
+                  "lot": "demo-coal-lot",
+                  "kg": 50000
+                }
+              ],
+              "actions": [
+                {
+                  "segment": "demo-main-channel",
+                  "origin": "chokurdakh",
+                  "destination": "belaya-gora",
+                  "mode": "river",
+                  "operation": "sail",
+                  "resources": [
+                    "demo-direct"
+                  ],
+                  "start": "2026-09-25T00:00:00Z",
+                  "end": "2026-09-26T12:00:00Z"
+                }
+              ],
+              "reservations": [
+                {
+                  "start": "2026-09-24T22:00:00Z",
+                  "end": "2026-09-26T12:00:00Z",
+                  "resource_id": "demo-direct"
+                }
+              ],
+              "leg_limits": [
+                {
+                  "start": "2026-09-25T00:00:00Z",
+                  "end": "2026-09-26T12:00:00Z",
+                  "segment": "demo-main-channel",
+                  "limit_kind": "depth",
+                  "depth_cm": 180.0,
+                  "required_depth_cm": 160.0,
+                  "margin_cm": 20.0,
+                  "spare_cm": 20.0,
+                  "max_kg": 50000,
+                  "known_at": "2026-09-21T00:00:00Z",
+                  "source_ref": "Учебные глубина и консервативная осадка основного хода. Версия demo-indigirka-coal-v1.",
+                  "status": "scenario",
+                  "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+                }
+              ]
+            },
+            {
+              "path_id": "lighter",
+              "label": "Баржа с буксиром",
+              "resource_id": "demo-feeder",
+              "kg": 40000,
+              "volume_m3": 50.0,
+              "draft_cm": 140.0,
+              "latest_start": "2026-09-22T22:00:00Z",
+              "acceptance_at": "2026-09-26T00:00:00Z",
+              "assignments": [
+                {
+                  "lot": "demo-coal-lot",
+                  "kg": 40000
+                }
+              ],
+              "actions": [
+                {
+                  "segment": "demo-feeder",
+                  "origin": "chokurdakh",
+                  "destination": "demo-transfer",
+                  "mode": "river",
+                  "operation": "sail",
+                  "resources": [
+                    "demo-feeder"
+                  ],
+                  "start": "2026-09-24T00:00:00Z",
+                  "end": "2026-09-24T12:00:00Z"
+                },
+                {
+                  "segment": "demo-berth",
+                  "origin": "demo-transfer",
+                  "destination": "demo-transfer",
+                  "mode": "river",
+                  "operation": "transfer",
+                  "resources": [
+                    "demo-crane"
+                  ],
+                  "start": "2026-09-24T12:00:00Z",
+                  "end": "2026-09-24T16:00:00Z"
+                },
+                {
+                  "segment": "demo-shallow",
+                  "origin": "demo-transfer",
+                  "destination": "belaya-gora",
+                  "mode": "river",
+                  "operation": "sail",
+                  "resources": [
+                    "demo-barge",
+                    "demo-tug"
+                  ],
+                  "start": "2026-09-24T18:00:00Z",
+                  "end": "2026-09-26T00:00:00Z"
+                }
+              ],
+              "reservations": [
+                {
+                  "start": "2026-09-23T22:00:00Z",
+                  "end": "2026-09-24T12:00:00Z",
+                  "resource_id": "demo-feeder"
+                },
+                {
+                  "start": "2026-09-24T10:00:00Z",
+                  "end": "2026-09-24T16:00:00Z",
+                  "resource_id": "demo-crane"
+                },
+                {
+                  "start": "2026-09-24T16:00:00Z",
+                  "end": "2026-09-26T00:00:00Z",
+                  "resource_id": "demo-barge"
+                },
+                {
+                  "start": "2026-09-24T16:00:00Z",
+                  "end": "2026-09-26T00:00:00Z",
+                  "resource_id": "demo-tug"
+                }
+              ],
+              "leg_limits": [
+                {
+                  "start": "2026-09-24T00:00:00Z",
+                  "end": "2026-09-24T12:00:00Z",
+                  "segment": "demo-feeder",
+                  "limit_kind": "depth",
+                  "depth_cm": 180.0,
+                  "required_depth_cm": 160.0,
+                  "margin_cm": 20.0,
+                  "spare_cm": 20.0,
+                  "max_kg": 45000,
+                  "known_at": "2026-09-21T00:00:00Z",
+                  "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+                  "status": "scenario",
+                  "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг"
+                },
+                {
+                  "start": "2026-09-24T12:00:00Z",
+                  "end": "2026-09-24T16:00:00Z",
+                  "segment": "demo-berth",
+                  "limit_kind": "transfer",
+                  "depth_cm": null,
+                  "required_depth_cm": null,
+                  "margin_cm": null,
+                  "spare_cm": null,
+                  "max_kg": 48000,
+                  "known_at": null,
+                  "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+                  "status": "scenario",
+                  "reason": "Мощность перевалки за окно 48000 кг"
+                },
+                {
+                  "start": "2026-09-24T18:00:00Z",
+                  "end": "2026-09-26T00:00:00Z",
+                  "segment": "demo-shallow",
+                  "limit_kind": "depth",
+                  "depth_cm": 180.0,
+                  "required_depth_cm": 160.0,
+                  "margin_cm": 20.0,
+                  "spare_cm": 20.0,
+                  "max_kg": 50000,
+                  "known_at": "2026-09-21T00:00:00Z",
+                  "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+                  "status": "scenario",
+                  "reason": "Глубина 180 см, запас под килем 20 см, предел массы по осадке 50000 кг"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "same_volume_plans": [
+        {
+          "strategy": "critical",
+          "delivered_kg": 90000,
+          "remaining_kg": 0,
+          "direct_cost_rub": 300000,
+          "shortfall_cost_rub": 0,
+          "total_cost_rub": 300000
+        },
+        {
+          "strategy": "direct_cost",
+          "delivered_kg": 90000,
+          "remaining_kg": 0,
+          "direct_cost_rub": 300000,
+          "shortfall_cost_rub": 0,
+          "total_cost_rub": 300000
+        },
+        {
+          "strategy": "total_cost",
+          "delivered_kg": 90000,
+          "remaining_kg": 0,
+          "direct_cost_rub": 300000,
+          "shortfall_cost_rub": 0,
+          "total_cost_rub": 300000
+        }
+      ]
+    }
+  },
+  "pilot": {
+    "pilot": {
+      "stage": "pilot",
+      "cohort_t": 200,
+      "timely_before_kg": 170000,
+      "emergency_before_kg": 10000,
+      "logistics_before_rub": 7000000,
+      "it_cost_rub": 2300000,
+      "budget_rub": {
+        "Работа команды": 1750000,
+        "Подготовка данных": 50000,
+        "Инфраструктура": 150000,
+        "Обучение и связь": 50000,
+        "Резерв": 300000
+      },
+      "reference_cohort_t": 200,
+      "budget_items": [
+        {
+          "category": "Работа команды",
+          "description": "Интеграция и интерфейс",
+          "quantity": 80,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Работа команды",
+          "description": "Расчёт и проверка данных",
+          "quantity": 40,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Работа команды",
+          "description": "Развёртывание и приёмка",
+          "quantity": 20,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Подготовка данных",
+          "description": "Очистка и документирование",
+          "quantity": 4,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Инфраструктура",
+          "description": "Локальный стенд и резервное копирование",
+          "quantity": 3,
+          "unit": "мес.",
+          "rate_rub": 50000
+        },
+        {
+          "category": "Обучение и связь",
+          "description": "Диспетчерский показ и инструкции",
+          "quantity": 4,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Резерв",
+          "description": "Запас на интеграцию и проверку",
+          "quantity": 1,
+          "unit": "пакет",
+          "rate_rub": 300000
+        }
+      ],
+      "cases": [
+        {
+          "label": "Осторожный",
+          "replacement_percent_of_air": 20,
+          "timely_gain_pp": 3,
+          "air_rub_t": 160000,
+          "alternative_rub_t": 80000,
+          "early_extra_rub_t": 15000,
+          "timely_kg": 176000,
+          "emergency_air_kg": 8000,
+          "replaced_kg": 2000,
+          "logistics_cost_rub": 6930000,
+          "logistics_savings_rub": 70000,
+          "net_effect_rub": -2230000,
+          "break_even_cohort_t": 6572
+        },
+        {
+          "label": "Базовый",
+          "replacement_percent_of_air": 50,
+          "timely_gain_pp": 6,
+          "air_rub_t": 240000,
+          "alternative_rub_t": 60000,
+          "early_extra_rub_t": 10000,
+          "timely_kg": 182000,
+          "emergency_air_kg": 5000,
+          "replaced_kg": 5000,
+          "logistics_cost_rub": 6220000,
+          "logistics_savings_rub": 780000,
+          "net_effect_rub": -1520000,
+          "break_even_cohort_t": 590
+        }
+      ]
+    },
+    "scale": {
+      "stage": "scale",
+      "cohort_t": 2000,
+      "timely_before_kg": 1700000,
+      "emergency_before_kg": 100000,
+      "logistics_before_rub": 70000000,
+      "it_cost_rub": 1200000,
+      "budget_rub": {
+        "Сопровождение за сезон": 750000,
+        "Подготовка данных": 150000,
+        "Инфраструктура": 200000,
+        "Резерв": 100000
+      },
+      "reference_cohort_t": 2000,
+      "budget_items": [
+        {
+          "category": "Сопровождение за сезон",
+          "description": "Поддержка и обновление расчёта",
+          "quantity": 60,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Подготовка данных",
+          "description": "Обновление и обработка источников",
+          "quantity": 12,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Инфраструктура",
+          "description": "Стенд и резервное копирование",
+          "quantity": 4,
+          "unit": "мес.",
+          "rate_rub": 50000
+        },
+        {
+          "category": "Резерв",
+          "description": "Запас на сезон",
+          "quantity": 1,
+          "unit": "пакет",
+          "rate_rub": 100000
+        }
+      ],
+      "cases": [
+        {
+          "label": "Осторожный",
+          "replacement_percent_of_air": 20,
+          "timely_gain_pp": 3,
+          "air_rub_t": 160000,
+          "alternative_rub_t": 80000,
+          "early_extra_rub_t": 15000,
+          "timely_kg": 1760000,
+          "emergency_air_kg": 80000,
+          "replaced_kg": 20000,
+          "logistics_cost_rub": 69300000,
+          "logistics_savings_rub": 700000,
+          "net_effect_rub": -500000,
+          "break_even_cohort_t": 3429
+        },
+        {
+          "label": "Базовый",
+          "replacement_percent_of_air": 50,
+          "timely_gain_pp": 6,
+          "air_rub_t": 240000,
+          "alternative_rub_t": 60000,
+          "early_extra_rub_t": 10000,
+          "timely_kg": 1820000,
+          "emergency_air_kg": 50000,
+          "replaced_kg": 50000,
+          "logistics_cost_rub": 62200000,
+          "logistics_savings_rub": 7800000,
+          "net_effect_rub": 6600000,
+          "break_even_cohort_t": 308
+        }
+      ]
+    }
+  }
+}

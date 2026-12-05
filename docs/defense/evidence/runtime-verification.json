@@ -1,0 +1,93 @@
+{
+  "base_revision": "db9249ed12d4a6150072d28b9f890e21edc412b7",
+  "test_output": {
+    "baseline_unit": [
+      "Ran 115 tests in 3.305s",
+      "OK"
+    ],
+    "final_unit": [
+      "Ran 115 tests in 5.776s",
+      "OK"
+    ],
+    "baseline_postgres": [
+      "run-d35638041c3db2993a7139fb11aea114c022a2640f223bdae9ae0961d919dc8c cba50496ba39a636b094ef6e0b2b0e511b8f66af72d13a113e84a32507bc9ccf be2740f8fec9f5a56b3334830796978e8574e2881a83e4f4e9227851448e8991",
+      "run-d35638041c3db2993a7139fb11aea114c022a2640f223bdae9ae0961d919dc8c cba50496ba39a636b094ef6e0b2b0e511b8f66af72d13a113e84a32507bc9ccf be2740f8fec9f5a56b3334830796978e8574e2881a83e4f4e9227851448e8991",
+      "Яна 0/8 → 2/6 → 8/0 т; одна из двух конкурирующих броней; повтор и досрочное прибытие; перевалка Индигирки."
+    ],
+    "final_postgres": [
+      "run-d35638041c3db2993a7139fb11aea114c022a2640f223bdae9ae0961d919dc8c cba50496ba39a636b094ef6e0b2b0e511b8f66af72d13a113e84a32507bc9ccf 069b0ed5ac499ae016f24cd795dac3b110916c3b4793ae6f88e6e8e01cd8c3d7",
+      "run-d35638041c3db2993a7139fb11aea114c022a2640f223bdae9ae0961d919dc8c cba50496ba39a636b094ef6e0b2b0e511b8f66af72d13a113e84a32507bc9ccf 069b0ed5ac499ae016f24cd795dac3b110916c3b4793ae6f88e6e8e01cd8c3d7",
+      "Яна 0/8 → 2/6 → 8/0 т; одна из двух конкурирующих броней; повтор и досрочное прибытие; перевалка Индигирки."
+    ],
+    "baseline_migration": [
+      "run-61beec1568e4b1f60a64da87a389aec94dc25a73a714b34b86f356526750a6c6 cef61c47b1cddcfa6e645a0b95cbe03788efbfa490fe9368e6ed8b9d0561e28e 161a490daee14f504bd33978f7809174e3104007c0111fd253240a2055baf2b1",
+      "0007 → head: original snapshot, decision, resource holds and replay verified"
+    ],
+    "final_migration": [
+      "run-61beec1568e4b1f60a64da87a389aec94dc25a73a714b34b86f356526750a6c6 cef61c47b1cddcfa6e645a0b95cbe03788efbfa490fe9368e6ed8b9d0561e28e 161a490daee14f504bd33978f7809174e3104007c0111fd253240a2055baf2b1",
+      "0007 → head: original snapshot, decision, resource holds and replay verified"
+    ],
+    "baseline_smoke": [
+      "Северный Альянс — интерфейс, API, OpenAPI и загрузка сценариев прошли проверку.",
+      "Северный Альянс — срезы и ретроспектива прошли проверку.",
+      "Северный Альянс — опубликованные показатели отфильтрованы по дате среза.",
+      "Северный Альянс — пересчёт в 06:00 и 06:01 UTC прошёл проверку.",
+      "Северный Альянс — грузы и глубины проверены на одной ревизии.",
+      "OK",
+      "Северный Альянс — доступ к журналу, проверка ревизии и запись в изолированную базу прошли проверку.",
+      "Северный Альянс — диагностика, глубины, резервные рейсы и экономика пилота прошли проверку.",
+      "Северный Альянс — пересчёт по новому промеру и права записи проверены через Nginx."
+    ],
+    "final_browser_smoke": [
+      "Северный Альянс — интерфейс, API, OpenAPI и загрузка сценариев прошли проверку.",
+      "Северный Альянс — срезы и ретроспектива прошли проверку.",
+      "Северный Альянс — опубликованные показатели отфильтрованы по дате среза.",
+      "Северный Альянс — пересчёт в 06:00 и 06:01 UTC прошёл проверку.",
+      "Северный Альянс — грузы и глубины проверены на одной ревизии.",
+      "OK",
+      "Северный Альянс — доступ к журналу, проверка ревизии и запись в изолированную базу прошли проверку.",
+      "Северный Альянс — диагностика, глубины, резервные рейсы и экономика пилота прошли проверку.",
+      "Северный Альянс — пересчёт по новому промеру и права записи проверены через Nginx.",
+      "Яна: 104 см · 169 000 / 589 000 ₽ · 2 т / 6 т на расчёте и обзоре · reload решения с актом",
+      "Индигирка: контекст в URL и интерфейсе · диагностика · расчёт worker · источники на 390 px"
+    ],
+    "final_react": [
+      "✓ built in 191ms"
+    ],
+    "final_isolated_python": [
+      "Ran 115 tests in 7.167s",
+      "OK"
+    ],
+    "independent_final_browser_and_replay": [
+      "Яна: 104 см · 169 000 / 589 000 ₽ · 2 т / 6 т на расчёте и обзоре · reload решения с актом",
+      "Индигирка: контекст в URL и интерфейсе · диагностика · расчёт worker · источники на 390 px",
+      "run-d35638041c3db2993a7139fb11aea114c022a2640f223bdae9ae0961d919dc8c cba50496ba39a636b094ef6e0b2b0e511b8f66af72d13a113e84a32507bc9ccf 6f2dbb73bd0699c2458ee31bbe683a6f721d7dbd84b9d0200572b69606a1bf51"
+    ],
+    "browser_saved_decision_replay": [
+      "run-81e228736b99b9d1e6ebce787316b447f36dfbb1a6f6626e540f83406b969b59 2782fd53ad4b7f2824bfa45e9bd745aa57a488b379c93357e57d048127425873 6f2dbb73bd0699c2458ee31bbe683a6f721d7dbd84b9d0200572b69606a1bf51",
+      "Новый сеанс Chromium по ссылке на снимок: вход по ключу, причина решения, срез 24.09 06:10 UTC, принято 2 т и осталось 6 т."
+    ]
+  },
+  "separate_databases": {
+    "af-verif-baseline-technical": {
+      "database": "17.12",
+      "alembic": "0009",
+      "run_id": "run-d35638041c3db2993a7139fb11aea114c022a2640f223bdae9ae0961d919dc8c",
+      "snapshot_id": "snapshot-621e93f113337a792cfa9e5688720f6a906420a52133894bc5d323d9202b1696",
+      "full_sha256": "be2740f8fec9f5a56b3334830796978e8574e2881a83e4f4e9227851448e8991",
+      "numerical_before_sha256": "4c0c2c731c459f3258988ec4162bcd2759079a834e5b7a08d3bce8b54b7ab9b9",
+      "numerical_after_sha256": "3d319927579bd31a8d107eebaba1dc834836f63100a4554b4f74b738b2c3265b",
+      "event_received_at": "2026-12-05T20:31:47.686749Z"
+    },
+    "af-verif-final-technical": {
+      "database": "17.12",
+      "alembic": "0009",
+      "run_id": "run-d35638041c3db2993a7139fb11aea114c022a2640f223bdae9ae0961d919dc8c",
+      "snapshot_id": "snapshot-621e93f113337a792cfa9e5688720f6a906420a52133894bc5d323d9202b1696",
+      "full_sha256": "d716f5dd711596bfffd4df97c07a9aa7bf9fa2e8afa7021a80ab6b005a8b200e",
+      "numerical_before_sha256": "4c0c2c731c459f3258988ec4162bcd2759079a834e5b7a08d3bce8b54b7ab9b9",
+      "numerical_after_sha256": "3d319927579bd31a8d107eebaba1dc834836f63100a4554b4f74b738b2c3265b",
+      "event_received_at": "2026-12-05T20:38:44.430826Z"
+    }
+  }
+}

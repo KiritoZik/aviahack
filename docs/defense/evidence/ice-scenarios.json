@@ -1,0 +1,579 @@
+{
+  "cutoff": "2026-09-22T00:00:00+00:00",
+  "archive_coverage": {
+    "weather_stations": 8,
+    "stations_with_2026": 1,
+    "issued_weather_runs": 0,
+    "marine_charts": 19,
+    "marine_layers": 17,
+    "labelled_river_ice_seasons": 0,
+    "ice_source_ref": "https://data.aari.ru/odata/_d0015_.php",
+    "station_source_ref": "https://doi.org/10.7289/V5D21VHZ"
+  },
+  "waterway_measure_counts": {
+    "forecast/first_floating_ice": 12,
+    "forecast/minimum_depth_cm": 2,
+    "forecast/minimum_stage_cm": 2,
+    "forecast/stable_ice_onset": 2,
+    "observation/draft_restriction": 2,
+    "observation/measured_depth": 18
+  },
+  "archive_views": {
+    "yana-food-v2": {
+      "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+      "weather_forecast": {
+        "kind": "forecast",
+        "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+        "measure": "Погода по сетке GEFS",
+        "unit": "выпуск",
+        "value": "GEFS · 21.09 18:00 UTC",
+        "issued_at": "2026-09-21T18:00:00Z",
+        "known_at": "2026-09-21T22:38:54Z",
+        "period": {
+          "start": "2026-09-22T00:00:00Z",
+          "end": "2026-09-26T18:00:00Z"
+        },
+        "source_ref": "https://registry.opendata.aws/noaa-gefs/",
+        "quality": "Контрольный и два возмущённых члена. Сетка 0,5°. Горизонты 6, 24, 48, 72 и 120 ч. Доступность каждого файла проверена по времени размещения в архиве NOAA."
+      },
+      "ice_probability": null,
+      "ice_reason": "Для оценки нужны даты появления льда и вскрытия по этому участку за несколько независимых сезонов, архив выпусков прогноза температуры и осадков и проверка качества отдельно по горизонту.",
+      "ice_advisories": [
+        {
+          "same_segment": false,
+          "report": {
+            "kind": "forecast",
+            "segment": "Сайды — Усть-Куйга",
+            "measure": "Первые плавучие формы льда",
+            "unit": "интервал дат",
+            "value": "1–4 октября",
+            "issued_at": "2026-09-20T00:00:00Z",
+            "known_at": "2026-09-21T00:00:00Z",
+            "period": {
+              "start": "2026-09-30T14:00:00Z",
+              "end": "2026-10-04T14:00:00Z"
+            },
+            "source_ref": "https://14.mchs.gov.ru/deyatelnost/press-centr/operativnaya-informaciya/5829357",
+            "quality": "Ориентировочный прогноз Якутского УГМС в публикации МЧС. Часовой пояс времени публикации не указан. Для среза взята календарная дата выпуска с доступностью с начала следующих суток UTC. Участок рейса № 1399 за пределами подтверждённого охвата. Сведения показаны как контекст."
+          }
+        },
+        {
+          "same_segment": false,
+          "report": {
+            "kind": "forecast",
+            "segment": "Юбилейная (гидропост)",
+            "measure": "Первые плавучие формы льда",
+            "unit": "интервал дат",
+            "value": "3–5 октября",
+            "issued_at": "2026-09-20T00:00:00Z",
+            "known_at": "2026-09-21T00:00:00Z",
+            "period": {
+              "start": "2026-10-02T14:00:00Z",
+              "end": "2026-10-05T14:00:00Z"
+            },
+            "source_ref": "https://14.mchs.gov.ru/deyatelnost/press-centr/operativnaya-informaciya/5829357",
+            "quality": "Ориентировочный прогноз Якутского УГМС в публикации МЧС. Часовой пояс времени публикации не указан. Для среза взята календарная дата выпуска с доступностью с начала следующих суток UTC. Участок рейса № 1399 за пределами подтверждённого охвата. Сведения показаны как контекст."
+          }
+        }
+      ],
+      "ice_weather_scenarios": [
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-c00",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T21:54:47Z",
+          "weather_lead_hours": 24,
+          "valid_until": "2026-09-22T18:00:00Z",
+          "air_temp_min_c": -2.246,
+          "air_temp_max_c": 5.054,
+          "wind_m_s": 5.047,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f006",
+          "precip_6h_mean_mm": 0.0,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f024"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-c00",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T22:02:25Z",
+          "weather_lead_hours": 48,
+          "valid_until": "2026-09-23T18:00:00Z",
+          "air_temp_min_c": -2.246,
+          "air_temp_max_c": 5.602,
+          "wind_m_s": 7.092,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+          "precip_6h_mean_mm": 0.017,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-c00",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T22:12:51Z",
+          "weather_lead_hours": 72,
+          "valid_until": "2026-09-24T18:00:00Z",
+          "air_temp_min_c": -1.298,
+          "air_temp_max_c": 5.654,
+          "wind_m_s": 7.092,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+          "precip_6h_mean_mm": 1.533,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-p01",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T21:57:42Z",
+          "weather_lead_hours": 24,
+          "valid_until": "2026-09-22T18:00:00Z",
+          "air_temp_min_c": -2.247,
+          "air_temp_max_c": 5.077,
+          "wind_m_s": 4.823,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f006",
+          "precip_6h_mean_mm": 0.0,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f024"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-p01",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T22:07:56Z",
+          "weather_lead_hours": 48,
+          "valid_until": "2026-09-23T18:00:00Z",
+          "air_temp_min_c": -2.247,
+          "air_temp_max_c": 6.631,
+          "wind_m_s": 7.417,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048",
+          "precip_6h_mean_mm": 0.325,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-p01",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T22:18:17Z",
+          "weather_lead_hours": 72,
+          "valid_until": "2026-09-24T18:00:00Z",
+          "air_temp_min_c": -1.369,
+          "air_temp_max_c": 6.631,
+          "wind_m_s": 7.417,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048",
+          "precip_6h_mean_mm": 0.767,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f072"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-p02",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T21:57:42Z",
+          "weather_lead_hours": 24,
+          "valid_until": "2026-09-22T18:00:00Z",
+          "air_temp_min_c": -2.946,
+          "air_temp_max_c": 4.909,
+          "wind_m_s": 4.727,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f006",
+          "precip_6h_mean_mm": 0.0,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f024"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-p02",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T22:07:56Z",
+          "weather_lead_hours": 48,
+          "valid_until": "2026-09-23T18:00:00Z",
+          "air_temp_min_c": -2.946,
+          "air_temp_max_c": 4.154,
+          "wind_m_s": 5.342,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048",
+          "precip_6h_mean_mm": 0.0,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-p02",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T22:18:17Z",
+          "weather_lead_hours": 72,
+          "valid_until": "2026-09-24T18:00:00Z",
+          "air_temp_min_c": -1.913,
+          "air_temp_max_c": 4.05,
+          "wind_m_s": 5.342,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048",
+          "precip_6h_mean_mm": 1.271,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f072"
+        }
+      ]
+    },
+    "demo-indigirka-coal-v1": {
+      "segment": "demo-main-channel",
+      "weather_forecast": {
+        "kind": "forecast",
+        "segment": "demo-main-channel",
+        "measure": "Погода по сетке GEFS",
+        "unit": "выпуск",
+        "value": "GEFS · 21.09 18:00 UTC",
+        "issued_at": "2026-09-21T18:00:00Z",
+        "known_at": "2026-09-21T22:38:54Z",
+        "period": {
+          "start": "2026-09-22T00:00:00Z",
+          "end": "2026-09-26T18:00:00Z"
+        },
+        "source_ref": "https://registry.opendata.aws/noaa-gefs/",
+        "quality": "Контрольный и два возмущённых члена. Сетка 0,5°. Горизонты 6, 24, 48, 72 и 120 ч. Доступность каждого файла проверена по времени размещения в архиве NOAA."
+      },
+      "ice_probability": null,
+      "ice_reason": "Для оценки нужны даты появления льда и вскрытия по этому участку за несколько независимых сезонов, архив выпусков прогноза температуры и осадков и проверка качества отдельно по горизонту.",
+      "ice_advisories": [
+        {
+          "same_segment": false,
+          "report": {
+            "kind": "forecast",
+            "segment": "Усть-Мома — Белая Гора",
+            "measure": "Первые плавучие формы льда",
+            "unit": "интервал дат",
+            "value": "4–8 октября",
+            "issued_at": "2026-09-21T00:00:00Z",
+            "known_at": "2026-09-22T00:00:00Z",
+            "period": {
+              "start": "2026-10-04T00:00:00Z",
+              "end": "2026-10-09T00:00:00Z"
+            },
+            "source_ref": "https://14.mchs.gov.ru/deyatelnost/press-centr/operativnaya-informaciya/prognozy/5829763",
+            "quality": "Дневная точность публикации. Доступность принята с начала следующих суток UTC."
+          }
+        }
+      ],
+      "ice_weather_scenarios": [
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-c00",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T21:54:47Z",
+          "weather_lead_hours": 24,
+          "valid_until": "2026-09-22T18:00:00Z",
+          "air_temp_min_c": -3.446,
+          "air_temp_max_c": 5.904,
+          "wind_m_s": 6.453,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f006",
+          "precip_6h_mean_mm": 0.067,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f024"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-c00",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T22:02:25Z",
+          "weather_lead_hours": 48,
+          "valid_until": "2026-09-23T18:00:00Z",
+          "air_temp_min_c": -3.446,
+          "air_temp_max_c": 3.754,
+          "wind_m_s": 4.393,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+          "precip_6h_mean_mm": 0.0,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-c00",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T22:12:51Z",
+          "weather_lead_hours": 72,
+          "valid_until": "2026-09-24T18:00:00Z",
+          "air_temp_min_c": -2.798,
+          "air_temp_max_c": 6.454,
+          "wind_m_s": 6.565,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072",
+          "precip_6h_mean_mm": 0.133,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-p01",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T21:57:42Z",
+          "weather_lead_hours": 24,
+          "valid_until": "2026-09-22T18:00:00Z",
+          "air_temp_min_c": -3.347,
+          "air_temp_max_c": 5.977,
+          "wind_m_s": 6.855,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f006",
+          "precip_6h_mean_mm": 0.201,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f024"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-p01",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T22:07:56Z",
+          "weather_lead_hours": 48,
+          "valid_until": "2026-09-23T18:00:00Z",
+          "air_temp_min_c": -3.347,
+          "air_temp_max_c": 4.931,
+          "wind_m_s": 5.554,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048",
+          "precip_6h_mean_mm": 0.017,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-p01",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T22:18:17Z",
+          "weather_lead_hours": 72,
+          "valid_until": "2026-09-24T18:00:00Z",
+          "air_temp_min_c": -3.592,
+          "air_temp_max_c": 4.931,
+          "wind_m_s": 6.571,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f072",
+          "precip_6h_mean_mm": 0.0,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f072"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-p02",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T21:57:42Z",
+          "weather_lead_hours": 24,
+          "valid_until": "2026-09-22T18:00:00Z",
+          "air_temp_min_c": -3.246,
+          "air_temp_max_c": 5.909,
+          "wind_m_s": 6.287,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f006",
+          "precip_6h_mean_mm": 0.042,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f024"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-p02",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T22:07:56Z",
+          "weather_lead_hours": 48,
+          "valid_until": "2026-09-23T18:00:00Z",
+          "air_temp_min_c": -3.513,
+          "air_temp_max_c": 3.354,
+          "wind_m_s": 3.521,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048",
+          "precip_6h_mean_mm": 0.0,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048"
+        },
+        {
+          "weather_release_id": "gefs-2026092118",
+          "scenario_id": "gefs-2026092118-p02",
+          "weight": 1,
+          "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+          "known_at": "2026-09-21T22:18:17Z",
+          "weather_lead_hours": 72,
+          "valid_until": "2026-09-24T18:00:00Z",
+          "air_temp_min_c": -3.513,
+          "air_temp_max_c": 4.75,
+          "wind_m_s": 6.402,
+          "wind_source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f072",
+          "precip_6h_mean_mm": 0.001,
+          "ice_reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения.",
+          "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f072"
+        }
+      ]
+    }
+  },
+  "synthetic_constraint_injections": {
+    "archived_evidence_only": {
+      "status": "partial",
+      "delivered_kg": 8000,
+      "remaining_kg": 7000,
+      "routes": [
+        {
+          "path_id": "yana-shared-voyage",
+          "status": "feasible",
+          "ice_limits": []
+        },
+        {
+          "path_id": "yana-reserve",
+          "status": "feasible",
+          "ice_limits": []
+        }
+      ]
+    },
+    "same_section_known": {
+      "status": "conditional",
+      "delivered_kg": 0,
+      "remaining_kg": 15000,
+      "routes": [
+        {
+          "path_id": "yana-shared-voyage",
+          "status": "conditional",
+          "ice_limits": [
+            {
+              "start": "2026-09-23T00:00:00Z",
+              "end": "2026-09-23T12:00:00Z",
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "limit_kind": "ice",
+              "depth_cm": null,
+              "required_depth_cm": null,
+              "margin_cm": null,
+              "spare_cm": null,
+              "max_kg": null,
+              "known_at": "2026-09-22T03:30:00Z",
+              "source_ref": "Синтетическое контрольное свидетельство",
+              "status": "unknown",
+              "reason": "Требуется подтверждение ледового допуска на участке Яна · Усть-Куйга — Северный (№ 1399, 126 км). Ожидаемое появление первых плавучих форм льда — во время обоих рейсов."
+            }
+          ]
+        },
+        {
+          "path_id": "yana-reserve",
+          "status": "conditional",
+          "ice_limits": [
+            {
+              "start": "2026-09-23T16:00:00Z",
+              "end": "2026-09-24T06:00:00Z",
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "limit_kind": "ice",
+              "depth_cm": null,
+              "required_depth_cm": null,
+              "margin_cm": null,
+              "spare_cm": null,
+              "max_kg": null,
+              "known_at": "2026-09-22T03:30:00Z",
+              "source_ref": "Синтетическое контрольное свидетельство",
+              "status": "unknown",
+              "reason": "Требуется подтверждение ледового допуска на участке Яна · Усть-Куйга — Северный (№ 1399, 126 км). Ожидаемое появление первых плавучих форм льда — во время обоих рейсов."
+            }
+          ]
+        }
+      ]
+    },
+    "neighbouring_section_known": {
+      "status": "partial",
+      "delivered_kg": 8000,
+      "remaining_kg": 7000,
+      "routes": [
+        {
+          "path_id": "yana-shared-voyage",
+          "status": "feasible",
+          "ice_limits": []
+        },
+        {
+          "path_id": "yana-reserve",
+          "status": "feasible",
+          "ice_limits": []
+        }
+      ]
+    },
+    "same_section_available_one_second_later": {
+      "status": "partial",
+      "delivered_kg": 8000,
+      "remaining_kg": 7000,
+      "routes": [
+        {
+          "path_id": "yana-shared-voyage",
+          "status": "feasible",
+          "ice_limits": []
+        },
+        {
+          "path_id": "yana-reserve",
+          "status": "feasible",
+          "ice_limits": []
+        }
+      ]
+    },
+    "classified_ice_limit_overlapping_voyages": {
+      "status": "closed",
+      "delivered_kg": 0,
+      "remaining_kg": 15000,
+      "routes": [
+        {
+          "path_id": "yana-shared-voyage",
+          "status": "excluded",
+          "ice_limits": [
+            {
+              "start": "2026-09-23T00:00:00Z",
+              "end": "2026-09-23T12:00:00Z",
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "limit_kind": "ice",
+              "depth_cm": null,
+              "required_depth_cm": null,
+              "margin_cm": null,
+              "spare_cm": null,
+              "max_kg": 0,
+              "known_at": "2026-09-21T22:02:25Z",
+              "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+              "status": "scenario",
+              "reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения."
+            }
+          ]
+        },
+        {
+          "path_id": "yana-reserve",
+          "status": "excluded",
+          "ice_limits": [
+            {
+              "start": "2026-09-23T16:00:00Z",
+              "end": "2026-09-24T06:00:00Z",
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "limit_kind": "ice",
+              "depth_cm": null,
+              "required_depth_cm": null,
+              "margin_cm": null,
+              "spare_cm": null,
+              "max_kg": 0,
+              "known_at": "2026-09-21T22:02:25Z",
+              "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+              "status": "scenario",
+              "reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения."
+            },
+            {
+              "start": "2026-09-23T16:00:00Z",
+              "end": "2026-09-24T06:00:00Z",
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "limit_kind": "ice",
+              "depth_cm": null,
+              "required_depth_cm": null,
+              "margin_cm": null,
+              "spare_cm": null,
+              "max_kg": 0,
+              "known_at": "2026-09-21T22:12:51Z",
+              "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072",
+              "status": "scenario",
+              "reason": "На части сетки воздух до 0 °C и ниже. Для оценки льда нужны местные наблюдения."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

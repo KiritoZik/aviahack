@@ -1,0 +1,313 @@
+{
+  "health": {
+    "status": "ok"
+  },
+  "published_scenarios": [
+    "demo-indigirka-coal-v1",
+    "yana-food-v2"
+  ],
+  "demo": {
+    "as_of": "2026-09-22T03:30:00Z",
+    "observation": {
+      "observed_at": "2026-09-22T03:00:00Z",
+      "published_at": "2026-09-22T03:15:00Z",
+      "known_at": "2026-09-22T03:30:00Z",
+      "depth_cm": 104.0,
+      "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс»."
+    },
+    "prior_baseline": {
+      "strategy": "baseline",
+      "delivered_kg": 9000,
+      "remaining_kg": 6000,
+      "direct_cost_rub": 171000,
+      "shortfall_cost_rub": 1310000,
+      "total_cost_rub": 1481000,
+      "latest_start": "2026-09-22T04:00:00Z",
+      "acceptance_at": "2026-09-23T12:00:00Z"
+    },
+    "baseline": {
+      "strategy": "baseline",
+      "delivered_kg": 4000,
+      "remaining_kg": 11000,
+      "direct_cost_rub": 101000,
+      "shortfall_cost_rub": 1620000,
+      "total_cost_rub": 1721000,
+      "latest_start": "2026-09-22T04:00:00Z",
+      "acceptance_at": "2026-09-23T12:00:00Z"
+    },
+    "policies": [
+      {
+        "strategy": "critical",
+        "delivered_kg": 8000,
+        "remaining_kg": 7000,
+        "direct_cost_rub": 169000,
+        "shortfall_cost_rub": 420000,
+        "total_cost_rub": 589000,
+        "latest_start": "2026-09-22T04:00:00Z",
+        "acceptance_at": "2026-09-24T06:00:00Z"
+      },
+      {
+        "strategy": "direct_cost",
+        "delivered_kg": 8000,
+        "remaining_kg": 7000,
+        "direct_cost_rub": 169000,
+        "shortfall_cost_rub": 420000,
+        "total_cost_rub": 589000,
+        "latest_start": "2026-09-22T04:00:00Z",
+        "acceptance_at": "2026-09-24T06:00:00Z"
+      },
+      {
+        "strategy": "total_cost",
+        "delivered_kg": 8000,
+        "remaining_kg": 7000,
+        "direct_cost_rub": 169000,
+        "shortfall_cost_rub": 420000,
+        "total_cost_rub": 589000,
+        "latest_start": "2026-09-22T04:00:00Z",
+        "acceptance_at": "2026-09-24T06:00:00Z"
+      }
+    ],
+    "search": {
+      "enumerated": 1449,
+      "loading_unit_kg": 500,
+      "candidate_paths": [
+        "yana-shared-voyage",
+        "yana-reserve"
+      ]
+    },
+    "comparison_kg": 8000,
+    "release_and_costs": [
+      {
+        "scenario_id": "gefs-2026092118-c00",
+        "weather_release_id": "gefs-2026092118",
+        "weight": 1,
+        "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+        "delivered_kg": 8000,
+        "shortfall_cost_rub": 420000
+      },
+      {
+        "scenario_id": "gefs-2026092118-p01",
+        "weather_release_id": "gefs-2026092118",
+        "weight": 1,
+        "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+        "delivered_kg": 8000,
+        "shortfall_cost_rub": 420000
+      },
+      {
+        "scenario_id": "gefs-2026092118-p02",
+        "weather_release_id": "gefs-2026092118",
+        "weight": 1,
+        "calibration_status": "Три выбранных члена GEFS с равными весами. Для льда требуется местная калибровка.",
+        "delivered_kg": 8000,
+        "shortfall_cost_rub": 420000
+      }
+    ]
+  },
+  "diagnostics": {
+    "first_signal": {
+      "at": "2026-09-21T00:00:00Z",
+      "due_kg": 0,
+      "accepted_kg": 0,
+      "gap_kg": 0,
+      "shortfall_kg": 8000,
+      "deadline": "2026-09-24T14:00:00Z",
+      "hours_to_deadline": 86.0,
+      "latest_start": "2026-09-23T08:00:00Z",
+      "hours_to_latest_start": 56.0,
+      "mobilization_kg": 4000,
+      "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-20-09-2026",
+      "source_known_at": "2026-09-21T00:00:00Z",
+      "basis": "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · недостаточная глубина для расчётной осадки · Яна · Усть-Куйга — Северный (№ 1399, 126 км) · осторожный прогноз 110 см, осадка с запасом 175 см"
+    },
+    "manifest_known_at": "2026-09-22T00:00:00Z",
+    "basin_summaries": [
+      {
+        "scope": "Яна · все грузы отчёта Ленского бассейна",
+        "as_at": "2026-09-29T00:00:00Z",
+        "known_at": "2026-10-20T00:00:00Z",
+        "source_ref": "https://www.albvvp.ru/press-center/news/novosti-organizatsii/itogi-arkticheskoy-navigatsii-2026-goda-zakrytie-sudokhodnoy-obstanovki-na-rekakh-yana-i-indigirka/",
+        "quality": "Единица массы в публикации отсутствует. Масштаб «тыс. т» восстановлен по сопоставимым ведомственным сводкам. Здесь значения приведены в тоннах. Сводка опубликована 19.10, доступность принята с начала следующих суток UTC.",
+        "plan_minus_delivered_t": 59830.0,
+        "shipped_minus_delivered_t": 33490.0
+      }
+    ]
+  },
+  "economics": {
+    "pilot": {
+      "stage": "pilot",
+      "cohort_t": 200,
+      "timely_before_kg": 170000,
+      "emergency_before_kg": 10000,
+      "logistics_before_rub": 7000000,
+      "it_cost_rub": 2300000,
+      "budget_rub": {
+        "Работа команды": 1750000,
+        "Подготовка данных": 50000,
+        "Инфраструктура": 150000,
+        "Обучение и связь": 50000,
+        "Резерв": 300000
+      },
+      "reference_cohort_t": 200,
+      "budget_items": [
+        {
+          "category": "Работа команды",
+          "description": "Интеграция и интерфейс",
+          "quantity": 80,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Работа команды",
+          "description": "Расчёт и проверка данных",
+          "quantity": 40,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Работа команды",
+          "description": "Развёртывание и приёмка",
+          "quantity": 20,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Подготовка данных",
+          "description": "Очистка и документирование",
+          "quantity": 4,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Инфраструктура",
+          "description": "Локальный стенд и резервное копирование",
+          "quantity": 3,
+          "unit": "мес.",
+          "rate_rub": 50000
+        },
+        {
+          "category": "Обучение и связь",
+          "description": "Диспетчерский показ и инструкции",
+          "quantity": 4,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Резерв",
+          "description": "Запас на интеграцию и проверку",
+          "quantity": 1,
+          "unit": "пакет",
+          "rate_rub": 300000
+        }
+      ],
+      "cases": [
+        {
+          "label": "Осторожный",
+          "replacement_percent_of_air": 20,
+          "timely_gain_pp": 3,
+          "air_rub_t": 160000,
+          "alternative_rub_t": 80000,
+          "early_extra_rub_t": 15000,
+          "timely_kg": 176000,
+          "emergency_air_kg": 8000,
+          "replaced_kg": 2000,
+          "logistics_cost_rub": 6930000,
+          "logistics_savings_rub": 70000,
+          "net_effect_rub": -2230000,
+          "break_even_cohort_t": 6572
+        },
+        {
+          "label": "Базовый",
+          "replacement_percent_of_air": 50,
+          "timely_gain_pp": 6,
+          "air_rub_t": 240000,
+          "alternative_rub_t": 60000,
+          "early_extra_rub_t": 10000,
+          "timely_kg": 182000,
+          "emergency_air_kg": 5000,
+          "replaced_kg": 5000,
+          "logistics_cost_rub": 6220000,
+          "logistics_savings_rub": 780000,
+          "net_effect_rub": -1520000,
+          "break_even_cohort_t": 590
+        }
+      ]
+    },
+    "scale": {
+      "stage": "scale",
+      "cohort_t": 2000,
+      "timely_before_kg": 1700000,
+      "emergency_before_kg": 100000,
+      "logistics_before_rub": 70000000,
+      "it_cost_rub": 1200000,
+      "budget_rub": {
+        "Сопровождение за сезон": 750000,
+        "Подготовка данных": 150000,
+        "Инфраструктура": 200000,
+        "Резерв": 100000
+      },
+      "reference_cohort_t": 2000,
+      "budget_items": [
+        {
+          "category": "Сопровождение за сезон",
+          "description": "Поддержка и обновление расчёта",
+          "quantity": 60,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Подготовка данных",
+          "description": "Обновление и обработка источников",
+          "quantity": 12,
+          "unit": "чел.-дн.",
+          "rate_rub": 12500
+        },
+        {
+          "category": "Инфраструктура",
+          "description": "Стенд и резервное копирование",
+          "quantity": 4,
+          "unit": "мес.",
+          "rate_rub": 50000
+        },
+        {
+          "category": "Резерв",
+          "description": "Запас на сезон",
+          "quantity": 1,
+          "unit": "пакет",
+          "rate_rub": 100000
+        }
+      ],
+      "cases": [
+        {
+          "label": "Осторожный",
+          "replacement_percent_of_air": 20,
+          "timely_gain_pp": 3,
+          "air_rub_t": 160000,
+          "alternative_rub_t": 80000,
+          "early_extra_rub_t": 15000,
+          "timely_kg": 1760000,
+          "emergency_air_kg": 80000,
+          "replaced_kg": 20000,
+          "logistics_cost_rub": 69300000,
+          "logistics_savings_rub": 700000,
+          "net_effect_rub": -500000,
+          "break_even_cohort_t": 3429
+        },
+        {
+          "label": "Базовый",
+          "replacement_percent_of_air": 50,
+          "timely_gain_pp": 6,
+          "air_rub_t": 240000,
+          "alternative_rub_t": 60000,
+          "early_extra_rub_t": 10000,
+          "timely_kg": 1820000,
+          "emergency_air_kg": 50000,
+          "replaced_kg": 50000,
+          "logistics_cost_rub": 62200000,
+          "logistics_savings_rub": 7800000,
+          "net_effect_rub": 6600000,
+          "break_even_cohort_t": 308
+        }
+      ]
+    }
+  }
+}

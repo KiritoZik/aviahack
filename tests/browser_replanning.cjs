@@ -77,6 +77,10 @@ async function closeEnough(page, accepted, remaining) {
     const result = page.locator(".carrier-replan-results");
     await result.getByText(rubles.format(example.plan.direct_cost_rub) + " ₽", {exact:true}).first().waitFor({state:"attached"});
     await result.getByText(rubles.format(example.plan.total_cost_rub) + " ₽", {exact:true}).first().waitFor();
+    await result.getByText("Источники и ограничения по участкам", {exact:true}).click();
+    const reserveLimit = result.locator(".carrier-replan-limit").filter({hasText:"Учебное резервное судно · малый трюм"});
+    await reserveLimit.getByText("Предел пути по массе 4,5 т", {exact:false}).first().waitFor();
+    await result.getByText(/Предел пути по массе указан до учёта грузового объёма/).waitFor();
     await result.getByText("Затраты и сравнение политик", {exact:true}).click();
     assert.equal(await result.getByText(/вес 33,3+\s*%/).count(), 3);
     await result.getByRole("heading", {name:"Цена при одинаковом объёме · 8 т"}).waitFor();
@@ -207,6 +211,8 @@ async function closeEnough(page, accepted, remaining) {
     await viewport.getByRole("heading",{name:"Результат перепланирования"}).waitFor();
     await viewport.getByText("Источники и ограничения по участкам", {exact:true}).click();
     await viewport.getByText("Нет промера, покрывающего весь интервал перехода", {exact:true}).first().waitFor();
+    const compactLimit = viewport.locator(".carrier-replan-limit").filter({hasText:"Малый трюм"});
+    await compactLimit.getByText("Предел пути по массе 45 т", {exact:false}).first().waitFor();
     const indUrl = new URL(viewport.url());
     assert.equal(indUrl.searchParams.get("snapshot_id"), queued.snapshot_id);
     assert.equal(indUrl.searchParams.get("run_id"), queued.id);

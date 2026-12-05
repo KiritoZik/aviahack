@@ -1,0 +1,274 @@
+{
+  "regenerated_archive_sha256": "a5d1f7a27abe5a5b1f2740028deb5cbec01f6d0ee5c8ebc9a5af77b89cf00d0c",
+  "regenerated_archive_id": "019444ab0c17b60ed36e09cf79c1bfb31d6dcc5cca7f111c73fbbbe6176db03e",
+  "basins": {
+    "yana-food-v2": {
+      "source_sha256": "350e4070b68a5fd835ce870284d4854d2ceac6820b367f50438fff5a9998057e",
+      "observations": {
+        "location": "Яна · Юбилейная",
+        "station_code": "3861",
+        "days": 10335,
+        "approved_days": 7229,
+        "first_day": "1978-01-01",
+        "last_day": "2026-01-31",
+        "source": {
+          "source_ref": "https://doi.org/10.5281/zenodo.23957361",
+          "credit": "The Arctic Great Rivers Observatory, Росгидромет, обработка ArcticFlow",
+          "license": "CC BY 4.0",
+          "available_at": "2026-11-04T17:21:49.251271+00:00"
+        },
+        "train_years": [
+          1978,
+          1991
+        ],
+        "test_years": [
+          1992,
+          1999
+        ],
+        "benchmark": [
+          {
+            "horizon_days": 3,
+            "train_pairs": 644,
+            "test_pairs": 322,
+            "test_seasons": [
+              1992,
+              1993,
+              1994,
+              1995,
+              1997,
+              1998,
+              1999
+            ],
+            "ridge_mae_m3s": 661.26,
+            "persistence_mae_m3s": 739.46,
+            "ridge_rmse_m3s": 943.68,
+            "persistence_rmse_m3s": 1005.21
+          },
+          {
+            "horizon_days": 7,
+            "train_pairs": 644,
+            "test_pairs": 322,
+            "test_seasons": [
+              1992,
+              1993,
+              1994,
+              1995,
+              1997,
+              1998,
+              1999
+            ],
+            "ridge_mae_m3s": 1036.36,
+            "persistence_mae_m3s": 1226.37,
+            "ridge_rmse_m3s": 1376.15,
+            "persistence_rmse_m3s": 1567.21
+          },
+          {
+            "horizon_days": 14,
+            "train_pairs": 644,
+            "test_pairs": 322,
+            "test_seasons": [
+              1992,
+              1993,
+              1994,
+              1995,
+              1997,
+              1998,
+              1999
+            ],
+            "ridge_mae_m3s": 1149.49,
+            "persistence_mae_m3s": 1660.44,
+            "ridge_rmse_m3s": 1528.68,
+            "persistence_rmse_m3s": 2078.64
+          }
+        ]
+      },
+      "same_algorithm_1_3_5_days": [
+        {
+          "horizon_days": 1,
+          "train_pairs": 644,
+          "test_pairs": 322,
+          "test_seasons": [
+            1992,
+            1993,
+            1994,
+            1995,
+            1997,
+            1998,
+            1999
+          ],
+          "ridge_mae_m3s": 373.14,
+          "persistence_mae_m3s": 428.12,
+          "ridge_rmse_m3s": 575.11,
+          "persistence_rmse_m3s": 615.83,
+          "ridge_bias_m3s": -84.7,
+          "persistence_bias_m3s": 11.39
+        },
+        {
+          "horizon_days": 3,
+          "train_pairs": 644,
+          "test_pairs": 322,
+          "test_seasons": [
+            1992,
+            1993,
+            1994,
+            1995,
+            1997,
+            1998,
+            1999
+          ],
+          "ridge_mae_m3s": 661.26,
+          "persistence_mae_m3s": 739.46,
+          "ridge_rmse_m3s": 943.68,
+          "persistence_rmse_m3s": 1005.21,
+          "ridge_bias_m3s": -194.4,
+          "persistence_bias_m3s": 26.36
+        },
+        {
+          "horizon_days": 5,
+          "train_pairs": 644,
+          "test_pairs": 322,
+          "test_seasons": [
+            1992,
+            1993,
+            1994,
+            1995,
+            1997,
+            1998,
+            1999
+          ],
+          "ridge_mae_m3s": 885.37,
+          "persistence_mae_m3s": 1002.86,
+          "ridge_rmse_m3s": 1200.91,
+          "persistence_rmse_m3s": 1311.72,
+          "ridge_bias_m3s": -287.22,
+          "persistence_bias_m3s": 57.43
+        }
+      ]
+    },
+    "demo-indigirka-coal-v1": {
+      "source_sha256": "43df944be93e96315f04575c2162e57ea9e3e5c0d5bbd460e62ef828fba16379",
+      "observations": {
+        "location": "Индигирка · Индигирский",
+        "station_code": "3489",
+        "days": 5368,
+        "approved_days": 4299,
+        "first_day": "1993-01-01",
+        "last_day": "2025-12-10",
+        "source": {
+          "source_ref": "https://doi.org/10.5281/zenodo.23957361",
+          "credit": "The Arctic Great Rivers Observatory, Росгидромет, обработка ArcticFlow",
+          "license": "CC BY 4.0",
+          "available_at": "2026-11-04T17:21:49.251271+00:00"
+        },
+        "train_years": [
+          1993,
+          2017
+        ],
+        "test_years": [
+          2018,
+          2021
+        ],
+        "benchmark": [
+          {
+            "horizon_days": 3,
+            "train_pairs": 368,
+            "test_pairs": 184,
+            "test_seasons": [
+              2018,
+              2019,
+              2020,
+              2021
+            ],
+            "ridge_mae_m3s": 349.26,
+            "persistence_mae_m3s": 441.08,
+            "ridge_rmse_m3s": 518.99,
+            "persistence_rmse_m3s": 641.27
+          },
+          {
+            "horizon_days": 7,
+            "train_pairs": 368,
+            "test_pairs": 184,
+            "test_seasons": [
+              2018,
+              2019,
+              2020,
+              2021
+            ],
+            "ridge_mae_m3s": 457.65,
+            "persistence_mae_m3s": 640.24,
+            "ridge_rmse_m3s": 650.34,
+            "persistence_rmse_m3s": 905.43
+          },
+          {
+            "horizon_days": 14,
+            "train_pairs": 368,
+            "test_pairs": 184,
+            "test_seasons": [
+              2018,
+              2019,
+              2020,
+              2021
+            ],
+            "ridge_mae_m3s": 448.85,
+            "persistence_mae_m3s": 653.33,
+            "ridge_rmse_m3s": 694.29,
+            "persistence_rmse_m3s": 1059.43
+          }
+        ]
+      },
+      "same_algorithm_1_3_5_days": [
+        {
+          "horizon_days": 1,
+          "train_pairs": 368,
+          "test_pairs": 184,
+          "test_seasons": [
+            2018,
+            2019,
+            2020,
+            2021
+          ],
+          "ridge_mae_m3s": 206.93,
+          "persistence_mae_m3s": 249.8,
+          "ridge_rmse_m3s": 329.19,
+          "persistence_rmse_m3s": 384.54,
+          "ridge_bias_m3s": -8.5,
+          "persistence_bias_m3s": 57.53
+        },
+        {
+          "horizon_days": 3,
+          "train_pairs": 368,
+          "test_pairs": 184,
+          "test_seasons": [
+            2018,
+            2019,
+            2020,
+            2021
+          ],
+          "ridge_mae_m3s": 349.26,
+          "persistence_mae_m3s": 441.08,
+          "ridge_rmse_m3s": 518.99,
+          "persistence_rmse_m3s": 641.27,
+          "ridge_bias_m3s": -18.23,
+          "persistence_bias_m3s": 100.8
+        },
+        {
+          "horizon_days": 5,
+          "train_pairs": 368,
+          "test_pairs": 184,
+          "test_seasons": [
+            2018,
+            2019,
+            2020,
+            2021
+          ],
+          "ridge_mae_m3s": 422.66,
+          "persistence_mae_m3s": 572.99,
+          "ridge_rmse_m3s": 613.55,
+          "persistence_rmse_m3s": 811.01,
+          "ridge_bias_m3s": -13.17,
+          "persistence_bias_m3s": 141.37
+        }
+      ]
+    }
+  }
+}

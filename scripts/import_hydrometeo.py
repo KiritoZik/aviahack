@@ -83,7 +83,7 @@ def season_samples(approved, years, horizon):
     return origins, samples
 
 
-def ridge_metrics(approved, train_years, test_years, horizon):
+def ridge_metrics(approved, train_years, test_years, horizon, *, include_bias=False):
     _, train = season_samples(approved, train_years, horizon)
     test_origins, test = season_samples(approved, test_years, horizon)
     if len(train) < 30 or len({day.year for day in test_origins}) < 3:
@@ -111,7 +111,7 @@ def ridge_metrics(approved, train_years, test_years, horizon):
     )
     ridge_error = predicted - truths
     persistence_error = persistence - truths
-    return {
+    metrics = {
         "horizon_days": horizon,
         "train_pairs": len(train),
         "test_pairs": len(test),
@@ -123,6 +123,11 @@ def ridge_metrics(approved, train_years, test_years, horizon):
             float(np.sqrt(np.square(persistence_error).mean())), 2
         ),
     }
+
+    if include_bias:
+        metrics["ridge_bias_m3s"] = round(float(ridge_error.mean()), 2)
+        metrics["persistence_bias_m3s"] = round(float(persistence_error.mean()), 2)
+    return metrics
 
 
 def discharge_summary(hydro_dir, config, release):
