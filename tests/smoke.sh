@@ -20,6 +20,16 @@ from pathlib import Path
 expected = json.loads(Path("/app/data/catalog.json").read_text())
 rows = {row["id"]: row for row in json.load(sys.stdin)}
 published = {row["id"]: row for row in expected if Path("/app/data", row["id"] + ".outcomes.json").is_file()}
+from sqlalchemy import select
+from arcticflow.db import engine
+from arcticflow.monitoring.catalog import release_query
+for sid in list(rows):
+    if "-copy-" in sid:
+        row = rows.pop(sid)
+        with engine.connect() as conn:
+            copy = conn.execute(release_query(sid, None)).mappings().one()["bundle"]
+        assert copy["carrier_template"] in published
+        assert (row["default_point"], row["default_cargo"]) == (copy["shipment"]["point"], copy["shipment"]["cargo"])
 for row in rows.values():
     bundle = json.loads(Path("/app/data", row["id"] + ".json").read_text())
     assert row.pop("default_point") == bundle["shipment"]["point"]
@@ -32,12 +42,12 @@ import json, sys
 paths = json.load(sys.stdin)["paths"]
 pilot = "/api/v1/scenarios/{scenario_id}/pilot-log"
 carrier = "/api/v1/carrier/"
-protected_writes = {carrier + part for part in ("events", "snapshots", "jobs", "jobs/{identifier}/retry", "planning-runs", "decisions", "execution-events")}
-public_carrier = {carrier + part for part in ("demo", "preview", "sounding-reaches")}
+protected_writes = {carrier + part for part in ("events", "snapshots", "jobs", "jobs/{identifier}/retry", "planning-runs", "decisions", "execution-events", "demo-copies")}
+public_carrier = {carrier + part for part in ("demo", "preview", "sounding-reaches", "seasonal-preview")}
 assert {"/api/v1/scenarios", pilot, carrier + "planning-runs/{run_id}"} | public_carrier <= paths.keys()
 assert protected_writes <= paths.keys()
 for name, operations in paths.items():
-    expected = {"get", "post"} if name == pilot else {"post"} if name in protected_writes | {carrier + "preview"} else {"get"}
+    expected = {"get", "post"} if name in {pilot, carrier + "resource-events"} else {"post"} if name in protected_writes | {carrier + "preview"} else {"get"}
     assert set(operations) == expected, name
     if name == pilot or (name.startswith(carrier) and name not in public_carrier):
         assert all(operation["security"] == [{"LocalPilot": []}] for operation in operations.values()), name
@@ -178,8 +188,12 @@ filters["as_of"] = "2026-09-24T00:00:00Z"
 late = get(root + "snapshot", **filters)
 cost_plan = next(p for p in late["contingency"]["plans"] if p["strategy"] == "cost")
 assert (cost_plan["deadline_kg"], cost_plan["remaining_kg"], len(cost_plan["moves"])) == (5500, 2500, 2)
-meteo = get(root + "hydrometeo", as_of=filters["as_of"], revision=early["revision"], retrospective="true")
-assert meteo["ice_probability"] is None and meteo["research"]["discharge"]["benchmark"]
+meteo = get(root + "hydrometeo", as_of=filters["as_of"], revision=early["revision"], historical="true")
+assert meteo["ice_probability"] is None and meteo["research"] is None
+assert any(row["measure"] == "measured_depth" for row in meteo["waterway_outcomes"])
+quality = get("water-quality")
+depth = next(row for row in quality["series"] if row["id"] == "yana-depth")
+assert [item["lead_days"] for item in depth["horizons"]] == [1, 3, 5]
 station = get("scenarios/demo-indigirka-coal-v1/station-forecast", as_of="2026-09-22T00:00:00Z", point="belaya-gora")
 assert station["latest"]["level_cm"] == 499 and len(station["forecast"]["daily"]) == 7
 budget = get("pilot/economics", stage="scale", cohort_t=2000)

@@ -21,6 +21,7 @@ jobs:
       - run: ./scripts/smoke.sh
       - run: ./scripts/check-upgrade.sh
       - run: docker compose exec -T backend python - < tests/postgres_replanning.py
+      - run: docker compose exec -T backend python - < tests/postgres_seasonal.py
       - run: docker compose stop worker && docker compose exec -T backend python - < tests/postgres_job_retry.py
   dispatcher:
     runs-on: ubuntu-latest
@@ -33,3 +34,4 @@ jobs:
       - run: npm install --prefix "$RUNNER_TEMP/browser" playwright@1.58.2
       - run: '"$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium'
       - run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tests/browser_replanning.cjs
+      - run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tests/browser_seasonal.cjs
