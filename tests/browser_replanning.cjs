@@ -220,6 +220,28 @@ async function closeEnough(page, accepted, remaining) {
     const bodyWidth = await viewport.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     assert.ok(bodyWidth[0] <= bodyWidth[1], "На мобильном горизонтальная прокрутка " + bodyWidth);
     console.log("Индигирка: контекст в URL и интерфейсе · диагностика · расчёт worker · источники на 390 px");
+    const iceHistory = new URL(base);
+    iceHistory.search = new URLSearchParams({section:"history", scenario:"demo-indigirka-coal-v1", point:"chokurdakh", cargo:"coal"});
+    for (const [cutoff, published] of [
+      ["2026-09-22T00:00:00Z", false],
+      ["2026-10-09T02:31:50Z", false],
+      ["2026-10-09T02:31:51Z", true],
+    ]) {
+      iceHistory.searchParams.set("as_of", cutoff);
+      await viewport.goto(iceHistory.href);
+      const ice = viewport.getByRole("region", {name:"Лёд · Чокурдах"});
+      await ice.getByText("08–10.10", {exact:true}).waitFor();
+      assert.match(await ice.innerText(), /только пост Чокурдах/);
+      if (published) {
+        await ice.getByText(/О явлении сообщили внутри прогнозного окна/).waitFor();
+        assert.match(await ice.innerText(), /Точное время появления льда неизвестно/);
+        assert.equal(await ice.locator('time[datetime="2026-10-09T02:31:51Z"]').count(), 1);
+      } else {
+        await ice.getByText(/сообщения о наблюдении ещё нет/).waitFor();
+        assert.equal(await ice.getByRole("link", {name:"Оригинал обзора"}).count(), 0);
+      }
+    }
+    console.log("Чокурдах: сентябрьский прогноз, срез за секунду до RSS и появление обзора в 02:31:51 UTC");
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

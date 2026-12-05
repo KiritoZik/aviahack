@@ -327,6 +327,58 @@ class CarrierApiTests(unittest.TestCase):
         self.assertFalse(any(row["kind"] == "paid_expense" for row in historical["later"]))
         self.assertEqual(self.planning_run(frozen), run)
 
+    def test_chokurdakh_rss_boundary_and_replay_of_preexisting_decision(self):
+        import json
+        import shutil
+        from arcticflow.api import decisions
+        from arcticflow.monitoring import reproduce, seed
+
+        self.enterContext(patch.object(decisions, "engine", self.engine))
+        self.enterContext(patch.object(reproduce, "engine", self.engine))
+        scenario = "demo-indigirka-coal-v1"
+        cutoff = "2026-09-22T00:00:00Z"
+        endpoint = f"/api/v1/scenarios/{scenario}/evaluation"
+
+        def evaluation(as_of, **extra):
+            return self.expect(self.client.get(endpoint, params={
+                "as_of": as_of, "point": "chokurdakh", "cargo": "coal", **extra,
+            }))
+
+        source = ROOT / "data/synthetic"
+        old = Path(self.enterContext(TemporaryDirectory()))
+        for path in source.glob("*.json"):
+            shutil.copyfile(path, old / path.name)
+        file = old / f"{scenario}.outcomes.json"
+        records = json.loads(file.read_bytes())
+        file.write_text(json.dumps([r for r in records if r["kind"] != "station_ice_case"]))
+        seed.load(old / "catalog.json", self.engine)
+        old_revision = evaluation(cutoff)["outcome_revision"]
+        frozen = self.post("/snapshots", {"scenario_id": scenario, "as_of": cutoff, "point": "belaya-gora", "cargo": "coal"})
+        run = self.planning_run(frozen)
+        decision = self.post("/decisions", {"planning_run_id": run["id"], "strategy": "critical", "reason": "Сентябрьское решение"})
+        seed.load(source / "catalog.json", self.engine)
+
+        for at in (cutoff, "2026-10-09T02:31:50Z"):
+            result = evaluation(at)
+            check, = result["ice_checks"]
+            self.assertEqual((check["forecast"]["issue_id"], check["forecast"]["station"]), ("5829357", "Чокурдах"))
+            self.assertEqual(check["forecast"]["known_at"], "2026-09-21T00:00:00Z")
+            self.assertIsNone(check["report"])
+            self.assertIsNone(check["reported_inside_window"])
+            self.assertNotIn("ykuthydromet.ru/docs/obzor", json.dumps(result))
+        result = evaluation("2026-10-09T02:31:51Z")
+        check, = result["ice_checks"]
+        self.assertTrue(check["reported_inside_window"])
+        self.assertEqual(check["report"]["report_date"], "2026-10-09")
+        self.assertEqual(check["report"]["published_at"], "2026-10-09T02:31:51Z")
+        self.assertIsNone(check["report"]["occurred_at"])
+        self.assertNotEqual(result["outcome_revision"], old_revision)
+        self.assertFalse(evaluation("2026-10-09T02:31:51Z", outcome_revision=old_revision).get("ice_checks"))
+        self.assertEqual(self.expect(self.client.get(BASE + "/snapshots/" + frozen["id"], headers=self.auth)), frozen)
+        self.assertEqual(self.expect(self.client.get(BASE + "/decisions/" + decision["id"], headers=self.auth)), decision)
+        self.assertEqual(self.planning_run(frozen), run)
+        reproduce.reproduce(run["id"])
+
 
 if __name__ == "__main__":
     unittest.main()

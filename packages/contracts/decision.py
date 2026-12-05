@@ -103,7 +103,40 @@ class PaidExpense(Record):
         return self
 
 
-Outcome = Evidence | PaidExpense
+class StationIceForecast(Record):
+    issue_id: str
+    river: str
+    station: str
+    phenomenon: str
+    window_label: str
+    validity: Period
+    known_at: UTC
+    availability_basis: str
+    source_ref: str
+
+
+class StationIceReport(Record):
+    report_date: date
+    occurred_at: UTC | None
+    published_at: UTC
+    statement: str
+    source_ref: str
+    rss_ref: str
+
+
+class StationIceCase(Record):
+    kind: Literal["station_ice_case"]
+    forecast: StationIceForecast
+    report: StationIceReport
+
+
+class StationIceCheck(Record):
+    forecast: StationIceForecast
+    report: StationIceReport | None
+    reported_inside_window: bool | None
+
+
+Outcome = Evidence | PaidExpense | StationIceCase
 
 
 class Booking(Period):
@@ -478,6 +511,7 @@ class HydroValidation(Record):
 
 
 class Evaluation(Record):
+    ice_checks: list[StationIceCheck] = Field(default_factory=list, exclude_if=lambda rows: not rows)
     published_facts: list[PublishedFact] = Field(default_factory=list)
     later_published_facts: list[PublishedFact] = Field(default_factory=list)
     outcome_revision: str | None = Field(default=None, exclude_if=lambda v: v is None)

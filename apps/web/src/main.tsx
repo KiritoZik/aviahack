@@ -249,6 +249,22 @@ function History({ snapshot, query, carrierLink }: { snapshot: Snapshot; query: 
     <div className="panel-body">
       {carrierLink && <JointHistory key={`${carrierLink.snapshotId}/${carrierLink.runId ?? ""}/${carrierLink.decisionId ?? ""}`} link={carrierLink} outcomeRevision={result?.outcome_revision ?? undefined}/>}
       {failed ? <p role="alert" className="inline-error">Не удалось загрузить исход. <button type="button" className="small-button" onClick={() => setRetry(value => value + 1)}>Повторить</button></p> : result ? <>
+        {result.ice_checks?.map(({ forecast, report, reported_inside_window }) =>
+          <section className="evidence-item" key={forecast.source_ref + forecast.station} aria-label={`Лёд · ${forecast.station}`}>
+            <h3>{forecast.river} · пост {forecast.station}</h3>
+            <p><strong>{forecast.window_label}</strong> · {forecast.phenomenon} по прогнозу МЧС № {forecast.issue_id}.</p>
+            <p>Прогноз доступен с <time dateTime={forecast.known_at}>{stamp(forecast.known_at)}</time>. {forecast.availability_basis}</p>
+            <SourceLink source={forecast.source_ref} label="Выпуск МЧС"/>
+            {report ? <>
+              <h4>Обзор Якутского УГМС за {date(report.report_date)}</h4>
+              <p>{report.statement}</p>
+              <p>Опубликовано по RSS <time dateTime={report.published_at}>{stamp(report.published_at)}</time>.
+                {" "}{reported_inside_window ? "О явлении сообщили внутри прогнозного окна." : "О явлении сообщили вне прогнозного окна."}
+                {" "}{report.occurred_at ? `Время появления льда: ${stamp(report.occurred_at)}.` : "Точное время появления льда неизвестно."}</p>
+              <SourceLink source={report.source_ref} label="Оригинал обзора"/> · <SourceLink source={report.rss_ref} label="RSS Якутского УГМС"/>
+            </> : <p>На этот срез сообщения о наблюдении ещё нет.</p>}
+            <p className="muted">Охват — только пост {forecast.station}. Для изменения допуска судна нужны данные по участку и времени перехода.</p>
+          </section>)}
         <HydroValidation rows={result.hydro_validation ?? []}/>
         {Boolean(result.hydro_checks?.length) && <HydroReview checks={result.hydro_checks ?? []}/>}
         <details className="detail history-basis" open={!carrierLink}>

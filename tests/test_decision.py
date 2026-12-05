@@ -7,10 +7,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from arcticflow.monitoring.snapshot import snapshot
-from contracts.decision import Bundle, Evidence, Period
+from contracts.decision import Bundle, Evidence, Outcome, Period
 from forecast.ice import FIRST_FLOATING_ICE
 from logistics.evaluation.replay import compare
 from logistics.routing.paths import assess
+from pydantic import TypeAdapter
 
 ROOT = Path(__file__).resolve().parents[1]
 SID = "demo-indigirka-coal-v1"
@@ -201,10 +202,7 @@ class DecisionTests(unittest.TestCase):
         self.bundle.evidence[0].known_at = LATE
         view = self.view()
         self.assertEqual(len(view.evidence), 1)
-        evidence = [
-            Evidence.model_validate(x)
-            for x in json.loads((DATA / f"{SID}.outcomes.json").read_bytes())
-        ]
+        evidence = TypeAdapter(list[Outcome]).validate_json((DATA / f"{SID}.outcomes.json").read_bytes())
         result = compare(view, evidence)
         self.assertEqual(result.baseline_kg, 80000)
         self.assertEqual(len(result.later), 2)

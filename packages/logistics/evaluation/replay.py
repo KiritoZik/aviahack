@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from math import isfinite
@@ -8,7 +9,10 @@ from contracts.decision import (
     Evidence,
     HydroCheck,
     HydroValidation,
+    Outcome,
     Snapshot,
+    StationIceCase,
+    StationIceCheck,
 )
 from forecast.evidence import known_reports
 from forecast.river import (
@@ -140,11 +144,27 @@ def enough_depth(depth: float | None, required: Decimal | None) -> bool | None:
     return Decimal(str(depth)) >= required
 
 
+def station_ice_checks(cases: list[StationIceCase], as_of: datetime) -> list[StationIceCheck]:
+    checks = []
+    for case in cases:
+        forecast = case.forecast
+        if forecast.known_at > as_of:
+            continue
+        report = case.report if case.report.published_at <= as_of else None
+        window = forecast.validity
+        checks.append(StationIceCheck(
+            forecast=forecast,
+            report=report,
+            reported_inside_window=(window.start <= report.published_at < window.end) if report else None,
+        ))
+    return checks
+
+
 def compare(
-    view: Snapshot, outcomes: list[Evidence], bundle: Bundle | None = None
+    view: Snapshot, outcomes: Sequence[Outcome], bundle: Bundle | None = None
 ) -> Evaluation:
-    outcomes = (
-        [r for r in outcomes if r.kind == "historical_outcome"] if view.risk else []
+    historical = (
+        [r for r in outcomes if isinstance(r, Evidence) and r.kind == "historical_outcome"] if view.risk else []
     )
     zones = (
         {
@@ -154,14 +174,15 @@ def compare(
         if view.risk and bundle
         else {}
     )
-    validation = hydro_validation(view, outcomes, zones) if zones else {}
+    validation = hydro_validation(view, historical, zones) if zones else {}
     return Evaluation(
+        ice_checks=station_ice_checks([r for r in outcomes if isinstance(r, StationIceCase)], view.as_of),
         snapshot_id=view.snapshot_id,
         published_facts=view.published_facts,
         later_published_facts=[f for f in bundle.published_facts if max(f.known_at, f.as_at) > view.as_of] if bundle else [],
         evidence_known=view.evidence,
-        observed=[r for r in outcomes if max(r.issued_at, r.known_at) <= view.as_of],
-        later=[r for r in outcomes if max(r.issued_at, r.known_at) > view.as_of],
+        observed=[r for r in historical if max(r.issued_at, r.known_at) <= view.as_of],
+        later=[r for r in historical if max(r.issued_at, r.known_at) > view.as_of],
         baseline_kg=view.risk.expected_kg if view.risk else None,
         alternatives=view.risk.strategies if view.risk else [],
         hydro_checks=hydro_checks(bundle, zones, validation)

@@ -4,13 +4,14 @@ from contracts.decision import (
     UTC,
     Bundle,
     Evaluation,
-    Evidence,
+    Outcome,
     Snapshot,
     StationLevelForecast,
 )
 from fastapi import APIRouter, HTTPException, Query
 from forecast.stations import station_level_forecast
 from logistics.evaluation.replay import compare
+from pydantic import TypeAdapter
 from sqlalchemy.exc import OperationalError
 
 from arcticflow.db import engine
@@ -64,8 +65,7 @@ def get_evaluation(scenario_id: str, as_of: UTC, point: str, cargo: str, revisio
         later = outcome_payload(connection, scenario_id, outcome_revision)
         if later is None:
             raise HTTPException(404, "evaluation_revision_unavailable")
-    evidence = [Evidence.model_validate(record) for record in later if record["kind"] != "paid_expense"]
-    result = compare(view, evidence, bundle)
+    result = compare(view, TypeAdapter(list[Outcome]).validate_python(later), bundle)
     result.outcome_revision = outcome_revision or digest(later)
     return result
 

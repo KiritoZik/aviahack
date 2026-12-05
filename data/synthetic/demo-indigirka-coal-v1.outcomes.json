@@ -28,5 +28,30 @@
     },
     "source_ref": "https://www.albvvp.ru/press-center/news/novosti-organizatsii/itogi-arkticheskoy-navigatsii-2026-goda-zakrytie-sudokhodnoy-obstanovki-na-rekakh-yana-i-indigirka/",
     "quality": "Отмечен первый день ограничения. Точное время публикации и конец действия неизвестны."
+  },
+  {
+    "kind": "station_ice_case",
+    "forecast": {
+      "issue_id": "5829357",
+      "river": "Индигирка",
+      "station": "Чокурдах",
+      "phenomenon": "начало появления плавучих форм льда",
+      "window_label": "08–10.10",
+      "validity": {
+        "start": "2026-10-07T13:00:00Z",
+        "end": "2026-10-10T13:00:00Z"
+      },
+      "known_at": "2026-09-21T00:00:00Z",
+      "availability_basis": "Время указано в источнике без часового пояса. Доступность принята с 00:00 UTC следующих суток.",
+      "source_ref": "https://14.mchs.gov.ru/deyatelnost/press-centr/operativnaya-informaciya/5829357"
+    },
+    "report": {
+      "report_date": "2026-10-09",
+      "occurred_at": null,
+      "published_at": "2026-10-09T02:31:51Z",
+      "statement": "На р.Индигирка у п.Чокурдах Аллаиховского района на 4 суток позже нормы отмечается появление плавучих форм льда.",
+      "source_ref": "https://ykuthydromet.ru/docs/obzor-sostoyaniya-vodnyh-obektov-na-territorii-respubliki-saha-yakutiya-na-9-oktyabrya-2026-goda/",
+      "rss_ref": "https://ykuthydromet.ru/?post_type=docs&m=202610&feed=rss2&paged=2"
+    }
   }
 ]

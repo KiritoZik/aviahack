@@ -242,7 +242,20 @@ export interface Snapshot {
   risk: Risk | null;
 }
 
+export interface StationIceCheck {
+  forecast: {
+    issue_id: string; river: string; station: string; phenomenon: string; window_label: string;
+    validity: { start: string; end: string }; known_at: string; availability_basis: string; source_ref: string;
+  };
+  report: {
+    report_date: string; occurred_at: string | null; published_at: string; statement: string;
+    source_ref: string; rss_ref: string;
+  } | null;
+  reported_inside_window: boolean | null;
+}
+
 export interface Evaluation {
+  ice_checks?: StationIceCheck[];
   hydro_checks?: HydroCheck[];
   hydro_validation?: HydroValidationRow[];
   snapshot_id: string;
