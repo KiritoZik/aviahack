@@ -1,0 +1,225 @@
+{
+  "version": "water-quality-v1",
+  "method_version": "river-adaptive-trend-v1",
+  "method": "Адаптивный статистический прогноз. X(t+h) = X(t) + w × h × (H(t) − H(t−3)) / 3. X — местный промер глубины или уровень поста, H — уровень поста, t — местная дата замера. Вес выбирается из 0, 0,25, 0,5, 0,75 и 1 по доступным прошлым ошибкам. При нехватке данных или проигрыше адаптивного прогноза используется последнее известное значение.",
+  "lower_method": "Для глубины из центра вычитается положительная часть эмпирического 80-го процентиля ошибок «прогноз минус промер». Поправка доступна с восьми прошлых ошибок на том же горизонте. Покрытие показывает, в скольких проверенных случаях промер достиг осторожной оценки.",
+  "inputs_sha256": {
+    "data/synthetic/yana-food-v2.json": "5ac176f12a5401a1fa1c56bb368ea1faaa3b72fb2bf9b17a29271df5c9d0986a",
+    "data/synthetic/demo-indigirka-coal-v1.json": "efc315bd4fbb3f3eee93a931f56431e0b9931faa4b4cde96cc197a63741bb05c",
+    "data/synthetic/yana-food-v2.outcomes.json": "cd0cd4067e6e2ce0088592251d22430f799878834941e84623189e405bde6d75"
+  },
+  "forecast_code_sha256": {
+    "river.py": "ebcb216fd049202f283b096e36e2fba2ad858c480f029aa0002ebb02e0080cee",
+    "stations.py": "99a0e03685c16a2744caaec5684b028380e8965a6a348e7176c60389a561011b"
+  },
+  "series": [
+    {
+      "id": "yana-level",
+      "label": "Яна · уровень Усть-Куйги",
+      "quantity": "level_cm",
+      "source": "ФБУ «Администрация Ленского бассейна», РЕЧ-22",
+      "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-05-2026",
+      "availability_basis": "Часовой пояс карточек РЕЧ-22 не подтверждён. Доступность принята с 00:00 UTC следующих суток. Даты промеров и уровней относятся к местному календарю (UTC+10).",
+      "horizons": [
+        {
+          "lead_days": 1,
+          "target_start": "2026-05-28",
+          "target_end": "2026-09-24",
+          "n": 114,
+          "mae_cm": 26.7482,
+          "persistence_mae_cm": 28.0789,
+          "overestimates": 75,
+          "overestimates_gt_10_cm": 47,
+          "lower_n": 0,
+          "lower_covered": 0,
+          "lower_start": null,
+          "lower_end": null
+        },
+        {
+          "lead_days": 3,
+          "target_start": "2026-05-30",
+          "target_end": "2026-09-24",
+          "n": 112,
+          "mae_cm": 68.7536,
+          "persistence_mae_cm": 68.0268,
+          "overestimates": 73,
+          "overestimates_gt_10_cm": 69,
+          "lower_n": 0,
+          "lower_covered": 0,
+          "lower_start": null,
+          "lower_end": null
+        },
+        {
+          "lead_days": 5,
+          "target_start": "2026-06-01",
+          "target_end": "2026-09-24",
+          "n": 110,
+          "mae_cm": 100.7691,
+          "persistence_mae_cm": 99.0636,
+          "overestimates": 69,
+          "overestimates_gt_10_cm": 68,
+          "lower_n": 0,
+          "lower_covered": 0,
+          "lower_start": null,
+          "lower_end": null
+        }
+      ]
+    },
+    {
+      "id": "yana-depth",
+      "label": "Яна · глубина № 1399",
+      "quantity": "depth_cm",
+      "source": "ФБУ «Администрация Ленского бассейна», РЕЧ-22",
+      "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-13-06-2026",
+      "availability_basis": "Часовой пояс карточек РЕЧ-22 не подтверждён. Доступность принята с 00:00 UTC следующих суток. Даты промеров и уровней относятся к местному календарю (UTC+10).",
+      "horizons": [
+        {
+          "lead_days": 1,
+          "target_start": "2026-06-14",
+          "target_end": "2026-09-25",
+          "n": 51,
+          "mae_cm": 11.3569,
+          "persistence_mae_cm": 11.4706,
+          "overestimates": 29,
+          "overestimates_gt_10_cm": 11,
+          "lower_n": 43,
+          "lower_covered": 34,
+          "lower_start": "2026-07-06",
+          "lower_end": "2026-09-25"
+        },
+        {
+          "lead_days": 3,
+          "target_start": "2026-06-16",
+          "target_end": "2026-09-27",
+          "n": 48,
+          "mae_cm": 27.2646,
+          "persistence_mae_cm": 28.4375,
+          "overestimates": 29,
+          "overestimates_gt_10_cm": 26,
+          "lower_n": 40,
+          "lower_covered": 29,
+          "lower_start": "2026-08-16",
+          "lower_end": "2026-09-27"
+        },
+        {
+          "lead_days": 5,
+          "target_start": "2026-06-18",
+          "target_end": "2026-09-28",
+          "n": 43,
+          "mae_cm": 39.6512,
+          "persistence_mae_cm": 39.6512,
+          "overestimates": 29,
+          "overestimates_gt_10_cm": 24,
+          "lower_n": 31,
+          "lower_covered": 22,
+          "lower_start": "2026-08-27",
+          "lower_end": "2026-09-28"
+        }
+      ]
+    },
+    {
+      "id": "belaya-gora",
+      "label": "Индигирка · уровень Белая Гора",
+      "quantity": "level_cm",
+      "source": "ФБУ «Администрация Ленского бассейна», РЕЧ-22",
+      "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-05-2026",
+      "availability_basis": "ФБУ «Администрация Ленского бассейна», РЕЧ-22. Часовой пояс карточек публикации не подтверждён. Доступность принята с начала следующих суток UTC. Даты уровней по местному времени постов (UTC+11).",
+      "horizons": [
+        {
+          "lead_days": 1,
+          "target_start": "2026-05-28",
+          "target_end": "2026-10-11",
+          "n": 135,
+          "mae_cm": 16.2,
+          "persistence_mae_cm": 19.363,
+          "overestimates": 81,
+          "overestimates_gt_10_cm": 43,
+          "lower_n": 0,
+          "lower_covered": 0,
+          "lower_start": null,
+          "lower_end": null
+        },
+        {
+          "lead_days": 3,
+          "target_start": "2026-05-30",
+          "target_end": "2026-10-11",
+          "n": 133,
+          "mae_cm": 46.2068,
+          "persistence_mae_cm": 51.0526,
+          "overestimates": 88,
+          "overestimates_gt_10_cm": 74,
+          "lower_n": 0,
+          "lower_covered": 0,
+          "lower_start": null,
+          "lower_end": null
+        },
+        {
+          "lead_days": 5,
+          "target_start": "2026-06-01",
+          "target_end": "2026-10-11",
+          "n": 131,
+          "mae_cm": 72.971,
+          "persistence_mae_cm": 76.626,
+          "overestimates": 88,
+          "overestimates_gt_10_cm": 84,
+          "lower_n": 0,
+          "lower_covered": 0,
+          "lower_start": null,
+          "lower_end": null
+        }
+      ]
+    },
+    {
+      "id": "chokurdakh",
+      "label": "Индигирка · уровень Чокурдах",
+      "quantity": "level_cm",
+      "source": "ФБУ «Администрация Ленского бассейна», РЕЧ-22",
+      "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-05-2026",
+      "availability_basis": "ФБУ «Администрация Ленского бассейна», РЕЧ-22. Часовой пояс карточек публикации не подтверждён. Доступность принята с начала следующих суток UTC. Даты уровней по местному времени постов (UTC+11).",
+      "horizons": [
+        {
+          "lead_days": 1,
+          "target_start": "2026-05-28",
+          "target_end": "2026-10-11",
+          "n": 135,
+          "mae_cm": 10.9741,
+          "persistence_mae_cm": 11.6148,
+          "overestimates": 81,
+          "overestimates_gt_10_cm": 15,
+          "lower_n": 0,
+          "lower_covered": 0,
+          "lower_start": null,
+          "lower_end": null
+        },
+        {
+          "lead_days": 3,
+          "target_start": "2026-05-30",
+          "target_end": "2026-10-11",
+          "n": 133,
+          "mae_cm": 31.5602,
+          "persistence_mae_cm": 31.5038,
+          "overestimates": 97,
+          "overestimates_gt_10_cm": 49,
+          "lower_n": 0,
+          "lower_covered": 0,
+          "lower_start": null,
+          "lower_end": null
+        },
+        {
+          "lead_days": 5,
+          "target_start": "2026-06-01",
+          "target_end": "2026-10-11",
+          "n": 131,
+          "mae_cm": 44.2069,
+          "persistence_mae_cm": 47.2061,
+          "overestimates": 88,
+          "overestimates_gt_10_cm": 55,
+          "lower_n": 0,
+          "lower_covered": 0,
+          "lower_start": null,
+          "lower_end": null
+        }
+      ]
+    }
+  ]
+}

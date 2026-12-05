@@ -16,6 +16,7 @@ from statistics import mean
 from contracts.decision import Bundle, Evidence, ForecastDay, HydroReading, ReachSeries
 from forecast.river import DAILY_DEPTH_FORECAST, DAILY_DEPTH_OBSERVATION, forecast
 from forecast.stations import station_level_forecast
+from forecast.water_quality import HorizonQuality, SeriesQuality, WaterQuality
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ROOT / "data/synthetic"
@@ -25,6 +26,10 @@ CUTOFF = datetime(2026, 9, 22, tzinfo=UTC)
 YANA = SCENARIOS / "yana-food-v2.json"
 OUTCOMES = SCENARIOS / "yana-food-v2.outcomes.json"
 INDIGIRKA = SCENARIOS / "demo-indigirka-coal-v1.json"
+YANA_AVAILABILITY = (
+    "Часовой пояс карточек РЕЧ-22 не подтверждён. Доступность принята с 00:00 UTC "
+    "следующих суток. Даты промеров и уровней относятся к местному календарю (UTC+10)."
+)
 
 
 @dataclass(frozen=True)
@@ -36,6 +41,7 @@ class Series:
     readings: list[HydroReading]
     held_out: dict[date, HydroReading]
     make_forecast: Callable[[datetime, bool], list[ForecastDay]]
+    availability_basis: str
 
 
 @dataclass(frozen=True)
@@ -97,9 +103,9 @@ def load_series():
 
     series = [
         Series("yana-level", "Яна · уровень Усть-Куйги", "level_cm", zone, original.readings, {},
-               lambda cutoff, clipped: reach_days(cutoff, clipped, "level_cm")),
+               lambda cutoff, clipped: reach_days(cutoff, clipped, "level_cm"), YANA_AVAILABILITY),
         Series("yana-depth", "Яна · глубина № 1399", "depth_cm", zone, original.readings, late,
-               lambda cutoff, clipped: reach_days(cutoff, clipped, "depth_cm")),
+               lambda cutoff, clipped: reach_days(cutoff, clipped, "depth_cm"), YANA_AVAILABILITY),
     ]
     for point, gauge in archive.gauges.items():
         rows = [HydroReading(
@@ -108,6 +114,7 @@ def load_series():
         series.append(Series(
             point, f"Индигирка · уровень {gauge}", "level_cm", station_zone, rows, {},
             lambda cutoff, clipped, selected=point: station_days(cutoff, clipped, selected),
+            archive.availability_basis,
         ))
     return yana, series
 
@@ -207,6 +214,54 @@ def summarize(pairs, thresholds):
             },
         }
     return result
+
+
+def quality_horizon(lead_days, rows, metrics):
+    cautious = [row for row in rows if row.lower_cm is not None]
+    estimates = metrics.get("estimators", {})
+    return HorizonQuality(
+        lead_days=lead_days,
+        target_start=min((row.target for row in rows), default=None),
+        target_end=max((row.target for row in rows), default=None),
+        n=len(rows),
+        mae_cm=estimates.get("live_model", {}).get("mae_cm"),
+        persistence_mae_cm=estimates.get("persistence", {}).get("mae_cm"),
+        overestimates=sum(row.model_cm > row.actual_cm for row in rows),
+        overestimates_gt_10_cm=sum(row.model_cm - row.actual_cm > 10 for row in rows),
+        lower_n=len(cautious),
+        lower_covered=sum(row.actual_cm >= row.lower_cm for row in cautious),
+        lower_start=min((row.target for row in cautious), default=None),
+        lower_end=max((row.target for row in cautious), default=None),
+    )
+
+
+def published_quality(profiles, pairs, report):
+    series = []
+    for profile in profiles:
+        first_observation = min(
+            (row for row in profile.readings if getattr(row, profile.field) is not None),
+            key=lambda row: row.day,
+        )
+        horizons = [
+            quality_horizon(
+                lead,
+                [row for row in pairs if row.series == profile.key and row.lead_days == lead],
+                report["metrics"].get(profile.key, {}).get(lead, {}),
+            )
+            for lead in HORIZONS
+        ]
+        series.append(SeriesQuality(
+            id=profile.key, label=profile.label, quantity=profile.field,
+            source="ФБУ «Администрация Ленского бассейна», РЕЧ-22",
+            source_ref=first_observation.source_ref,
+            availability_basis=profile.availability_basis,
+            horizons=horizons,
+        ))
+    return WaterQuality(
+        inputs_sha256=report["inputs_sha256"],
+        forecast_code_sha256=report["forecast_code_sha256"],
+        series=series,
+    )
 
 
 def control_profile(yana, series: Series):
@@ -326,6 +381,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEFAULT_EVIDENCE)
     parser.add_argument("--no-plots", action="store_true", help="write JSON and CSV without matplotlib")
+    parser.add_argument("--quality-output", type=Path, help="write the compact operating water-quality report")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     yana, profiles = load_series()
@@ -355,6 +411,9 @@ def main():
         writer.writerows(asdict(pair) for pair in pairs)
     if not args.no_plots:
         figures(args.output, profiles, pairs, metrics, control)
+    if args.quality_output:
+        quality = published_quality(profiles, pairs, report)
+        args.quality_output.write_text(quality.model_dump_json(indent=2) + "\n", encoding="utf-8")
     print(f"{len(profiles)} рядов · {len(pairs)} пар прогноза и факта · {sum(row['forecast_cutoffs_checked'] for row in inventory)} проверенных срезов")
 
 
