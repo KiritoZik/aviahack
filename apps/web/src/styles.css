@@ -113,6 +113,11 @@ h3 { font-size: 14px; letter-spacing: -.012em; }
 .select-wrap > .icon:last-child { left: auto; right: 9px; }
 .select-wrap select { width: 100%; min-width: 0; min-height: 39px; padding: 6px 26px 6px 34px; border: 1px solid var(--control-line); border-radius: 6px; appearance: none; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 580; text-overflow: ellipsis; }
 .select-wrap select:hover { border-color: var(--blue); }
+.cutoff-form { grid-column: 1 / -1; display: grid; gap: 5px; }
+.cutoff-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.cutoff-controls input { flex: 0 1 232px; width: 100%; min-width: 0; min-height: 39px; padding: 6px 8px; border: 1px solid var(--control-line); border-radius: 6px; background: var(--surface); color: var(--ink); font-size: 13px; }
+.cutoff-controls input:hover { border-color: var(--blue); }
+.cutoff-controls input[aria-invalid="true"] { border-color: var(--red); }
 .desk-content { display: grid; gap: 16px; }
 .shipment-metrics { padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; }
 .metric-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
@@ -334,7 +339,7 @@ thead th { background: #f2f5fb; color: var(--muted); }
   .risk-head { padding-inline: 14px; }
 }
 @media (min-width: 601px) {
-  .filter-bar:has(> :nth-child(3)) { grid-template-columns: 1.38fr 1.08fr 1fr .83fr; }
+  .filter-bar:has(> .field:nth-child(3)) { grid-template-columns: 1.38fr 1.08fr 1fr .83fr; }
 }
 @media (max-width: 600px) {
   :root { --topbar-height: 55px; }
@@ -362,6 +367,7 @@ thead th { background: #f2f5fb; color: var(--muted); }
   .page-selection > span .icon { width: 14px; height: 14px; }
   .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-bottom: 11px; margin-bottom: 12px; }
   .filter-bar select { min-height: 44px; }
+  .cutoff-controls input, .cutoff-controls .small-button { min-height: 44px; }
   .shipment-metrics { padding: 10px; }
   .metric-heading { margin-bottom: 7px; }
   .execution-summary { grid-template-columns: minmax(0, 1fr); gap: 6px; }

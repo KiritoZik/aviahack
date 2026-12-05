@@ -62,6 +62,20 @@ curl -fsS "$yana/snapshot?$late_yana" |
   docker compose exec -T backend python -c 'import json,sys; v=json.load(sys.stdin); assert {148860,122520,89030} <= {f["value_t"] for f in v["published_facts"]} and v["totals"]["accepted_kg"] == 0'
 printf 'ArcticFlow: observer views and date-scoped published totals passed.\n'
 
+# Adjacent minutes outside the catalog presets must produce different route assignments.
+for pair in '06:00:00 8000 112000' '06:01:00 4000 44000'; do
+  set -- $pair
+  curl -fsS "$yana/snapshot?as_of=2026-09-22T${1}Z&point=ust-kuyga&cargo=food" |
+    docker compose exec -T backend python -c '
+import json, sys
+snapshot = json.load(sys.stdin)
+route = snapshot["risk"]["strategies"][0]
+assert snapshot["as_of"] == sys.argv[1]
+assert (route["deadline_kg"], route["total_cost_rub"]) == (int(sys.argv[2]), int(sys.argv[3]))
+' "2026-09-22T${1}Z" "$2" "$3"
+done
+printf 'ArcticFlow: live recalculation at 06:00 and 06:01 UTC passed.\n'
+
 # Follow the same immutable revision from the dispatcher view to retrospective evidence.
 revision=$(curl -fsS "$yana/snapshot?$early_yana" |
   docker compose exec -T backend python -c '

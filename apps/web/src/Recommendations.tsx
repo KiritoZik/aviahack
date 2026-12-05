@@ -50,7 +50,13 @@ export function Recommendations({ snapshot, selectedPath, onPreview }: { snapsho
   const baselineArrival = risk?.baseline.status === "feasible" && risk.baseline.kg > 0 ? risk.baseline.acceptance_at : null;
   return <section className="panel recommendations-panel" id="recommendations" aria-labelledby="recommendations-title">
     <div className="panel-header">
-      <div className="panel-title"><span className="heading-icon blue"><Icon name="route"/></span><div><h2 id="recommendations-title" tabIndex={-1}>Варианты доставки</h2>{risk && <p>Поставка к <time dateTime={risk.deadline}>{stamp(risk.deadline)}</time></p>}</div></div>
+      <div className="panel-title"><span className="heading-icon blue"><Icon name="route"/></span><div>
+        <h2 id="recommendations-title" tabIndex={-1}>Варианты доставки</h2>
+        {risk && <>
+          <p>{snapshot.cargos[snapshot.cargo]} · {snapshot.points[snapshot.point]}</p>
+          <p>Учебная поставка к <time dateTime={risk.deadline}>{stamp(risk.deadline)}</time></p>
+        </>}
+      </div></div>
     </div>
     <div className="panel-body">
       {snapshot.allocation && <AllocationComparison allocation={snapshot.allocation} cargos={snapshot.cargos}/>}
@@ -91,7 +97,6 @@ export function Recommendations({ snapshot, selectedPath, onPreview }: { snapsho
         <details className="detail comparison-method"><summary>Как сравниваем</summary>
           {strategies.size > 0 && <p>Сравниваем стратегии при одинаковой максимальной массе к сроку.</p>}
           <p>Расходы включают предстоящие исходные и альтернативные рейсы по учебным ставкам.</p>
-          <p>Поставка <code>{risk.shipment_id}</code></p>
         </details>
         <h3 className="subheading">Рейсы и ограничения</h3>
         {[risk.baseline, ...risk.options].map(option => <PathDetail key={option.id} option={option} points={snapshot.points}/>) }

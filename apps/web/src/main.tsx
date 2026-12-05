@@ -14,6 +14,7 @@ import "./analytics.css";
 const initialUrl = new URLSearchParams(location.search);
 const initialScenario = initialUrl.get("scenario") === "yana-food-v1" ? yanaId : initialUrl.get("scenario");
 const cutoffDate = new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" });
+const customCutoff = "custom";
 const navigation = [
   { id: "plan", label: "План завоза", short: "План", icon: "overview" },
   { id: "route-map", label: "Карта маршрута", short: "Карта", icon: "map" },
@@ -37,6 +38,21 @@ function Topbar({ asOf }: { asOf?: string }) {
 function Field({ label, icon, value, onChange, children }: { label: string; icon: IconName; value: string; onChange: (value: string) => void; children: ReactNode }) {
   return <label className="field"><span>{label}</span><span className="select-wrap"><Icon name={icon} size={17}/><select value={value} onChange={event => onChange(event.target.value)}>{children}</select><Icon name="down" size={14}/></span></label>;
 }
+
+function parseCutoff(value: string) {
+  const parsed = /^(\d{4}-\d{2}-\d{2})[Tt ](\d{2}:\d{2})(?::(\d{2})(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/i.exec(value);
+  if (!parsed) return undefined;
+  const [, day, time, seconds = "00", fraction = "", zone] = parsed;
+  if (day.startsWith("0000")) return undefined;
+  const wallTime = `${day}T${time}:${seconds}`;
+  const date = new Date(`${wallTime}Z`);
+  const normalized = `${wallTime}${fraction}${zone.toUpperCase().replace(/^([+-]\d{2})(\d{2})$/, "$1:$2")}`;
+  const year = new Date(normalized).getUTCFullYear();
+  if (year < 1 || year > 9999 || !Number.isFinite(year) || !date.toISOString().startsWith(wallTime)) return undefined;
+  return normalized;
+}
+
+const cutoffInput = (value: string) => value ? new Date(value).toISOString().slice(0, -1) : "";
 
 function Metrics({ totals }: { totals: Totals }) {
   const { season_kg: season, due_kg: due, accepted_kg: accepted, gap_kg: gap, remaining_kg: remaining } = totals;
@@ -152,7 +168,9 @@ function RiskPanel({ snapshot, go }: { snapshot: Snapshot; go: (section: Section
     <div className="panel-body">
       {risk ? <>
         <dl className="risk-facts"><div><dt>Приёмка без корректировки</dt><dd>{tonnes(risk.expected_kg)}</dd></div></dl>
-        <details className="detail risk-basis" id="risk-basis"><summary>Основания риска</summary><p><strong>{risk.segment}</strong> · {risk.shipment_id}</p><p>{risk.basis}</p>
+        <details className="detail risk-basis" id="risk-basis"><summary>Основания риска</summary>
+          <p><strong>{snapshot.cargos[snapshot.cargo]} · {snapshot.points[snapshot.point]}</strong> · учебная поставка</p>
+          <p><strong>{risk.segment}</strong></p><p>{risk.basis}</p>
           {risk.baseline.reasons.length > 0 && <ul className="compact-list">{risk.baseline.reasons.map((item, index) => <li key={index}>{item}</li>)}</ul>}
           {risk.missing.length > 0 && <ul className="compact-list">{risk.missing.map((item, index) => <li key={index}>{item}</li>)}</ul>}
           <RiskEvidence items={snapshot.evidence} sources={risk.source_refs}/>
@@ -220,11 +238,16 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const context = scenarioContext[scenario.id];
   const matchedUrl = initialScenario === scenario.id;
   const initialCutoff = matchedUrl ? initialUrl.get("as_of") : null;
-  const [asOf, setDate] = useState(scenario.reference_cutoffs.find(value => value === initialCutoff) ?? scenario.reference_cutoffs[0] ?? "");
+  const linkedCutoff = initialCutoff === null ? undefined : parseCutoff(initialCutoff);
+  const invalidCutoffLink = initialCutoff !== null && !linkedCutoff;
+  const [asOf, setDate] = useState(linkedCutoff ?? scenario.reference_cutoffs[0] ?? "");
+  const [custom, setCustom] = useState(invalidCutoffLink || !scenario.reference_cutoffs.includes(asOf));
+  const [cutoffDraft, setCutoffDraft] = useState(() => cutoffInput(asOf));
+  const [cutoffError, setCutoffError] = useState(invalidCutoffLink ? "Срез в ссылке указан неверно. Выберите дату и время UTC." : "");
   const [point, setPoint] = useState(matchedUrl && initialUrl.get("point") || scenario.default_point || context?.point || "");
   const [cargo, setCargo] = useState(matchedUrl && initialUrl.get("cargo") || scenario.default_cargo || context?.cargo || "");
   const [view, setView] = useState<{ query: string; data: Snapshot }>();
-  const [failed, setFailed] = useState("");
+  const [failed, setFailed] = useState<{ query: string; rejected: boolean }>();
   const [retry, setRetry] = useState(0);
   const [navigationTarget, setNavigationTarget] = useState<{ section: Section; openRisk?: boolean; focus?: boolean }>({ section: "plan" });
   const { section } = navigationTarget;
@@ -238,16 +261,17 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     const browserQuery = new URLSearchParams(query);
     browserQuery.set("scenario", scenario.id);
     history.replaceState(null, "", `?${browserQuery}`);
-    setFailed("");
+    setFailed(undefined);
     fetchSnapshot(scenario.id, query, controller.signal).then(data => {
       if (!controller.signal.aborted) setView({ query, data });
-    }).catch(() => {
-      if (!controller.signal.aborted) setFailed(query);
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) setFailed({ query, rejected: error instanceof Error && error.message === "HTTP 422" });
     });
     return () => controller.abort();
   }, [scenario.id, query, asOf, point, cargo, retry]);
 
   const active = view?.query === query ? view.data : null;
+  const snapshotError = failed?.query === query ? failed : undefined;
   const points = view?.data.points ?? { [point]: context?.pointLabel ?? point };
   const cargos = view?.data.cargos ?? { [cargo]: context?.cargoLabel ?? cargo };
   const pointOptions = Object.entries(points);
@@ -275,6 +299,15 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     setNavigationTarget({ section: "risk", openRisk: true, focus: true });
   }
 
+  function chooseCutoff(value: string) {
+    setCutoffError("");
+    setCustom(value === customCutoff);
+    if (value !== customCutoff) {
+      setDate(value);
+      setCutoffDraft(cutoffInput(value));
+    }
+  }
+
   return <>
     <Topbar asOf={asOf}/>
     <div className="workspace">
@@ -289,9 +322,32 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       </header>
       <div className="filter-bar" role="group" aria-label="Срез плана">
         <Field label="Сценарий" icon="layers" value={scenario.id} onChange={onScenario}>{catalog.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</Field>
-        <Field label="Срез, UTC" icon="calendar" value={asOf} onChange={setDate}>{scenario.reference_cutoffs.map(value => <option key={value} value={value}>{cutoffDate.format(new Date(value))} · {time(value)}</option>)}</Field>
+        <Field label="Срез, UTC" icon="calendar" value={custom ? customCutoff : asOf} onChange={chooseCutoff}>
+          {scenario.reference_cutoffs.map(value => <option key={value} value={value}>{cutoffDate.format(new Date(value))} · {time(value)}</option>)}
+          <option value={customCutoff}>Своё время</option>
+        </Field>
         {pointOptions.length > 1 && <Field label="Пункт приёмки" icon="pin" value={point} onChange={setPoint}>{pointOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</Field>}
         {cargoOptions.length > 1 && <Field label="Груз" icon="box" value={cargo} onChange={setCargo}>{cargoOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</Field>}
+        {custom && <form className="cutoff-form" noValidate onSubmit={event => {
+          event.preventDefault();
+          const value = parseCutoff(`${cutoffDraft}Z`);
+          if (!value) {
+            setCutoffError("Введите корректную дату и время UTC.");
+            return;
+          }
+          setCutoffError("");
+          if (cutoffInput(value) !== cutoffInput(asOf)) setDate(value);
+        }}>
+          <label className="field" htmlFor="custom-cutoff">Дата и время среза, UTC</label>
+          <div className="cutoff-controls">
+            <input id="custom-cutoff" type="datetime-local" step="0.001" required value={cutoffDraft} aria-invalid={Boolean(cutoffError)} aria-describedby={cutoffError ? "cutoff-error" : undefined} onChange={event => {
+              setCutoffDraft(event.target.value);
+              setCutoffError("");
+            }}/>
+            <button type="submit" className="small-button">Применить</button>
+          </div>
+          {cutoffError && <p id="cutoff-error" className="inline-error" role="alert">{cutoffError}</p>}
+        </form>}
       </div>
       {active ? <div className="desk-content" key={query}>
         {overview && <>
@@ -319,8 +375,8 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
           <p>Версия плана <code>{active.totals.plan_version ?? "не указана"}</code></p>
           <p>Идентификатор расчёта <code>{active.snapshot_id}</code></p>
         </details></footer>
-      </div> : <section className="panel load-panel" aria-busy={failed !== query && Boolean(asOf && point && cargo)}>
-        {!asOf || !point || !cargo ? <p role="status">Для сценария не заданы параметры среза.</p> : failed === query ? <><p role="alert">Снимок недоступен.</p><button type="button" className="button primary" onClick={() => setRetry(value => value + 1)}>Повторить</button></> : <p role="status">Загрузка снимка…</p>}
+      </div> : <section className="panel load-panel" aria-busy={!snapshotError && Boolean(asOf && point && cargo)}>
+        {!asOf || !point || !cargo ? <p role="status">Для сценария не заданы параметры среза.</p> : snapshotError?.rejected ? <p role="alert">Срез или выбранные фильтры недоступны на это время.</p> : snapshotError ? <><p role="alert">Снимок недоступен.</p><button type="button" className="button primary" onClick={() => setRetry(value => value + 1)}>Повторить</button></> : <p role="status">Загрузка снимка…</p>}
       </section>}
     </main>
     </div>
