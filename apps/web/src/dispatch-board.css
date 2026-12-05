@@ -301,3 +301,8 @@
   .dispatch-page .dispatch-route-status .icon { display: none; }
   .dispatch-page .dispatch-route-in-plan { display: block; margin: 0; }
 }
+
+.dispatch-brand { display: flex; align-items: center; gap: .5rem; margin-bottom: 5px; font-size: .95rem; font-weight: 650; color: #355a78; }
+.dispatch-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.dispatch-board-replan { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; padding: 8px 12px; color: #224962; background: white; border: 1px solid #c1cfdb; border-radius: 8px; font-weight: 600; }
+.dispatch-board-replan:hover { background: #edf4f8; }

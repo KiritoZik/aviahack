@@ -54,7 +54,7 @@ export function HydroReview({ checks }: { checks: HydroCheck[] }) {
     {check.historical_mae_cm !== null && <div className="hydro-quality">
       <h4>Средняя абсолютная ошибка по архиву</h4>
       <dl>
-        <div><dt>Прогноз ArcticFlow</dt><dd>{depth(check.historical_mae_cm)}</dd></div>
+        <div><dt>Модель «Северный Альянс»</dt><dd>{depth(check.historical_mae_cm)}</dd></div>
         <div><dt>Последний известный промер</dt><dd>{depth(check.persistence_mae_cm)}</dd></div>
         <div><dt>Пар для сравнения</dt><dd>{number.format(check.n)}</dd></div>
       </dl>

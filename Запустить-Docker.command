@@ -11,7 +11,7 @@ fail() {
 }
 
 if [[ $(git branch --show-current) != develop ]]; then
-    fail 'Откройте Запустить-Docker.command из клона ArcticFlow на ветке develop.'
+    fail 'Откройте Запустить-Docker.command из клона «Северный Альянс» на ветке develop.'
 fi
 if ! command -v docker >/dev/null || ! docker compose version >/dev/null; then
     fail 'Для запуска установите Docker Desktop с Docker Compose.'
@@ -72,8 +72,8 @@ if [[ -n $binding ]]; then
             fail "Порт 8080 занят контейнером $container_id. Освободите порт и повторите запуск."
         fi
         openapi=$(curl --noproxy '*' --max-time 5 -fsS "$url/api/openapi.json") ||
-            fail "Порт 8080 занят контейнером $container_id. Не удалось подтвердить, что он обслуживает ArcticFlow."
-        if ! grep -Eq '"title"[[:space:]]*:[[:space:]]*"ArcticFlow"' <<< "$openapi" ||
+            fail "Порт 8080 занят контейнером $container_id. Не удалось подтвердить, что он обслуживает «Северный Альянс»."
+        if ! grep -Eq '"title"[[:space:]]*:[[:space:]]*"(ArcticFlow|Северный Альянс)"' <<< "$openapi" ||
             ! grep -Fq '"/api/v1/scenarios"' <<< "$openapi"; then
             fail "Порт 8080 занят контейнером $container_id с другим API. Освободите порт и повторите запуск."
         fi
@@ -83,10 +83,10 @@ elif listener=$(lsof -nP -iTCP:8080 -sTCP:LISTEN); then
     fail 'Порт 8080 занят локальным процессом. Остановите процесс из его окна терминала и повторите запуск.' "$listener"
 fi
 
-printf 'Сборка ArcticFlow из develop в проекте %s\n' "$project"
+printf 'Сборка «Северного Альянса» из develop в проекте %s\n' "$project"
 docker compose build
 if [[ -n $old_frontend ]]; then
-    printf 'Освобождаю порт 8080 от предыдущей сборки ArcticFlow в проекте %s\n' "$port_project"
+    printf 'Освобождаю порт 8080 от предыдущей сборки «Северного Альянса» в проекте %s\n' "$port_project"
     docker stop "$old_frontend" >/dev/null
 fi
 
@@ -96,8 +96,8 @@ if ! docker compose up --force-recreate --wait || ! ./scripts/smoke.sh; then
             printf 'Предыдущая сборка снова запущена на порту 8080.\n' >&2
         fi
     fi
-    fail "Проверка ArcticFlow в проекте $project завершилась ошибкой. Выполните docker compose -p $project logs db migrate backend frontend из этой папки."
+    fail "Проверка «Северного Альянса» в проекте $project завершилась ошибкой. Выполните docker compose -p $project logs db migrate backend frontend из этой папки."
 fi
 
-printf 'ArcticFlow готов — %s/\n' "$url"
+printf 'Северный Альянс готов — %s/\n' "$url"
 open "$url/"

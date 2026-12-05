@@ -5,6 +5,7 @@ import type { Evaluation, PublishedFact, Scenario, Snapshot, Totals } from "./co
 import { Recommendations } from "./Recommendations";
 import { StationForecast } from "./StationForecast";
 import { EvidenceDetails, RiskEvidence } from "./Forecast";
+import { CarrierReplan } from "./CarrierReplan";
 import { DispatchBoard } from "./DispatchBoard";
 import { Diagnostics } from "./Diagnostics";
 import { DecisionLog } from "./DecisionLog";
@@ -25,6 +26,7 @@ const cutoffDate = new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-
 const customCutoff = "custom";
 const navigation = [
   { id: "dispatch", label: "Прогноз навигации", short: "Навигация", icon: "waves" },
+  { id: "carrier", label: "Перепланирование", short: "Пересчёт", icon: "route" },
   { id: "plan", label: "План завоза", short: "План", icon: "overview" },
   { id: "diagnostics", label: "Диагностика по датам", short: "Сигнал", icon: "clock" },
   { id: "route-map", label: "Карта маршрута", short: "Карта", icon: "map" },
@@ -38,7 +40,7 @@ type Section = typeof navigation[number]["id"];
 
 function Topbar({ asOf }: { asOf?: string }) {
   return <header className="topbar">
-    <div className="brand"><div className="brand-mark"><Icon name="waves" size={26}/></div><strong>ArcticFlow</strong><span>Диспетчерская</span></div>
+    <div className="brand"><div className="brand-mark"><Icon name="waves" size={26}/></div><strong>Северный Альянс</strong><span>Диспетчерская</span></div>
     <div className="topbar-meta">
       {asOf && <time className="topbar-cutoff" dateTime={asOf}><Icon name="clock" size={16}/>{stamp(asOf)}</time>}
       {asOf && <span className="observer" title="Прогноз и журнал доступны. Назначение судов согласуется с перевозчиком."><Icon name="history" size={17}/><span className="observer-full">Архив навигации 2026</span><span className="observer-short">Архив 2026</span></span>}
@@ -265,7 +267,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const [failed, setFailed] = useState<{ query: string; rejected: boolean }>();
   const [retry, setRetry] = useState(0);
   const [navigationTarget, setNavigationTarget] = useState<{ section: Section; openRisk?: boolean; focus?: boolean }>(() => ({
-    section: (matchedUrl && navigation.find(item => item.id === initialUrl.get("section"))?.id) || "dispatch",
+    section: ((matchedUrl || !initialScenario) && navigation.find(item => item.id === initialUrl.get("section"))?.id) || "dispatch",
   }));
   const { section } = navigationTarget;
   const settingsDialog = useRef<HTMLDialogElement>(null);
@@ -374,7 +376,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     </>;
     return <main className="dispatch-page" id="main-content" tabIndex={-1}>
       <div id="dispatch">{active
-        ? <DispatchBoard key={active.snapshot_id} snapshot={active} basin={basin} controls={controls} onShowReserve={() => go("recommendations")}/>
+        ? <DispatchBoard key={active.snapshot_id} snapshot={active} basin={basin} controls={controls} onReplan={() => go("carrier")} onShowReserve={() => go("recommendations")}/>
         : <div className="dispatch-loading"><h1 tabIndex={-1}>Прогноз навигации</h1>{snapshotState}<div className="dispatch-loading-tools">{controls}</div></div>}
       </div>
       <dialog ref={settingsDialog} className="dispatch-tools-dialog" aria-labelledby="dispatch-settings-title">
@@ -395,19 +397,20 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     </main>;
   }
   return <>
-    <Topbar asOf={section === "economics" ? undefined : asOf}/>
+    <Topbar asOf={section === "economics" || section === "carrier" ? undefined : asOf}/>
     <div className="workspace">
     <nav className="sidebar" aria-label="Разделы диспетчерской">
-      {navigation.map(item => <button key={item.id} type="button" className={`nav-item ${section === item.id ? "active" : ""}`} aria-label={item.label} aria-current={section === item.id ? "location" : undefined} onClick={() => go(item.id)} disabled={!active && item.id !== "dispatch" && item.id !== "plan" && item.id !== "diagnostics" && item.id !== "economics"}><Icon name={item.icon} size={19}/><span className="nav-label">{item.label}</span><span className="nav-short">{item.short}</span></button>)}
+      {navigation.map(item => <button key={item.id} type="button" className={`nav-item ${section === item.id ? "active" : ""}`} aria-label={item.label} aria-current={section === item.id ? "location" : undefined} onClick={() => go(item.id)} disabled={!active && item.id !== "dispatch" && item.id !== "plan" && item.id !== "diagnostics" && item.id !== "economics" && item.id !== "carrier"}><Icon name={item.icon} size={19}/><span className="nav-label">{item.label}</span><span className="nav-short">{item.short}</span></button>)}
       <div className="sidebar-footer"><a href="/api/docs" target="_blank" rel="noreferrer">Документация API <Icon name="external" size={14}/></a></div>
     </nav>
     <main className="desk" id="main-content" tabIndex={-1}>
-      {section !== "economics" && <><header className="page-head" id="plan">
+      {section !== "economics" && section !== "carrier" && <><header className="page-head" id="plan">
         <p className="page-context"><Icon name="waves" size={16}/>{basin}<Icon name="right" size={13}/>План северного завоза</p>
         <div className="page-selection"><h1 tabIndex={-1}>{points[point] ?? point}</h1><span><Icon name="box" size={17}/>{cargos[cargo] ?? cargo}</span></div>
       </header>
       {filters}</>}
-      {section === "diagnostics" ? <div className="desk-content"><Diagnostics scenarioId={scenario.id} query={query} revision={active?.revision}/></div>
+      {section === "carrier" ? <div id="carrier" className="desk-content"><CarrierReplan/></div>
+        : section === "diagnostics" ? <div className="desk-content"><Diagnostics scenarioId={scenario.id} query={query} revision={active?.revision}/></div>
         : section === "economics" ? <div className="desk-content"><PilotEconomics/></div>
         : active ? <div className="desk-content" key={query}>
         {overview && <>

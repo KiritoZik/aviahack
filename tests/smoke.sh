@@ -9,7 +9,7 @@ case "$frontend_address" in
 esac
 base_url="http://$frontend_address"
 
-curl -fsS "$base_url/" | grep -q '<title>ArcticFlow — мониторинг северного завоза</title>'
+curl -fsS "$base_url/" | grep -q '<title>Северный Альянс — диспетчерская перевозчика</title>'
 expected_health=$(cat data/fixtures/health.json)
 curl -fsS "$base_url/api/v1/health" |
   docker compose exec -T backend python -c 'import json, sys; assert json.load(sys.stdin) == json.loads(sys.argv[1])' "$expected_health"
@@ -31,12 +31,20 @@ curl -fsS "$base_url/api/openapi.json" |
 import json, sys
 paths = json.load(sys.stdin)["paths"]
 pilot = "/api/v1/scenarios/{scenario_id}/pilot-log"
-assert "/api/v1/scenarios" in paths and pilot in paths
-assert all(set(route) == ({"get", "post"} if name == pilot else {"get"}) for name, route in paths.items())
-assert all(operation["security"] == [{"LocalPilot": []}] for operation in paths[pilot].values())
+carrier = "/api/v1/carrier/"
+protected_writes = {carrier + part for part in ("events", "snapshots", "planning-runs", "decisions", "execution-events")}
+assert {"/api/v1/scenarios", pilot, carrier + "demo", carrier + "preview", carrier + "planning-runs/{run_id}"} <= paths.keys()
+assert protected_writes <= paths.keys()
+for name, operations in paths.items():
+    expected = {"get", "post"} if name == pilot else {"post"} if name in protected_writes | {carrier + "preview"} else {"get"}
+    assert set(operations) == expected, name
+    if name in protected_writes | {pilot, carrier + "planning-runs/{run_id}"}:
+        assert all(operation["security"] == [{"LocalPilot": []}] for operation in operations.values()), name
+    if name in {carrier + "demo", carrier + "preview"}:
+        assert all("security" not in operation for operation in operations.values()), name
 '
 docker compose exec -T backend python -c "import forecast; from logistics import risks, routing, evaluation"
-printf 'ArcticFlow: frontend, API, OpenAPI and PostgreSQL scenario seed passed.\n'
+printf 'Северный Альянс — интерфейс, API, OpenAPI и загрузка сценариев прошли проверку.\n'
 
 scenario="$base_url/api/v1/scenarios/demo-indigirka-coal-v1"
 early='as_of=2026-09-22T00:00:00Z&point=belaya-gora&cargo=coal'
@@ -54,7 +62,7 @@ curl -fsS "$scenario/snapshot?$late" |
   docker compose exec -T backend python -c 'import json,sys; v=json.load(sys.stdin); assert v["totals"]["accepted_kg"]==40000 and v["risk"]["status"]=="no_solution"'
 curl -fsS "$scenario/evaluation?$early" |
   docker compose exec -T backend python -c 'import json,sys; v=json.load(sys.stdin); assert v["baseline_kg"]==80000 and v["later"] and v["alternatives"][0]["deadline_kg"]==120000'
-printf 'ArcticFlow: decision snapshots and evaluation passed.\n'
+printf 'Северный Альянс — срезы и ретроспектива прошли проверку.\n'
 
 yana="$base_url/api/v1/scenarios/yana-food-v2"
 early_yana='as_of=2026-09-22T00:00:00Z&point=ust-kuyga&cargo=food'
@@ -63,7 +71,7 @@ curl -fsS "$yana/snapshot?$early_yana" |
   docker compose exec -T backend python -c 'import json,sys; v=json.load(sys.stdin); assert {f["value_t"] for f in v["published_facts"]} == {50,90} and v["risk"]["strategies"][0]["deadline_kg"] == 8000'
 curl -fsS "$yana/snapshot?$late_yana" |
   docker compose exec -T backend python -c 'import json,sys; v=json.load(sys.stdin); assert {148860,122520,89030} <= {f["value_t"] for f in v["published_facts"]} and v["totals"]["accepted_kg"] == 0'
-printf 'ArcticFlow: observer views and date-scoped published totals passed.\n'
+printf 'Северный Альянс — опубликованные показатели отфильтрованы по дате среза.\n'
 
 # Adjacent minutes outside the catalog presets must produce different route assignments.
 for pair in '06:00:00 8000 112000' '06:01:00 4000 44000'; do
@@ -77,7 +85,7 @@ assert snapshot["as_of"] == sys.argv[1]
 assert (route["deadline_kg"], route["total_cost_rub"]) == (int(sys.argv[2]), int(sys.argv[3]))
 ' "2026-09-22T${1}Z" "$2" "$3"
 done
-printf 'ArcticFlow: live recalculation at 06:00 and 06:01 UTC passed.\n'
+printf 'Северный Альянс — пересчёт в 06:00 и 06:01 UTC прошёл проверку.\n'
 
 # Follow the same immutable revision from the dispatcher view to retrospective evidence.
 revision=$(curl -fsS "$yana/snapshot?$early_yana" |
@@ -104,7 +112,7 @@ assert main["actual_depth_cm"] == 135 and main["required_depth_cm"] == 175 and m
 assert shallow["actual_depth_cm"] == 155 and shallow["required_depth_cm"] == 120 and shallow["actual_passable"] is True
 assert main["n"] and main["actual_source_ref"] and main["actual_available_at"] > main["forecast_issued_at"]
 ' "$revision"
-printf 'ArcticFlow: competing cargoes and evidence for the same revision passed.\n'
+printf 'Северный Альянс — грузы и глубины проверены на одной ревизии.\n'
 
 # Exercise authorization through Nginx without writing to the working database.
 docker compose exec -T backend python - <<'PY'
@@ -137,7 +145,7 @@ PY
 
 # POST, idempotency and conflicts use a fresh local SQLite file in the container.
 docker compose exec -T -e ARCTICFLOW_TEST_CATALOG=/app/data/catalog.json backend python - < tests/test_pilot_log.py
-printf 'ArcticFlow: pilot access, revision validation and isolated decision writes passed.\n'
+printf 'Северный Альянс — доступ к журналу, проверка ревизии и запись в изолированную базу прошли проверку.\n'
 
 # Verify all projections through the same HTTP origin as the dispatcher.
 docker compose exec -T backend python - <<'PY'
@@ -176,4 +184,33 @@ assert station["latest"]["level_cm"] == 499 and len(station["forecast"]["daily"]
 budget = get("pilot/economics", stage="scale", cohort_t=2000)
 assert [c["net_effect_rub"] for c in budget["cases"]] == [-500000, 6600000]
 PY
-printf 'ArcticFlow: diagnostic timeline, empirical depth, reserve flights and pilot economics passed.\n'
+printf 'Северный Альянс — диагностика, глубины, резервные рейсы и экономика пилота прошли проверку.\n'
+
+# Exercise the reproducible preview and reject an unauthenticated write at the gateway.
+docker compose exec -T backend python - <<'PY'
+import json
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+base = "http://frontend/api/v1/carrier/"
+with urlopen(base + "demo", timeout=20) as response:
+    demo = json.load(response)
+assert demo["label"] == "Северный Альянс"
+before = demo["preview"]["before"]
+after = demo["preview"]["after"]
+assert [before["baseline"]["delivered_kg"], after["baseline"]["delivered_kg"]] == [9000, 4000]
+assert {plan["strategy"] for plan in after["plans"]} == {"critical", "direct_cost", "total_cost"}
+assert all((plan["delivered_kg"], plan["direct_cost_rub"], plan["total_cost_rub"]) == (8000, 169000, 589000) for plan in after["plans"])
+body = json.dumps(demo["observation"]).encode()
+headers = {"Content-Type": "application/json"}
+with urlopen(Request(base + "preview?as_of=2026-09-22T01:00:00Z", data=body, headers=headers), timeout=20) as response:
+    before_publication = json.load(response)
+assert before_publication["event"] is None and before_publication["before"] == before_publication["after"]
+try:
+    urlopen(Request(base + "events", data=body, headers=headers), timeout=20)
+except HTTPError as error:
+    assert error.code == 401
+else:
+    raise AssertionError("Carrier events require LocalPilot authorization")
+PY
+printf 'Северный Альянс — пересчёт по новому промеру и права записи проверены через Nginx.\n'

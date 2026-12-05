@@ -9,7 +9,7 @@ import { Icon, type IconName } from "./icons";
 import { nodeLabel, number, optionStatus, rub, shortDate, stamp, time, tonnes } from "./presentation";
 import "./dispatch-board.css";
 
-type BoardProps = { snapshot: Snapshot; basin: string; controls: ReactNode; onShowReserve: () => void };
+type BoardProps = { snapshot: Snapshot; basin: string; controls: ReactNode; onReplan: () => void; onShowReserve: () => void };
 
 const signed = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1, signDisplay: "exceptZero" });
 const hours = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
@@ -57,7 +57,7 @@ function RouteStatus({ option, margin }: { option: Option; margin: number | null
   </span>;
 }
 
-function BoardContent({ snapshot, basin, controls, onShowReserve }: BoardProps) {
+function BoardContent({ snapshot, basin, controls, onReplan, onShowReserve }: BoardProps) {
   const { risk } = snapshot;
   const baseline = risk?.baseline ?? null;
   const options = risk ? [risk.baseline, ...risk.options] : [];
@@ -114,13 +114,17 @@ function BoardContent({ snapshot, basin, controls, onShowReserve }: BoardProps) 
   return <div className="dispatch-board">
     <header className="dispatch-board-heading">
       <div>
+        <div className="dispatch-brand"><Icon name="waves" size={16}/>Северный Альянс</div>
         <h1 tabIndex={-1}>Прогноз навигации</h1>
         <p className="dispatch-board-context"><Icon name="waves" size={16}/><span>{basin === "Яна" || basin === "Индигирка" ? `Река ${basin}` : basin}</span><span className="dispatch-board-divider" aria-hidden="true">/</span><span>{origin ? `${nodeLabel(origin, snapshot.points)} → ` : ""}{point}</span></p>
         <p className="dispatch-board-mobile-date">Срез <time dateTime={snapshot.as_of}>{stamp(snapshot.as_of)}</time></p>
       </div>
+      <div className="dispatch-heading-actions">
+      <button className="dispatch-board-replan" type="button" onClick={onReplan}><Icon name="route" size={17}/>Перепланировать общий рейс</button>
       <button className="dispatch-board-primary" type="button" onClick={() => setDecisionOpen(true)} disabled={!baseline} aria-haspopup="dialog">
         <Icon name="switch" size={17}/>Изменить решение
       </button>
+      </div>
     </header>
     <section className="dispatch-metrics" aria-label="Показатели рабочего плана" aria-live="polite">
       <Metric icon="alert" label="Запас глубины" value={margin === null ? "—" : signed.format(margin)} unit={margin === null ? undefined : "см"} note={applied ? `В плане · ${workName}` : workName} tone={margin === null ? undefined : margin < 0 ? "danger" : "ok"}/>

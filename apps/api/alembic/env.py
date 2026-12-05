@@ -1,9 +1,10 @@
 from alembic import context
 
 from arcticflow.db import database_url, engine
-from arcticflow.monitoring.pilot_log import pilot_decisions
+from arcticflow.monitoring import pilot_log  # Register the pilot table on the shared metadata.
+from arcticflow.monitoring.carrier_ledger import records
 
-metadata = pilot_decisions.metadata
+metadata = records.metadata
 
 if context.is_offline_mode():
     context.configure(url=database_url, target_metadata=metadata, literal_binds=True)

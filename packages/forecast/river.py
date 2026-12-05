@@ -311,7 +311,7 @@ def forecast(series: ReachSeries, as_of: datetime) -> PassageForecast:
                     known_at=as_of,
                     period=Period(start=start, end=start + 7 * DAY),
                     source_ref=known[origin].source_ref,
-                    quality=f"Расчёт ArcticFlow по РЕЧ-22 на {origin:%d.%m}. "
+                    quality=f"Расчёт «Северного Альянса» по РЕЧ-22 на {origin:%d.%m}. "
                     f"Даты по участку. {details} "
                     "MAE и инерция (последнее известное значение) рассчитаны на общих "
                     "прошлых датах того же горизонта в доступном архиве. "

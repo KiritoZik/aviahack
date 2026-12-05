@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy import and_, select
 from sqlalchemy.exc import OperationalError
 
+from arcticflow.api.carrier import router as carrier_router
 from arcticflow.api.decisions import router
 from arcticflow.api.diagnostics import router as diagnostics_router
 from arcticflow.api.economics import router as economics_router
@@ -15,7 +16,7 @@ from arcticflow.db import engine
 from arcticflow.monitoring.catalog import active_revisions, revisions, scenarios
 
 app = FastAPI(
-    title="ArcticFlow",
+    title="Северный Альянс",
     version="0.1.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
@@ -25,6 +26,7 @@ app = FastAPI(
 
 
 app.include_router(router)
+app.include_router(carrier_router)
 app.include_router(diagnostics_router)
 app.include_router(economics_router)
 app.include_router(hydrometeo_router)
