@@ -8,7 +8,7 @@ export const scenarioContext: Record<string, { basin: string; point: string; car
 
 const nodes: Record<string, string> = {
   "belaya-gora": "Белая Гора", chokurdakh: "Чокурдах", "demo-transfer": "Учебный причал",
-  "ust-kuyga": "Усть-Куйга", severny: "Северный",
+  "ust-kuyga": "Усть-Куйга", "ust-kuiga": "Усть-Куйга", kazachye: "Казачье", severny: "Северный",
 };
 export const nodeLabel = (node: string, points: Record<string, string> = {}) => points[node] ?? nodes[node] ?? node;
 export const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 3 });

@@ -1,17 +1,36 @@
 import { useState, type ReactNode } from "react";
 import type { Evidence, ForecastDay, PassageDepthEstimate } from "./contracts";
 import { Icon } from "./icons";
-import { date, evidenceLabel, number, shortDate, stamp } from "./presentation";
+import { date, number, shortDate, stamp } from "./presentation";
+
+function sourceUrl(source: string) {
+  const match = /(?:^| · )(https?:\/\/[^\s]+)$/i.exec(source.trim());
+  if (!match) return null;
+  try {
+    const url = new URL(match[1]);
+    return !url.username && !url.password ? url : null;
+  } catch {
+    return null;
+  }
+}
 
 export function SourceLink({ source, label = "Открыть источник" }: { source: string; label?: string }) {
-  return /^https?:\/\//i.test(source)
-    ? <a href={source} className="source-link" target="_blank" rel="noreferrer">{label} <Icon name="external" size={14}/></a>
+  const url = sourceUrl(source);
+  const title = source.split(" · ").slice(0, -1).join(" · ");
+  return url
+    ? <a href={url.href} className="source-link" target="_blank" rel="noreferrer">{title || label} <Icon name="external" size={14}/></a>
     : <span className="muted">{source}</span>;
+}
+
+function originLabel(item: Evidence) {
+  if (item.measure === "dispatcher_sounding_depth") return "Допущение сценария";
+  if (item.kind === "forecast") return item.daily?.length ? "Расчёт системы" : "Внешний прогноз";
+  return "Наблюдение источника";
 }
 
 export function EvidenceDetails({ item }: { item: Evidence }) {
   return <article className="evidence-item">
-    <div><span className={`badge ${item.kind === "forecast" ? "blue" : "neutral"}`}>{evidenceLabel[item.kind]}</span><h3>{item.measure === "dispatcher_sounding_depth" ? "Глубина по промеру диспетчера" : item.measure}</h3></div>
+    <div><span className={`badge ${item.kind === "forecast" ? "blue" : "neutral"}`}>{originLabel(item)}</span><h3>{item.measure === "dispatcher_sounding_depth" ? "Глубина по промеру диспетчера" : item.measure}</h3></div>
     <p>{item.measure === "dispatcher_sounding_depth" ? `${number.format(Number(item.value))} см`
       : `${item.value}${item.unit !== "категория" ? ` · ${item.unit}` : ""}`}</p>
     {item.quality && <p className="muted">{item.quality}</p>}
@@ -44,7 +63,7 @@ export function RiskEvidence({ items, sources }: { items: Evidence[]; sources: s
       const reports = items.filter(item => item.source_ref === source);
       return <div className="risk-evidence-source" key={source}>
         {reports.map(item => <article className="risk-evidence-item" key={`${item.measure}-${item.segment}-${item.issued_at}`}>
-          <span className={`badge ${item.kind === "forecast" ? "blue" : "neutral"}`}>{evidenceLabel[item.kind]}</span>
+          <span className={`badge ${item.kind === "forecast" ? "blue" : "neutral"}`}>{originLabel(item)}</span>
           <strong>{item.measure}</strong>
           <p>Выпуск <time dateTime={item.issued_at}>{stamp(item.issued_at)}</time> · доступно с <time dateTime={item.known_at}>{stamp(item.known_at)}</time></p>
         </article>)}
@@ -108,7 +127,7 @@ function ForecastChart({ days, item }: { days: ForecastDay[]; item: Evidence }) 
       <aside className="forecast-readout" aria-live="polite" aria-atomic="true">
         <span className="forecast-readout-label">На <time dateTime={selected.day}>{date(selected.day)}</time></span>
         <p className="forecast-value">{display(selected.estimate_cm)}</p>
-        <p className="muted">Точечная оценка</p>
+        <p className="muted">Расчёт системы · точечная оценка</p>
         {showsCautious && <div className="forecast-readout-row"><span>Осторожный сценарий</span><strong>{selected.cautious_cm === null ? "Нет оценки" : display(selected.cautious_cm)}</strong></div>}
         {selected.change_from_observation_cm !== undefined && <div className="forecast-readout-row"><span>К последнему уровню</span><strong>{signed.format(selected.change_from_observation_cm)} {item.unit}</strong></div>}
         {selected.historical_mae_cm !== null && <details className="detail forecast-calibration"><summary>Точность по архиву</summary>
@@ -187,6 +206,10 @@ export function Forecast({ items, depthWindows = [], notice, onShowRisk }: { ite
           })}</div>
         </div>}
         <ForecastChart key={`${selected}/${series.item.issued_at}`} days={series.days} item={series.item}/>
+        <details className="detail"><summary>Как получен прогноз</summary>
+          <p>Адаптивный статистический прогноз использует последнее значение и трёхсуточный тренд уровня. Поправка равна горизонту в сутках, умноженному на суточный тренд и вес. Вес выбирается по ошибкам доступных прошлых выпусков. При недостатке данных или преимуществе инерции берётся последнее значение.</p>
+          {/глубин/i.test(series.item.measure) && <p>Осторожная оценка вычитает эмпирическую поправку за прежние завышения глубины. Для движения берётся нижняя оценка на всём интервале и отдельно проверяются осадка и запас.</p>}
+        </details>
       </> : <p className="analytics-empty">Числовой прогноз для этого среза отсутствует.</p>}
       {depthWindows.length > 0 && <DepthWindows windows={depthWindows}/>}
       {sources.length > 0 && <details className="detail" open={!series}><summary>{series ? "Источники и методика" : "Публикации и наблюдения"} <span className="count">{sources.length}</span></summary>{sources.map((item, index) => <EvidenceDetails key={`${item.source_ref}-${item.measure}-${index}`} item={item}/>)}</details>}

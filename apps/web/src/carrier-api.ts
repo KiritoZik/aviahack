@@ -55,7 +55,7 @@ export interface CarrierLimit {
   segment: string;
   start: string;
   end: string;
-  limit_kind: "depth" | "ice" | "wind" | "transfer";
+  limit_kind: "depth" | "ice" | "wind" | "transfer" | "road" | "resource" | "air";
   depth_cm: number | null;
   required_depth_cm: number | null;
   margin_cm: number | null;
@@ -64,6 +64,8 @@ export interface CarrierLimit {
   source_ref: string | null;
   status: "observed" | "scenario" | "forecast" | "unknown";
   max_kg: number | null;
+  gross_limit_kg?: number | null;
+  empty_mass_kg?: number | null;
   reason: string;
 }
 
@@ -75,7 +77,7 @@ export interface Move {
   resource_id: string;
   kg: number;
   volume_m3?: number;
-  draft_cm: number;
+  draft_cm: number | null;
   latest_start: string;
   acceptance_at: string;
   assignments: { lot: string; kg: number }[];
@@ -109,7 +111,7 @@ export interface Calculation {
   baseline: Plan;
   plans: Plan[];
   trips: {
-    path_id: string; label: string; max_kg: number | null; depth_cm: number | null; event_source_ref: string | null; reasons: string[];
+    path_id: string; label: string; max_kg: number | null; depth_cm: number | null; source_ref?: string; event_source_ref: string | null; reasons: string[];
     leg_limits?: CarrierLimit[];
   }[];
   same_volume_plans?: Plan[];
@@ -228,6 +230,8 @@ const errorMessages: Record<number, string> = {
   503: "Сервис перепланирования недоступен. Повторите попытку.",
 };
 const carrierErrors: Record<string, string> = {
+  carrier_arrival_requires_final_leg: "Укажите конечный рейс и фактическое время прибытия.",
+  carrier_arrival_exceeds_assignment: "Масса прибытия превышает загрузку этой партии на рейсе.",
   carrier_acceptance_exceeds_lot: "Масса приёмки превышает остаток партии или массу назначения.",
   carrier_acceptance_precedes_decision: "Приёмка указана раньше среза решения.",
   carrier_acceptance_precedes_shipment: "К этому времени прибытие к получателю ещё не подтверждено. Укажите время после планового прибытия или приложите подтверждение досрочного прибытия.",
@@ -237,6 +241,7 @@ const carrierErrors: Record<string, string> = {
   carrier_execution_conflict: "Акт с таким документом уже зарегистрирован с другими данными.",
   carrier_manifest_already_assigned: "По этим партиям уже есть начатые или подтверждённые операции. Пересчитайте срез.",
   carrier_no_manifest_for_selection: "На этот срез нет манифеста общего рейса для выбранного получателя и груза.",
+  carrier_resource_event_conflict: "Документ об отказе уже записан для этого ресурса с другим интервалом или временем доступности.",
   carrier_resource_already_reserved: "Ресурс уже забронирован на этот интервал. Пересчитайте по актуальным броням.",
   carrier_scenario_unavailable: "На этот срез данные сценария ещё недоступны.",
   carrier_snapshot_stale: "Снимок устарел. Запустите расчёт по доступным данным.",

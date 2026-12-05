@@ -4,6 +4,7 @@ import { demoId, fetchEvaluation, fetchSnapshot, listScenarios } from "./api";
 import type { Evaluation, PublishedFact, Scenario, Snapshot, Totals } from "./contracts";
 import { Recommendations } from "./Recommendations";
 import { StationForecast } from "./StationForecast";
+import { SeasonalCatalog, SeasonalEvidence, seasonalEpisode } from "./SeasonalEvidence";
 import { DispatcherSounding, EvidenceDetails, RiskEvidence, SourceLink } from "./Forecast";
 import { CarrierReplan } from "./CarrierReplan";
 import { decisionUrl, readCarrierLink, type CarrierLink } from "./carrier-api";
@@ -38,6 +39,7 @@ const navigation = [
   { id: "recommendations", label: "Варианты маршрута", short: "Варианты", icon: "route" },
   { id: "history", label: "Исторический исход", short: "Исход", icon: "history" },
   { id: "economics", label: "Экономика пилота", short: "Эффект", icon: "coin" },
+  { id: "seasonal", label: "Сезонные сценарии", short: "Сценарии", icon: "calendar" },
 ] as const;
 type Section = typeof navigation[number]["id"];
 
@@ -48,7 +50,7 @@ const primaryNav = [
 ] as const;
 
 const sectionGroups = [
-  { title: "Поставка", ids: ["plan", "route-map", "risk", "recommendations"] },
+  { title: "Поставка", ids: ["seasonal", "plan", "route-map", "risk", "recommendations"] },
   { title: "Аналитика", ids: ["forecast", "history", "economics"] },
 ];
 
@@ -295,6 +297,7 @@ function History({ snapshot, query, carrierLink }: { snapshot: Snapshot; query: 
 
 function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: Scenario[]; onScenario: (id: string) => void }) {
   const context = scenarioContext[scenario.id];
+  const seasonal = seasonalEpisode(scenario.id);
   const [entryUrl] = useState(() => new URLSearchParams(location.search));
   const linkedScenario = entryUrl.get("scenario");
   const matchedUrl = linkedScenario === scenario.id || (linkedScenario === "yana-food-v1" && scenario.id === yanaId);
@@ -391,7 +394,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const cargos = view?.data.cargos ?? { [cargo]: context?.cargoLabel ?? cargo };
   const pointOptions = Object.entries(points);
   const cargoOptions = Object.entries(cargos);
-  const basin = context?.basin ?? scenario.label;
+  const basin = seasonal === "winter" ? "Яна · Усть-Куйга — Казачье" : seasonal === "autumn" ? "Индигирка" : seasonal === "air" ? "Яна · авиационный резерв" : context?.basin ?? scenario.label;
   const selectedPath = preview?.query === query ? preview.path : undefined;
   const alternate = active?.risk?.options.find(option => option.id === selectedPath);
   const focusedLot = active ? selectedLotState(active, lot) : undefined;
@@ -487,7 +490,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const snapshotState = <section className="panel load-panel" aria-busy={!snapshotError && Boolean(asOf && point && cargo)}>
     {!asOf || !point || !cargo ? <p role="status">Для сценария не заданы параметры среза.</p> : snapshotError?.rejected ? <p role="alert">Срез или выбранные фильтры недоступны на это время.</p> : snapshotError ? <><p role="alert">Снимок недоступен.</p><button type="button" className="button primary" onClick={() => setRetry(value => value + 1)}>Повторить</button></> : <p role="status">Загрузка снимка…</p>}
   </section>;
-  const scoped = section !== "economics";
+  const scoped = section !== "economics" && section !== "seasonal";
   const currentItem = navigation.find(item => item.id === section)!;
   const moreActive = !primaryNav.some(item => item.id === section);
   return <>
@@ -526,7 +529,14 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     {section === "dispatch" ? <main className="dispatch-page" id="main-content" tabIndex={-1}>
       <div id="dispatch">{active
         ? <>
-          <DispatchBoard key={active.snapshot_id} snapshot={active} basin={basin} lot={lot} onLot={setLot} hasDecision={Boolean(carrierLink?.decisionId)} onReplan={() => go("carrier")} onShowReserve={() => go("recommendations")}/>
+          {seasonal ? <section className="carrier-replan">
+            <header className="carrier-replan-head">
+              <h1 tabIndex={-1}>{scenario.label}</h1>
+              <button className="button primary" type="button" onClick={() => go("carrier")}>{carrierLink?.decisionId ? "Открыть решение и акты" : "Перепланировать общий рейс"}</button>
+            </header>
+            <LotExecution snapshot={active} selectedLot={lot} onLot={setLot} showManifest/>
+            <SeasonalEvidence episode={seasonal} asOf={asOf}/>
+          </section> : <DispatchBoard onSeasonal={() => go("seasonal")} key={active.snapshot_id} snapshot={active} basin={basin} lot={lot} onLot={setLot} hasDecision={Boolean(carrierLink?.decisionId)} onReplan={() => go("carrier")} onShowReserve={() => go("recommendations")}/>}
           {!carrierLink?.decisionId && carrierLink?.previousDecision && <a className="small-button" href={decisionUrl(carrierLink.previousDecision, scenario.id, asOf, point, cargo, lot)}>Открыть предыдущее решение и акты</a>}
         </>
         : <div className="dispatch-loading"><h1 tabIndex={-1}>Обзор поставки</h1>{snapshotState}</div>}
@@ -536,7 +546,8 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
         <p className="page-context"><Icon name="waves" size={16}/>{basin}<Icon name="right" size={13}/>План северного завоза</p>
         <div className="page-selection"><h1 tabIndex={-1}>{points[point] ?? point}</h1><span><Icon name="box" size={17}/>{cargos[cargo] ?? cargo}</span></div>
       </header>}
-      {section === "carrier" ? <div id="carrier" className="desk-content"><CarrierReplan
+      {section === "seasonal" ? <div className="desk-content" id="seasonal"><SeasonalCatalog/></div>
+        : section === "carrier" ? <div id="carrier" className="desk-content"><CarrierReplan
         scenarioId={scenario.id}
         basin={basin}
         point={point}
@@ -544,6 +555,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
         cargo={cargo}
         asOf={asOf}
         snapshot={active}
+        snapshotUnavailable={Boolean(snapshotError)}
         lot={lot}
         link={carrierLink}
         onLot={setLot}
@@ -551,6 +563,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
         onCutoff={chooseCutoff}
         onOverview={() => go("dispatch")}
         onDiagnosis={() => go("diagnostics")}
+        onSeasonal={() => go("seasonal")}
         onRefresh={() => setRetry(value => value + 1)}
         onAcceptance={(knownAt, lotId) => {
           if (Date.parse(knownAt) > Date.parse(asOf)) showCutoff(knownAt);

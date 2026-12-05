@@ -18,6 +18,7 @@ type BoardProps = {
   onLot: (lot: string) => void;
   onReplan: () => void;
   onShowReserve: () => void;
+  onSeasonal: () => void;
 };
 
 const signed = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1, signDisplay: "exceptZero" });
@@ -57,7 +58,7 @@ function RouteStatus({ option, margin }: { option: Option; margin: number | null
   </span>;
 }
 
-function BoardContent({ snapshot, basin, lot, hasDecision, onLot, onReplan, onShowReserve }: BoardProps) {
+function BoardContent({ snapshot, basin, lot, hasDecision, onLot, onReplan, onShowReserve, onSeasonal }: BoardProps) {
   const { risk } = snapshot;
   const baseline = risk?.baseline ?? null;
   const options = risk ? [risk.baseline, ...risk.options] : [];
@@ -119,7 +120,10 @@ function BoardContent({ snapshot, basin, lot, hasDecision, onLot, onReplan, onSh
         <h1 tabIndex={-1}>Прогноз навигации</h1>
         <p className="dispatch-board-context"><Icon name="waves" size={17}/><span>{basin === "Яна" || basin === "Индигирка" ? `Река ${basin}` : basin}</span><span className="dispatch-board-divider" aria-hidden="true">·</span><span>{origin ? `${nodeLabel(origin, snapshot.points)} → ` : ""}{point}</span>{cargo && <span className="dispatch-board-cargo">{cargo}</span>}</p>
       </div>
-      <button className="dispatch-board-replan" type="button" onClick={onReplan}><Icon name="route" size={17}/>{hasDecision ? "Открыть сохранённое решение" : "Перепланировать общий рейс"}</button>
+      <div className="carrier-replan-links">
+        <button className="small-button" type="button" onClick={onSeasonal}><Icon name="calendar" size={16}/>Сезонные сценарии</button>
+        <button className="dispatch-board-replan" type="button" onClick={onReplan}><Icon name="route" size={17}/>{hasDecision ? "Открыть сохранённое решение" : "Перепланировать общий рейс"}</button>
+      </div>
     </header>
     <LotExecution snapshot={snapshot} selectedLot={lot} onLot={onLot}/>
     <DispatcherSounding items={snapshot.evidence}/>

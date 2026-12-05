@@ -66,12 +66,12 @@ interface IceWeatherScenario {
   known_at: string;
   weather_lead_hours: number;
   valid_until: string;
-  air_temp_min_c: number;
-  air_temp_max_c: number;
+  air_temp_min_c: number | null;
+  air_temp_max_c: number | null;
   wind_m_s: number;
   wind_source_ref?: string;
-  precip_6h_mean_mm: number;
-  ice_reason: string;
+  precip_6h_mean_mm: number | null;
+  ice_reason: string | null;
   source_ref: string;
 }
 
@@ -113,20 +113,20 @@ function WaterwayRecords({ records, title }: { records: WaterwayEvidence[]; titl
   </details>;
 }
 
-function IceWeatherScenarios({ scenarios }: { scenarios: IceWeatherScenario[] }) {
+function IceWeatherScenarios({ scenarios, scenarioWeather }: { scenarios: IceWeatherScenario[]; scenarioWeather: boolean }) {
   if (!scenarios.length) return null;
   return <details className="detail"><summary>Сценарии льдообразования</summary>
-    <p>Горизонт отсчитан от времени выпуска GEFS. Показаны сроки после выбранного среза. {scenarios[0].calibration_status}</p>
+    <p>Горизонт отсчитан от времени выпуска{scenarioWeather ? "" : " GEFS"}. {scenarios[0].calibration_status}</p>
     <div className="table-wrap"><table>
       <thead><tr><th scope="col">Горизонт</th><th scope="col">Член / вес</th><th scope="col">Воздух, °C</th><th scope="col">Ветер, м/с</th><th scope="col">Осадки за 6 ч, мм</th><th scope="col">Оценка льда</th></tr></thead>
       <tbody>{[...scenarios].sort((a, b) => a.weather_lead_hours - b.weather_lead_hours).map(item =>
         <tr key={`${item.scenario_id}/${item.weather_lead_hours}`}>
           <th scope="row">{item.weather_lead_hours} ч<br/>{stamp(item.valid_until)}</th>
-          <td>{item.scenario_id.split("-").at(-1)} / {item.weight}</td>
-          <td>{number.format(item.air_temp_min_c)}…{number.format(item.air_temp_max_c)}</td>
+          <td>{scenarioWeather ? item.scenario_id : item.scenario_id.split("-").at(-1)} / {item.weight}</td>
+          <td>{item.air_temp_min_c == null || item.air_temp_max_c == null ? "Данных нет" : `${number.format(item.air_temp_min_c)}…${number.format(item.air_temp_max_c)}`}</td>
           <td>{number.format(item.wind_m_s)} {item.wind_source_ref && <SourceLink source={item.wind_source_ref}/>}</td>
-          <td>{number.format(item.precip_6h_mean_mm)}</td>
-          <td>{item.ice_reason} <SourceLink source={item.source_ref}/></td>
+          <td>{item.precip_6h_mean_mm == null ? "Данных нет" : number.format(item.precip_6h_mean_mm)}</td>
+          <td>{item.ice_reason ?? "Данных нет"} <SourceLink source={item.source_ref}/></td>
         </tr>)}</tbody>
     </table></div>
   </details>;
@@ -229,13 +229,23 @@ function HydroArchivePanel({ url }: { url: string }) {
     {response?.error && <p role="status">{response.error} <button type="button" className="small-button" onClick={retry}>Повторить</button></p>}
     {view?.research && <ResearchResults research={view.research}/>}
     {view && !view.research && <p>Архив для этого сценария отсутствует.</p>}
-    <WaterwayRecords records={view?.waterway_outcomes ?? []} title="Исторический исход. Свидетельства после среза"/>
   </>;
+}
+
+function HydroOutcomePanel({ url }: { url: string }) {
+  const { response, retry } = useHydroView(`${url}&historical=true`, "Поздние гидрометеоданные недоступны.");
+  const records = response?.data?.waterway_outcomes ?? [];
+  if (!response) return <p role="status">Загрузка поздних свидетельств…</p>;
+  if (response.error) return <p role="alert">{response.error} <button type="button" className="small-button" onClick={retry}>Повторить</button></p>;
+  return records.length
+    ? <WaterwayRecords records={records} title="Свидетельства, опубликованные после среза"/>
+    : <p>Для этого среза поздних свидетельств в архиве нет.</p>;
 }
 
 function HydroMeteoPanel({ snapshot }: { snapshot: Snapshot }) {
   const [segment, setSegment] = useState("");
   const [retrospective, setRetrospective] = useState(false);
+  const [historical, setHistorical] = useState(false);
   const params = new URLSearchParams({ as_of: snapshot.as_of });
   if (segment) params.set("segment", segment);
   if (snapshot.revision) params.set("revision", snapshot.revision);
@@ -244,10 +254,11 @@ function HydroMeteoPanel({ snapshot }: { snapshot: Snapshot }) {
   const operating = useHydroView(url, "Не удалось загрузить гидрометеоданные.");
   const view = operating.response?.data;
   const segments = operating.lastSegments;
+  const scenarioWeather = view?.weather_forecast?.measure === "Учебное погодное условие";
   return <section className="panel forecast-panel" aria-labelledby="hydrometeo-title">
     <div className="panel-header">
-      <div className="panel-title"><div><h2 id="hydrometeo-title">Погода, расход и лёд</h2>{view && <p>{view.segment}</p>}</div></div>
-      <button className="small-button" type="button" aria-pressed={retrospective} onClick={() => setRetrospective(!retrospective)}>{retrospective ? "Закрыть архив" : "Открыть исследовательский архив"}</button>
+      <div className="panel-title"><div><h2 id="hydrometeo-title">Погода и лёд</h2>{view && <p>{view.segment}</p>}</div></div>
+      <button className="small-button" type="button" aria-pressed={historical} onClick={() => setHistorical(!historical)}>{historical ? "Скрыть поздние сведения" : "Показать поздние сведения"}</button>
     </div>
     <div className="panel-body">
       {segments.length > 1 && <label>Участок <select value={segment || segments[0]} onChange={event => setSegment(event.target.value)}>{segments.map(item => <option key={item}>{item}</option>)}</select></label>}
@@ -255,14 +266,13 @@ function HydroMeteoPanel({ snapshot }: { snapshot: Snapshot }) {
       {operating.response?.error && <p role="status">{operating.response.error} <button type="button" className="small-button" onClick={operating.retry}>Повторить</button></p>}
       {view && <>
         <dl className="hydro-metrics">
-          <div><dt>Прогноз погоды</dt><dd>{view.weather_forecast?.value || "Неизвестен"}</dd>
-            {view.weather_forecast && <dd>Доступен с {stamp(view.weather_forecast.known_at)} <SourceLink source={view.weather_forecast.source_ref}/></dd>}
+          <div><dt>{scenarioWeather ? "Погодное условие" : "Прогноз погоды"}</dt><dd>{view.weather_forecast?.value || "Данных нет"}</dd>
+            {view.weather_forecast && <dd>{scenarioWeather ? "Допущение сценария" : "Внешний прогноз"} · доступен с {stamp(view.weather_forecast.known_at)} <SourceLink source={view.weather_forecast.source_ref}/></dd>}
             <dd>{view.weather_reason}</dd>
           </div>
-          <div><dt>Расход воды, м³/с</dt><dd>Неизвестен</dd><dd>{view.discharge_reason}</dd></div>
-          <div><dt>Вероятность речного льда</dt><dd>Не оценена</dd><dd>{view.ice_reason}</dd></div>
+          <div><dt>Сценарии речного льда</dt><dd>{view.ice_reason}</dd></div>
         </dl>
-        <IceWeatherScenarios scenarios={view.ice_weather_scenarios ?? []}/>
+        <IceWeatherScenarios scenarios={view.ice_weather_scenarios ?? []} scenarioWeather={scenarioWeather}/>
         <WaterwayRecords records={view.waterway_evidence ?? []} title="Промеры, путевые извещения и прогнозы"/>
         {view.ice_advisories.length > 0 && <details className="detail"><summary>Доступные ледовые бюллетени</summary>
           {view.ice_advisories.map(({ report, same_segment }) => <article className="evidence-item" key={`${report.segment}/${report.issued_at}`}>
@@ -272,7 +282,11 @@ function HydroMeteoPanel({ snapshot }: { snapshot: Snapshot }) {
           </article>)}
         </details>}
       </>}
-      {retrospective && <HydroArchivePanel url={url}/>}
+      {historical && <HydroOutcomePanel url={url}/>}
+      <details className="detail" onToggle={event => setRetrospective(event.currentTarget.open)}>
+        <summary>Исследовательский архив расхода</summary>
+        {retrospective && <HydroArchivePanel url={url}/>}
+      </details>
     </div>
   </section>;
 }
