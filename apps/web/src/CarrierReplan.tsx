@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { SourceLink } from "./Forecast";
 import { Icon } from "./icons";
 import { number, rub, stamp, tonnes } from "./presentation";
@@ -55,6 +55,7 @@ interface Plan {
   moves: Move[];
   delivered_kg: number;
   critical_shortfall_kg: number;
+  remaining_kg: number;
   direct_cost_rub: number;
   total_cost_rub: number;
   latest_start: string | null;
@@ -104,7 +105,7 @@ interface Acceptance {
   source_ref: string;
 }
 
-type WorkingResult = { preview: Preview; runId?: string; title?: string };
+type WorkingResult = { preview: Preview; runId?: string };
 type Busy = "demo" | "calculate" | "decision" | "acceptance";
 
 const endpoint = "/api/v1/carrier";
@@ -117,7 +118,7 @@ const errorMessages: Record<number, string> = {
   503: "Сервис перепланирования недоступен. Повторите попытку.",
 };
 
-async function carrierRequest<T>(path: string, token?: string, body?: object): Promise<T> {
+async function carrierRequest<T>(path: string, token?: string, body?: object, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`${endpoint}${path}`, {
     method: body ? "POST" : "GET",
     headers: {
@@ -126,7 +127,11 @@ async function carrierRequest<T>(path: string, token?: string, body?: object): P
     },
     body: body && JSON.stringify(body),
     cache: "no-store",
-  }).catch(() => { throw new Error("Не удалось соединиться с сервисом перепланирования."); });
+    signal,
+  }).catch(error => {
+    if (signal?.aborted) throw error;
+    throw new Error("Не удалось соединиться с сервисом перепланирования.");
+  });
   if (!response.ok) throw new Error(errorMessages[response.status] ?? "Не удалось выполнить запрос. Повторите попытку.");
   return response.json();
 }
@@ -186,11 +191,9 @@ function routeAssignments(plan: Plan, lot: string) {
   return plan.moves.flatMap(move => move.assignments.filter(assignment => assignment.lot === lot).map(assignment => `${move.path_id}:${assignment.kg}`)).sort().join("/");
 }
 
-function AffectedLots({ before, baseline, after }: { before?: Plan; baseline: Plan; after: Plan }) {
+function AffectedLots({ before, after }: { before?: Plan; after: Plan }) {
   const prior = new Map(before?.rows.map(row => [row.lot, row]));
-  const original = new Map(baseline.rows.map(row => [row.lot, row]));
   const affected = after.rows.filter(row => prior.get(row.lot)?.delivered_kg !== row.delivered_kg
-    || original.get(row.lot)?.delivered_kg !== row.delivered_kg
     || (before && routeAssignments(before, row.lot) !== routeAssignments(after, row.lot)) || row.reasons.length > 0);
   return <>
     <h3>Затронутые партии</h3>
@@ -201,8 +204,7 @@ function AffectedLots({ before, baseline, after }: { before?: Plan; baseline: Pl
           <div><dt>Запрос</dt><dd>{tonnes(row.requested_kg)}</dd></div>
           <div><dt>Остаток</dt><dd>{tonnes(row.remaining_kg)}</dd></div>
           <div><dt>До промера</dt><dd>{tonnes(prior.get(row.lot)?.delivered_kg ?? null)}</dd></div>
-          {after.strategy !== "baseline" && <div><dt>Исходный после промера</dt><dd>{tonnes(original.get(row.lot)?.delivered_kg ?? null)}</dd></div>}
-          <div><dt>{after.strategy === "baseline" ? "После промера" : "По выбранной политике"}</dt><dd>{tonnes(row.delivered_kg)}</dd></div>
+          <div><dt>После промера</dt><dd>{tonnes(row.delivered_kg)}</dd></div>
         </dl>
         {row.reasons.length > 0 && <ul className="carrier-replan-reasons">{row.reasons.map((reason, index) => <li key={`${reason}-${index}`}>{reason}</li>)}</ul>}
       </li>)}
@@ -231,60 +233,118 @@ function Assignments({ plan }: { plan: Plan }) {
   </ul>;
 }
 
+const changes: Record<Calculation["status"], string> = {
+  proposal: "Весь объём покрыт",
+  partial: "Часть груза остаётся",
+  conditional: "Нужны данные о рейсах",
+  closed: "Допустимых рейсов нет",
+  fulfilled: "Партии уже приняты",
+};
+
+function selectedPlan(calculation: Calculation, strategy: PlanKind) {
+  return strategy === "baseline" ? calculation.baseline : calculation.plans.find(plan => plan.strategy === strategy);
+}
+
+function Outcome({ label, plan, highlighted, unknown, target }: {
+  label: string; plan?: Plan; highlighted?: boolean; unknown?: boolean; target: number;
+}) {
+  const known = Boolean(plan && !unknown);
+  const ratio = known && plan && target > 0 ? Math.min(100, 100 * plan.delivered_kg / target) : 0;
+  return <article className={`carrier-replan-outcome${highlighted ? " is-updated" : ""}`}>
+    <h3>{label}</h3>
+    <div className="carrier-replan-outcome-value">
+      <strong>{known && plan ? tonnes(plan.delivered_kg) : "—"}</strong>
+      <span>{known ? (target > 0 ? `из ${tonnes(target)} к сроку` : "к сроку") : "Объём пока неизвестен"}</span>
+    </div>
+    <div className="carrier-replan-meter" aria-hidden="true"><i style={{ width: `${ratio}%` }}/></div>
+    <dl className="carrier-replan-outcome-stats">
+      <div><dt>Дефицит I категории</dt><dd>{known && plan ? tonnes(plan.critical_shortfall_kg) : "—"}</dd></div>
+      <div><dt>Полные затраты</dt><dd>{known && plan ? rub(plan.total_cost_rub) : "—"}</dd></div>
+      <div><dt>Крайний старт</dt><dd>{displayTime(known ? plan?.latest_start ?? null : null)}</dd></div>
+      {known && plan && plan.remaining_kg > 0 && <div><dt>Всего осталось</dt><dd>{tonnes(plan.remaining_kg)}</dd></div>}
+    </dl>
+  </article>;
+}
+
 function Comparison({ result, plan, onStrategy, canChoose }: { result: WorkingResult; plan: Plan; onStrategy: (strategy: PlanKind) => void; canChoose: boolean }) {
   const titleId = useId();
   const { event, before, after } = result.preview;
   const reasons = after.trips.filter(trip => trip.reasons.length > 0);
   const previous = before.trips.find(trip => trip.depth_cm !== null && trip.event_source_ref !== null);
-  const beforePlan = plan.strategy === "baseline" ? before.baseline : before.plans.find(item => item.strategy === plan.strategy);
+  const beforePlan = selectedPlan(before, plan.strategy);
+  const target = plan.rows.reduce((sum, row) => sum + row.requested_kg, 0);
+  const showUnknown = after.status === "conditional";
+  const isOriginal = plan.strategy === "baseline";
+  const moreKg = plan.delivered_kg - after.baseline.delivered_kg;
+  const savedRub = after.baseline.total_cost_rub - plan.total_cost_rub;
+  const summary = !showUnknown && !isOriginal && moreKg > 0
+    ? `Ещё ${tonnes(moreKg)} к сроку${savedRub > 0 ? ` · полные затраты ниже на ${rub(savedRub)}` : ""}`
+    : changes[after.status];
   const columns = [
-    { heading: "До промера", caption: plan.strategy === "baseline" ? "Исходный план" : "Выбранная политика", plan: beforePlan },
-    { heading: "После промера", caption: "Исходный план", plan: after.baseline },
+    { heading: "До промера", caption: isOriginal ? "Исходный план" : "Выбранная политика", plan: before.status === "conditional" ? undefined : beforePlan },
+    { heading: "После промера", caption: isOriginal ? "Исходный план" : "Выбранная политика", plan: showUnknown ? undefined : plan },
   ];
-  if (plan.strategy !== "baseline") columns.push({ heading: "После промера", caption: "Выбранная политика", plan });
-  return <section className="panel carrier-replan-card" aria-labelledby={titleId}>
+  return <section className="panel carrier-replan-card carrier-replan-results" aria-labelledby={titleId}>
     <div className="carrier-replan-card-head">
-      <div><h2 id={titleId}>Сравнение до и после</h2>{event && <p className="carrier-replan-context">{event.segment}</p>}</div>
-      <span className="badge neutral">Учебная логистика</span>
+      <div><h2 id={titleId}>Результат перепланирования</h2><p className="carrier-replan-context" aria-live="polite">{summary}</p></div>
+      {after.plans.length > 0 && <label className="carrier-replan-field carrier-replan-policy">Политика<select value={plan.strategy} disabled={!canChoose} onChange={event => {
+        const strategy = [...after.plans, after.baseline].find(item => item.strategy === event.target.value)?.strategy;
+        if (strategy) onStrategy(strategy);
+      }}>{[...after.plans, after.baseline].map(item => <option key={item.strategy} value={item.strategy}>{planLabel(item.strategy)}</option>)}</select></label>}
     </div>
-    {event ? <>
-      <dl className="carrier-replan-signal">
-        <div><dt>{result.runId ? "Введённый промер" : "Учебный промер"}</dt><dd className="carrier-replan-depth">{previous?.depth_cm != null && <small>{number.format(previous.depth_cm)} → </small>}{number.format(event.depth_cm)} см</dd></div>
-        <div><dt>Измерено</dt><dd>{displayTime(event.observed_at)}</dd></div>
-        <div><dt>Доступно для расчёта</dt><dd>{displayTime(event.known_at)}</dd></div>
-      </dl>
-      <p className="carrier-replan-sources">Опубликовано {displayTime(event.published_at)} · <SourceLink source={event.source_ref} label="Источник промера"/></p>
-      {event.received_at && <p className="carrier-replan-context">Записано {displayTime(event.received_at)}. В расчёте используются даты учебного повтора.</p>}
-    </> : <p className="carrier-replan-status">К срезу новый промер недоступен.</p>}
-    <p className="carrier-replan-context">{result.title && `${result.title} · `}Срез расчёта {displayTime(result.preview.as_of)}</p>
-    {after.status === "conditional" && <p className="carrier-replan-status">Для части рейсов условия требуют подтверждения. В таблице приведены объёмы по проверенным назначениям.</p>}
-    {after.plans.length > 0 && <div className="segmented carrier-replan-strategies" role="group" aria-label="Цель перепланирования">
-      {[...after.plans, after.baseline].map(item => <button key={item.strategy} type="button" aria-pressed={plan.strategy === item.strategy} disabled={!canChoose} onClick={() => onStrategy(item.strategy)}>{planLabel(item.strategy)}</button>)}
-    </div>}
-    <ComparePlans columns={columns}/>
-    <p className="carrier-replan-context">Полные затраты включают расчётную стоимость дефицита.</p>
-    <AffectedLots before={beforePlan} baseline={after.baseline} after={plan}/>
-    <h3>Назначения по бортам и партиям</h3>
-    <Assignments plan={plan}/>
-    {columns.slice(0, -1).map(column => column.plan && <details className="detail" key={column.heading + column.caption}>
-      <summary>{column.heading} · {column.caption.toLowerCase()}</summary>
-      <Assignments plan={column.plan}/>
-    </details>)}
-    {reasons.length > 0 && <details className="detail">
-      <summary>Ограничения рейсов</summary>
-      {reasons.map(trip => <div key={trip.path_id}>
-        <p><strong>{trip.label}</strong> · {trip.max_kg === null ? "Грузоподъёмность неизвестна" : `Доступно ${tonnes(trip.max_kg)}`}</p>
-        <ul className="carrier-replan-reasons">{trip.reasons.map((reason, index) => <li key={`${reason}-${index}`}>{reason}</li>)}</ul>
-      </div>)}
-    </details>}
+    <div className="carrier-replan-event">
+      <Icon name="waves" size={17}/>
+      {event ? <><span>Глубина <strong>{previous?.depth_cm != null && `${number.format(previous.depth_cm)} → `}{number.format(event.depth_cm)} см</strong></span><span>Доступно с {displayTime(event.known_at)}</span></>
+        : <span>К срезу новый промер недоступен</span>}
+    </div>
+    <div className="carrier-replan-outcomes">
+      <Outcome label={isOriginal ? "До промера" : "Исходный план"} plan={isOriginal ? beforePlan : after.baseline} unknown={isOriginal ? before.status === "conditional" : showUnknown} target={target}/>
+      <Outcome label={isOriginal ? "После промера" : "Перепланирование"} plan={plan} unknown={showUnknown} target={target} highlighted/>
+    </div>
+    <div className="carrier-replan-disclosures">
+      <details className="carrier-replan-disclosure">
+        <summary><Icon name="ship" size={17}/>Рейсы и партии<span>{plan.moves.length ? `${plan.moves.length} ${plan.moves.length === 1 ? "рейс" : "рейса"}` : "Без назначений"}</span></summary>
+        <Assignments plan={plan}/>
+        <AffectedLots before={beforePlan} after={plan}/>
+      </details>
+      <details className="carrier-replan-disclosure">
+        <summary><Icon name="coin" size={17}/>Затраты и результат до промера</summary>
+        {!isOriginal && !showUnknown && <ComparePlans columns={[
+          { heading: "Исходный план", caption: "После промера", plan: after.baseline },
+          { heading: "Перепланирование", caption: "После промера", plan },
+        ]}/>}
+        <p className="carrier-replan-context">Полные затраты складываются из перевозки и учебной оценки остатка.</p>
+        <ComparePlans columns={columns}/>
+      </details>
+      <details className="carrier-replan-disclosure">
+        <summary><Icon name="layers" size={17}/>Источник промера и ограничения</summary>
+        {event && <dl className="carrier-replan-detail">
+          <div><dt>Участок</dt><dd>{event.segment}</dd></div>
+          <div><dt>Измерено</dt><dd>{displayTime(event.observed_at)}</dd></div>
+          <div><dt>Опубликовано</dt><dd>{displayTime(event.published_at)}</dd></div>
+          <div><dt>Срез расчёта</dt><dd>{displayTime(result.preview.as_of)}</dd></div>
+        </dl>}
+        {event && <p className="carrier-replan-context"><SourceLink source={event.source_ref} label="Источник промера"/>{event.received_at && <> · Запись в журнале {displayTime(event.received_at)}</>}</p>}
+        {reasons.map(trip => <div className="carrier-replan-limit" key={trip.path_id}>
+          <p><strong>{trip.label}</strong> · {trip.max_kg === null ? "Грузоподъёмность неизвестна" : `Доступно ${tonnes(trip.max_kg)}`}</p>
+          <ul className="carrier-replan-reasons">{trip.reasons.map((reason, index) => <li key={`${reason}-${index}`}>{reason}</li>)}</ul>
+        </div>)}
+      </details>
+    </div>
   </section>;
 }
 
 export function CarrierReplan() {
   const titleId = useId();
-  const [result, setResult] = useState<WorkingResult>();
-  const [strategy, setStrategy] = useState<PlanKind>("critical");
-  const [demoDepth, setDemoDepth] = useState("104");
+  const [demo, setDemo] = useState<Demo>();
+  const [demoError, setDemoError] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [example, setExample] = useState<WorkingResult>();
+  const [working, setWorking] = useState<WorkingResult>();
+  const [active, setActive] = useState<"example" | "working">("example");
+  const [exampleStrategy, setExampleStrategy] = useState<PlanKind>("critical");
+  const [workStrategy, setWorkStrategy] = useState<PlanKind>("critical");
+  const [demoDepth, setDemoDepth] = useState("");
   const [token, setToken] = useState("");
   const [decision, setDecision] = useState<Decision>();
   const [facts, setFacts] = useState<Acceptance[]>([]);
@@ -292,21 +352,32 @@ export function CarrierReplan() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const pending = useRef<{ fingerprint: string; eventId?: string; snapshotId?: string } | undefined>(undefined);
-  const current = result?.preview.after;
-  const plan = strategy === "baseline" ? current?.baseline
-    : current?.plans.find(plan => plan.strategy === strategy) ?? current?.plans[0] ?? current?.baseline;
+  const submitting = useRef(false);
+  const result = active === "working" ? working : example;
+  const workAfter = working?.preview.after;
+  const workPlan = workAfter && (selectedPlan(workAfter, workStrategy) ?? workAfter.plans[0] ?? workAfter.baseline);
+  const demoAfter = example?.preview.after;
+  const demoPlan = demoAfter && (selectedPlan(demoAfter, exampleStrategy) ?? demoAfter.plans[0] ?? demoAfter.baseline);
+  const plan = active === "working" ? workPlan : demoPlan;
   const decidedPlan = decision?.plan;
   const lotsForAcceptance = decidedPlan?.rows.filter(row => row.delivered_kg > facts.reduce((sum, fact) => sum + (fact.lot_id === row.lot ? fact.accepted_kg : 0), 0)) ?? [];
 
-  function showResult(next: WorkingResult) {
-    setResult(next);
-    setStrategy("critical");
-    setDecision(undefined);
-    setFacts([]);
-  }
+  useEffect(() => {
+    const request = new AbortController();
+    carrierRequest<Demo>("/demo", undefined, undefined, request.signal).then(example => {
+      if (request.signal.aborted) return;
+      setDemo(example);
+      setDemoDepth(String(example.observation.depth_cm));
+      setExample({ preview: example.preview });
+    }).catch(error => {
+      if (!request.signal.aborted) setDemoError(error.message);
+    });
+    return () => request.abort();
+  }, [retry]);
 
   async function perform(action: Busy, request: () => Promise<void>) {
-    if (busy) return;
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(action);
     setError("");
     setStatus("");
@@ -315,21 +386,21 @@ export function CarrierReplan() {
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Не удалось завершить операцию.");
     } finally {
+      submitting.current = false;
       setBusy(undefined);
     }
   }
 
-  function runDemo(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function runDemo(depth_cm: number) {
+    if (!demo) return;
     void perform("demo", async () => {
-      const demo = await carrierRequest<Demo>("/demo");
       const { observed_at, published_at, known_at, source_ref } = demo.observation;
-      const depth_cm = Number(demoDepth);
       const filters = new URLSearchParams({ as_of: demo.as_of });
-      const preview = depth_cm === demo.observation.depth_cm ? demo.preview
-        : await carrierRequest<Preview>(`/preview?${filters}`, undefined, { observed_at, published_at, known_at, source_ref, depth_cm });
-      showResult({ title: demo.label, preview });
-      setStatus("Учебный пересчёт готов.");
+      const preview = await carrierRequest<Preview>(`/preview?${filters}`, undefined, { observed_at, published_at, known_at, source_ref, depth_cm });
+      setExample({ preview });
+      setExampleStrategy("critical");
+      setActive("example");
+      setStatus("Расчёт обновлён.");
     });
   }
 
@@ -348,7 +419,11 @@ export function CarrierReplan() {
       request.eventId ??= (await carrierRequest<{ id: string }>("/events", key, observation)).id;
       request.snapshotId ??= (await carrierRequest<{ id: string }>("/snapshots", key, { as_of: observation.known_at, event_id: request.eventId })).id;
       const run = await carrierRequest<PlanningRun>("/planning-runs", key, { snapshot_id: request.snapshotId });
-      showResult({ preview: run.preview, runId: run.id });
+      setWorking({ preview: run.preview, runId: run.id });
+      setWorkStrategy("critical");
+      setActive("working");
+      setDecision(undefined);
+      setFacts([]);
       pending.current = undefined;
       setStatus("Промер записан. Выберите вариант и зафиксируйте решение.");
     });
@@ -356,12 +431,12 @@ export function CarrierReplan() {
 
   function recordDecision(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!result?.runId || !plan || !token.trim() || decision) return;
+    if (!working?.runId || !workPlan || !token.trim() || decision) return;
     const reason = value(new FormData(event.currentTarget), "reason");
-    const planning_run_id = result.runId;
+    const planning_run_id = working.runId;
     void perform("decision", async () => {
       if (!reason) throw new Error("Укажите причину решения.");
-      const saved = await carrierRequest<Decision>("/decisions", token.trim(), { planning_run_id, strategy: plan.strategy, reason });
+      const saved = await carrierRequest<Decision>("/decisions", token.trim(), { planning_run_id, strategy: workPlan.strategy, reason });
       setDecision(saved);
       setStatus("Решение записано.");
     });
@@ -386,19 +461,34 @@ export function CarrierReplan() {
 
   return <section className="carrier-replan" id="carrier-replan" aria-labelledby={titleId}>
     <header className="carrier-replan-head">
-      <div><h1 id={titleId} tabIndex={-1}>Перепланирование</h1><p className="carrier-replan-context">Общий рейс перевозчика на Яне</p></div>
-      <form className="carrier-replan-demo" onSubmit={runDemo}>
-          <label className="carrier-replan-field">Учебный промер, см<input type="number" min="0" max="1000" step="any" required value={demoDepth} disabled={Boolean(busy)} onChange={event => setDemoDepth(event.target.value)}/></label>
-        <button className="small-button" type="button" disabled={Boolean(busy)} onClick={() => setDemoDepth("93")}>Стресс · 93 см</button>
-        <button className="button primary" type="submit" disabled={Boolean(busy)}><Icon name="route" size={17}/>{busy === "demo" ? "Расчёт…" : "Пересчитать учебный рейс"}</button>
-      </form>
+      <div><h1 id={titleId} tabIndex={-1}>Перепланирование рейса</h1><p className="carrier-replan-territory"><Icon name="route" size={16}/>Яна · Северный → Усть-Куйга</p></div>
+      <span className="carrier-replan-mode"><Icon name={active === "working" ? "document" : "waves"} size={16}/>{active === "working" ? "Рабочий расчёт пилота" : "Учебный пример"}</span>
     </header>
+    {demo && <div className="carrier-replan-workbench">
+      <div><h2>Проверить другую глубину</h2><p className="carrier-replan-context">Меняйте промер. Срез и заявки остаются теми же.</p></div>
+      <form className="carrier-replan-demo" onSubmit={event => { event.preventDefault(); runDemo(Number(demoDepth)); }}>
+        <label className="carrier-replan-field">Глубина, см<input type="number" min="0" max="1000" step="any" required value={demoDepth} disabled={Boolean(busy)} onChange={event => setDemoDepth(event.target.value)}/></label>
+        <button className="carrier-replan-preset" type="button" disabled={Boolean(busy)} onClick={() => {
+          const nextDepth = demoDepth === "93" ? demo.observation.depth_cm : 93;
+          setDemoDepth(String(nextDepth));
+          runDemo(nextDepth);
+        }} title="Применить другой учебный промер">{demoDepth === "93" ? `Вернуть ${number.format(demo.observation.depth_cm)} см` : "Проверить 93 см"}</button>
+        <button className="button primary" type="submit" disabled={Boolean(busy)}>{busy === "demo" ? "Расчёт…" : "Пересчитать"}<Icon name="arrow" size={17}/></button>
+      </form>
+    </div>}
+    {!demo && !demoError && <p className="panel carrier-replan-card carrier-replan-status" role="status">Загрузка учебного расчёта…</p>}
+    {demoError && <div className="panel carrier-replan-card"><p role="alert">{demoError}</p><button className="small-button" type="button" onClick={() => { setDemoError(""); setRetry(i => i + 1); }}>Повторить загрузку</button></div>}
+    {working && <div className="carrier-replan-switch" role="group" aria-label="Результат расчёта">
+      <button type="button" aria-pressed={active === "example"} disabled={!example || Boolean(busy)} onClick={() => setActive("example")}>Учебный пример</button>
+      <button type="button" aria-pressed={active === "working"} disabled={Boolean(busy)} onClick={() => setActive("working")}>Рабочий расчёт</button>
+    </div>}
     {status && <p className="carrier-replan-status" role="status">{status}</p>}
     {error && <p className="inline-error" role="alert">{error}</p>}
-    {result && plan && <Comparison result={result} plan={plan} onStrategy={setStrategy} canChoose={!busy && !decision}/>}
+    {result && plan && <Comparison result={result} plan={plan} onStrategy={active === "working" ? setWorkStrategy : setExampleStrategy} canChoose={!busy && (active === "example" || !decision)}/>}
 
-    <details className="panel carrier-replan-card carrier-replan-auth">
-      <summary>Ввести промер и записать решение</summary>
+    <details className="panel carrier-replan-card carrier-replan-auth carrier-replan-disclosure">
+      <summary><Icon name="document" size={18}/>Журнал перевозчика<span>С ключом пилота</span></summary>
+      <p className="carrier-replan-context">Запишите промер, выберите вариант и зафиксируйте решение. Конечную приёмку можно внести после записи решения.</p>
       <form className="carrier-replan-block" onSubmit={recordObservation}>
         <fieldset className="carrier-replan-form" disabled={Boolean(busy)}>
           <label className="carrier-replan-field">Ключ локального пилота<input type="password" autoComplete="off" required value={token} onChange={event => setToken(event.target.value)}/></label>
@@ -407,11 +497,11 @@ export function CarrierReplan() {
           <div className="carrier-replan-actions carrier-replan-wide"><button className="button primary" type="submit">{busy === "calculate" ? "Запись и расчёт…" : "Записать промер и рассчитать"}</button></div>
         </fieldset>
       </form>
-      {result?.runId && plan && <div className="carrier-replan-block">
+      {working?.runId && workPlan && <div className="carrier-replan-block">
         {decision ? <p className="carrier-replan-status">Записано решение «{planLabel(decision.strategy)}» · {decision.reason}</p> : <form onSubmit={recordDecision}>
           <fieldset className="carrier-replan-form" disabled={Boolean(busy) || !token.trim()}>
             <label className="carrier-replan-field carrier-replan-wide">Причина решения<textarea name="reason" maxLength={1000} rows={2} required/></label>
-            <div className="carrier-replan-actions carrier-replan-wide"><button className="button primary" type="submit">{busy === "decision" ? "Сохранение…" : "Записать решение"}</button><span className="carrier-replan-status">{planLabel(plan.strategy)}</span></div>
+            <div className="carrier-replan-actions carrier-replan-wide"><button className="button primary" type="submit">{busy === "decision" ? "Сохранение…" : "Записать решение"}</button><span className="carrier-replan-status">{planLabel(workPlan.strategy)}</span></div>
           </fieldset>
         </form>}
       </div>}

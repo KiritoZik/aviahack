@@ -33,3 +33,79 @@
 .dispatch-loading { padding: clamp(16px, 2vw, 36px); }
 .dispatch-loading .load-panel { margin: 16px 0; }
 .dispatch-loading-tools { display: flex; flex-wrap: wrap; gap: 16px; }
+
+.shell-head {
+  color: #172f42;
+  background: #fff;
+  border-bottom: 1px solid #d6e1e7;
+}
+.shell-head-inner {
+  max-width: 1540px;
+  min-height: 66px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3.2vw, 48px);
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 3vw, 52px);
+}
+.shell-brand, .shell-home, .shell-mark, .shell-nav, .shell-date, .shell-nav button {
+  display: inline-flex;
+  align-items: center;
+}
+.shell-home { border: 0; background: none; padding: 0; min-height: 44px; }
+.shell-brand { gap: 9px; white-space: nowrap; }
+.shell-brand strong { font-size: 19px; letter-spacing: -.055em; font-weight: 720; }
+.shell-mark { width: 35px; height: 35px; justify-content: center; border-radius: 9px; color: #fff; background: #104c52; }
+.shell-nav { align-self: stretch; gap: clamp(10px, 1.6vw, 27px); min-width: 0; }
+.shell-nav button {
+  position: relative; gap: 5px; background: none; border: 0; padding: 0 2px; min-height: 44px;
+  color: #536579; font-size: 14px; font-weight: 570; white-space: nowrap;
+}
+.shell-nav button:hover, .shell-nav button[aria-current], .shell-nav button[data-current] { color: #0b625c; }
+.shell-nav button[aria-current]::after, .shell-nav button[data-current]::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 3px; border-radius: 3px 3px 0 0; background: #19786d;
+}
+.shell-nav .shell-more { max-width: 180px; }
+.shell-more > span { overflow: hidden; text-overflow: ellipsis; }
+.shell-date {
+  flex: none; gap: 8px; margin-left: auto; min-height: 40px; padding: 5px 12px;
+  color: #233f50; background: #f7f9fa; border: 1px solid #d8e2e6; border-radius: 8px;
+  font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 570;
+}
+.shell-date:hover { background: #eaf3f2; border-color: #9bbfb9; }
+.shell-date-label { color: #526774; font-weight: 450; }
+.desk.shell-desk { max-width: 1540px; padding: 26px clamp(16px, 3.2vw, 48px) 36px; }
+.shell-dialog { padding: clamp(18px, 3vw, 28px); }
+.shell-dialog .dispatch-sections { gap: 18px; }
+.shell-dialog .dispatch-sections section { display: grid; }
+.shell-dialog .dispatch-sections h3 { margin-bottom: 5px; color: #62727e; font-size: 13px; font-weight: 520; }
+.shell-dialog .dispatch-sections button, .shell-dialog .dispatch-tools-close { min-height: 44px; }
+.shell-dialog .dispatch-sections button[aria-current] { background: #e7f2ef; color: #0b5b54; }
+.shell-dialog .button.primary { min-height: 42px; }
+.shell-nav, .shell-home, .shell-date { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 960px) {
+  .shell-head-inner { gap: 18px; padding-inline: 16px; }
+  .shell-nav { gap: 13px; }
+  .shell-date-label { display: none; }
+}
+@media (max-width: 760px) {
+  .shell-head-inner { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 8px; padding-top: 6px; }
+  .shell-home { justify-self: start; }
+  .shell-head-inner > .shell-brand { min-height: 50px; }
+  .shell-brand { gap: 7px; }
+  .shell-brand strong { font-size: 17px; }
+  .shell-mark { width: 29px; height: 29px; border-radius: 7px; }
+  .shell-mark svg { width: 20px; }
+  .shell-nav { grid-row: 2; grid-column: 1 / -1; gap: clamp(8px, 3vw, 24px); }
+  .shell-nav button { min-width: 0; font-size: 13px; }
+  .shell-nav .shell-more { flex: 1; }
+  .shell-nav .shell-more[data-current] { flex: 0 1 auto; }
+  .shell-date { grid-column: 2; grid-row: 1; min-height: 44px; border: 0; padding: 0 2px; background: transparent; gap: 4px; font-size: 12px; }
+  .shell-date .icon:last-child { display: none; }
+  .desk.shell-desk { padding: 20px 14px 28px; }
+}
+@media (max-width: 395px) {
+  .shell-head-inner { padding-inline: 12px; }
+  .shell-nav { gap: 10px; }
+  .shell-date { font-size: 11px; }
+}

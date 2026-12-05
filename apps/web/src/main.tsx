@@ -38,14 +38,19 @@ const navigation = [
 ] as const;
 type Section = typeof navigation[number]["id"];
 
-function Topbar({ asOf }: { asOf?: string }) {
-  return <header className="topbar">
-    <div className="brand"><div className="brand-mark"><Icon name="waves" size={26}/></div><strong>Северный Альянс</strong><span>Диспетчерская</span></div>
-    <div className="topbar-meta">
-      {asOf && <time className="topbar-cutoff" dateTime={asOf}><Icon name="clock" size={16}/>{stamp(asOf)}</time>}
-      {asOf && <span className="observer" title="Прогноз и журнал доступны. Назначение судов согласуется с перевозчиком."><Icon name="history" size={17}/><span className="observer-full">Архив навигации 2026</span><span className="observer-short">Архив 2026</span></span>}
-    </div>
-  </header>;
+const primaryNav = [
+  { id: "dispatch", label: "Обзор" },
+  { id: "carrier", label: "Перепланирование" },
+  { id: "diagnostics", label: "Диагностика" },
+] as const;
+
+const sectionGroups = [
+  { title: "Поставка", ids: ["plan", "route-map", "risk", "recommendations"] },
+  { title: "Аналитика", ids: ["forecast", "history", "economics"] },
+];
+
+function Brand() {
+  return <span className="shell-brand"><span className="shell-mark"><Icon name="waves" size={23}/></span><strong>Северный Альянс</strong></span>;
 }
 
 function Field({ label, icon, value, onChange, children }: { label: string; icon: IconName; value: string; onChange: (value: string) => void; children: ReactNode }) {
@@ -253,21 +258,23 @@ function History({ snapshot, query }: { snapshot: Snapshot; query: string }) {
 
 function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: Scenario[]; onScenario: (id: string) => void }) {
   const context = scenarioContext[scenario.id];
-  const matchedUrl = initialScenario === scenario.id;
-  const initialCutoff = matchedUrl ? initialUrl.get("as_of") : null;
+  const [entryUrl] = useState(() => new URLSearchParams(location.search));
+  const linkedScenario = entryUrl.get("scenario");
+  const matchedUrl = linkedScenario === scenario.id || (linkedScenario === "yana-food-v1" && scenario.id === yanaId);
+  const initialCutoff = matchedUrl ? entryUrl.get("as_of") : null;
   const linkedCutoff = initialCutoff === null ? undefined : parseCutoff(initialCutoff);
   const invalidCutoffLink = initialCutoff !== null && !linkedCutoff;
   const [asOf, setDate] = useState(linkedCutoff ?? scenario.reference_cutoffs[0] ?? "");
   const [custom, setCustom] = useState(invalidCutoffLink || !scenario.reference_cutoffs.includes(asOf));
   const [cutoffDraft, setCutoffDraft] = useState(() => cutoffInput(asOf));
   const [cutoffError, setCutoffError] = useState(invalidCutoffLink ? "Срез в ссылке указан неверно. Выберите дату и время UTC." : "");
-  const [point, setPoint] = useState(matchedUrl && initialUrl.get("point") || scenario.default_point || context?.point || "");
-  const [cargo, setCargo] = useState(matchedUrl && initialUrl.get("cargo") || scenario.default_cargo || context?.cargo || "");
+  const [point, setPoint] = useState(matchedUrl && entryUrl.get("point") || scenario.default_point || context?.point || "");
+  const [cargo, setCargo] = useState(matchedUrl && entryUrl.get("cargo") || scenario.default_cargo || context?.cargo || "");
   const [view, setView] = useState<{ query: string; data: Snapshot }>();
   const [failed, setFailed] = useState<{ query: string; rejected: boolean }>();
   const [retry, setRetry] = useState(0);
   const [navigationTarget, setNavigationTarget] = useState<{ section: Section; openRisk?: boolean; focus?: boolean }>(() => ({
-    section: ((matchedUrl || !initialScenario) && navigation.find(item => item.id === initialUrl.get("section"))?.id) || "dispatch",
+    section: ((matchedUrl || !linkedScenario) && navigation.find(item => item.id === entryUrl.get("section"))?.id) || "dispatch",
   }));
   const { section } = navigationTarget;
   const settingsDialog = useRef<HTMLDialogElement>(null);
@@ -282,6 +289,28 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     if (section !== "dispatch") browserQuery.set("section", section);
     history.replaceState(null, "", `?${browserQuery}`);
   }, [query, scenario.id, section]);
+
+  useEffect(() => {
+    function restoreView() {
+      const url = new URLSearchParams(location.search);
+      if (url.get("scenario") && url.get("scenario") !== scenario.id) {
+        location.reload();
+        return;
+      }
+      const restoredDate = parseCutoff(url.get("as_of") ?? "") ?? scenario.reference_cutoffs[0] ?? "";
+      setDate(restoredDate);
+      setCustom(!scenario.reference_cutoffs.includes(restoredDate));
+      setCutoffDraft(cutoffInput(restoredDate));
+      setCutoffError("");
+      setPoint(url.get("point") || scenario.default_point || context?.point || "");
+      setCargo(url.get("cargo") || scenario.default_cargo || context?.cargo || "");
+      settingsDialog.current?.close();
+      sectionsDialog.current?.close();
+      setNavigationTarget({ section: navigation.find(item => item.id === url.get("section"))?.id ?? "dispatch", focus: true });
+    }
+    window.addEventListener("popstate", restoreView);
+    return () => window.removeEventListener("popstate", restoreView);
+  }, [scenario, context]);
 
   useEffect(() => {
     if (!asOf || !point || !cargo) return;
@@ -311,17 +340,31 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       const basis = document.querySelector<HTMLDetailsElement>("#risk-basis");
       if (basis) basis.open = true;
     }
-    const destination = document.getElementById(navigationTarget.section);
-    destination?.scrollIntoView({ block: "start" });
-    destination?.querySelector<HTMLElement>("h1,h2")?.focus({ preventScroll: true });
+    const destination = document.getElementById(navigationTarget.section) ?? document.getElementById("main-content");
+    if (navigationTarget.section === "route-map" || navigationTarget.section === "risk") {
+      destination?.scrollIntoView({ block: "start" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    const heading = destination?.querySelector<HTMLElement>("h1,h2");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
   }, [navigationTarget]);
 
-  function go(target: Section) {
-    setNavigationTarget({ section: target, focus: true });
+  function go(target: Section, openRisk = false) {
+    if (target !== section) {
+      const url = new URL(location.href);
+      if (target === "dispatch") url.searchParams.delete("section");
+      else url.searchParams.set("section", target);
+      history.pushState(null, "", url);
+    }
+    setNavigationTarget({ section: target, focus: true, openRisk });
   }
 
   function showRiskBasis() {
-    setNavigationTarget({ section: "risk", openRisk: true, focus: true });
+    go("risk", true);
   }
 
   function chooseCutoff(value: string) {
@@ -334,7 +377,12 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   }
 
   const filters = <div className="filter-bar" role="group" aria-label="Срез плана">
-    <Field label="Сценарий" icon="layers" value={scenario.id} onChange={onScenario}>{catalog.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</Field>
+    <Field label="Сценарий" icon="layers" value={scenario.id} onChange={id => {
+      const url = new URL(location.href);
+      url.search = new URLSearchParams({ scenario: id, section }).toString();
+      history.pushState(null, "", url);
+      onScenario(id);
+    }}>{catalog.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</Field>
     <Field label="Срез, UTC" icon="calendar" value={custom ? customCutoff : asOf} onChange={chooseCutoff}>
       {scenario.reference_cutoffs.map(value => <option key={value} value={value}>{cutoffDate.format(new Date(value))} · {time(value)}</option>)}
       <option value={customCutoff}>Своё время</option>
@@ -365,50 +413,52 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const snapshotState = <section className="panel load-panel" aria-busy={!snapshotError && Boolean(asOf && point && cargo)}>
     {!asOf || !point || !cargo ? <p role="status">Для сценария не заданы параметры среза.</p> : snapshotError?.rejected ? <p role="alert">Срез или выбранные фильтры недоступны на это время.</p> : snapshotError ? <><p role="alert">Снимок недоступен.</p><button type="button" className="button primary" onClick={() => setRetry(value => value + 1)}>Повторить</button></> : <p role="status">Загрузка снимка…</p>}
   </section>;
-  if (section === "dispatch") {
-    const controls = <>
-      <button type="button" className="dispatch-tools-link" onClick={() => settingsDialog.current?.showModal()} aria-haspopup="dialog">
-        <Icon name="calendar" size={16}/>Срез · {stamp(asOf)}
-      </button>
-      <button type="button" className="dispatch-tools-link" onClick={() => sectionsDialog.current?.showModal()} aria-haspopup="dialog">
-        <Icon name="overview" size={16}/>Разделы
-      </button>
-    </>;
-    return <main className="dispatch-page" id="main-content" tabIndex={-1}>
-      <div id="dispatch">{active
-        ? <DispatchBoard key={active.snapshot_id} snapshot={active} basin={basin} controls={controls} onReplan={() => go("carrier")} onShowReserve={() => go("recommendations")}/>
-        : <div className="dispatch-loading"><h1 tabIndex={-1}>Прогноз навигации</h1>{snapshotState}<div className="dispatch-loading-tools">{controls}</div></div>}
+  const scoped = section !== "carrier" && section !== "economics";
+  const currentItem = navigation.find(item => item.id === section)!;
+  const moreActive = !primaryNav.some(item => item.id === section);
+  return <>
+    <header className="shell-head">
+      <div className="shell-head-inner">
+        <button type="button" className="shell-home" onClick={() => go("dispatch")} aria-label="Северный Альянс — на главный экран"><Brand/></button>
+        <nav className="shell-nav" aria-label="Основная навигация">
+          {primaryNav.map(item => <button key={item.id} type="button" aria-current={section === item.id ? "page" : undefined} onClick={() => go(item.id)}>{item.label}</button>)}
+          <button type="button" className="shell-more" data-current={moreActive || undefined} aria-haspopup="dialog" onClick={() => sectionsDialog.current?.showModal()}>
+            <span>{moreActive ? currentItem.label : "Ещё"}</span><Icon name="down" size={13}/>
+          </button>
+        </nav>
+        {scoped && <button className="shell-date" type="button" onClick={() => settingsDialog.current?.showModal()} aria-haspopup="dialog" aria-label={`Выбрать поставку и дату. Данные на ${stamp(asOf)}`}>
+          <Icon name="calendar" size={16}/><span><span className="shell-date-label">Данные на </span>{stamp(asOf)}</span><Icon name="down" size={12}/>
+        </button>}
       </div>
-      <dialog ref={settingsDialog} className="dispatch-tools-dialog" aria-labelledby="dispatch-settings-title">
-        <header><h2 id="dispatch-settings-title">Поставка и дата среза</h2><button className="dispatch-tools-close" type="button" aria-label="Закрыть настройки среза" onClick={() => settingsDialog.current?.close()}>×</button></header>
-        {filters}
-        <p>Расчёт использует сведения, известные к выбранному времени UTC.</p>
-        <button type="button" className="button primary" onClick={() => settingsDialog.current?.close()}>Вернуться к прогнозу</button>
-      </dialog>
-      <dialog ref={sectionsDialog} className="dispatch-tools-dialog" aria-labelledby="dispatch-sections-title">
-        <header><h2 id="dispatch-sections-title">Разделы диспетчерской</h2><button className="dispatch-tools-close" type="button" aria-label="Закрыть разделы" onClick={() => sectionsDialog.current?.close()}>×</button></header>
-        <nav className="dispatch-sections" aria-label="Разделы диспетчерской">
-          {navigation.filter(item => item.id !== "dispatch").map(item => <button key={item.id} type="button" onClick={() => {
+    </header>
+    <dialog ref={sectionsDialog} className="dispatch-tools-dialog shell-dialog" aria-labelledby="dispatch-sections-title">
+      <header><h2 id="dispatch-sections-title">Все разделы</h2><button className="dispatch-tools-close" type="button" aria-label="Закрыть разделы" onClick={() => sectionsDialog.current?.close()}>×</button></header>
+      <nav className="dispatch-sections" aria-label="Разделы диспетчерской">
+        {sectionGroups.map(group => <section key={group.title}><h3>{group.title}</h3>{group.ids.map(id => {
+          const item = navigation.find(entry => entry.id === id)!;
+          return <button key={id} type="button" aria-current={section === id ? "page" : undefined} onClick={() => {
             sectionsDialog.current?.close();
             go(item.id);
-          }}><Icon name={item.icon} size={18}/>{item.label}<Icon name="right" size={14}/></button>)}
-        </nav>
-      </dialog>
-    </main>;
-  }
-  return <>
-    <Topbar asOf={section === "economics" || section === "carrier" ? undefined : asOf}/>
-    <div className="workspace">
-    <nav className="sidebar" aria-label="Разделы диспетчерской">
-      {navigation.map(item => <button key={item.id} type="button" className={`nav-item ${section === item.id ? "active" : ""}`} aria-label={item.label} aria-current={section === item.id ? "location" : undefined} onClick={() => go(item.id)} disabled={!active && item.id !== "dispatch" && item.id !== "plan" && item.id !== "diagnostics" && item.id !== "economics" && item.id !== "carrier"}><Icon name={item.icon} size={19}/><span className="nav-label">{item.label}</span><span className="nav-short">{item.short}</span></button>)}
-      <div className="sidebar-footer"><a href="/api/docs" target="_blank" rel="noreferrer">Документация API <Icon name="external" size={14}/></a></div>
-    </nav>
-    <main className="desk" id="main-content" tabIndex={-1}>
-      {section !== "economics" && section !== "carrier" && <><header className="page-head" id="plan">
+          }}><Icon name={item.icon} size={18}/>{item.label}<Icon name="right" size={14}/></button>;
+        })}</section>)}
+      </nav>
+    </dialog>
+    <dialog ref={settingsDialog} className="dispatch-tools-dialog shell-dialog" aria-labelledby="dispatch-settings-title">
+      <header><h2 id="dispatch-settings-title">Поставка и дата</h2><button className="dispatch-tools-close" type="button" aria-label="Закрыть настройки" onClick={() => settingsDialog.current?.close()}>×</button></header>
+      {filters}
+      <p>В расчёт входят сведения, доступные к выбранной дате и времени UTC.</p>
+      <button type="button" className="button primary" onClick={() => settingsDialog.current?.close()}>Готово</button>
+    </dialog>
+    {section === "dispatch" ? <main className="dispatch-page" id="main-content" tabIndex={-1}>
+      <div id="dispatch">{active
+        ? <DispatchBoard key={active.snapshot_id} snapshot={active} basin={basin} onReplan={() => go("carrier")} onShowReserve={() => go("recommendations")}/>
+        : <div className="dispatch-loading"><h1 tabIndex={-1}>Обзор поставки</h1>{snapshotState}</div>}
+      </div>
+    </main> : <main className="desk shell-desk" id="main-content" tabIndex={-1}>
+      {scoped && <header className="page-head" id="plan">
         <p className="page-context"><Icon name="waves" size={16}/>{basin}<Icon name="right" size={13}/>План северного завоза</p>
         <div className="page-selection"><h1 tabIndex={-1}>{points[point] ?? point}</h1><span><Icon name="box" size={17}/>{cargos[cargo] ?? cargo}</span></div>
-      </header>
-      {filters}</>}
+      </header>}
       {section === "carrier" ? <div id="carrier" className="desk-content"><CarrierReplan/></div>
         : section === "diagnostics" ? <div className="desk-content"><Diagnostics scenarioId={scenario.id} query={query} revision={active?.revision}/></div>
         : section === "economics" ? <div className="desk-content"><PilotEconomics/></div>
@@ -445,8 +495,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
           <p>Идентификатор расчёта <code>{active.snapshot_id}</code></p>
         </details></footer>
       </div> : snapshotState}
-    </main>
-    </div>
+    </main>}
   </>;
 }
 
@@ -468,7 +517,7 @@ function App() {
   const scenario = catalog?.find(item => item.id === chosen) ?? catalog?.find(item => item.id === yanaId) ?? catalog?.find(item => item.id === demoId) ?? catalog?.[0];
   return <>
     <a className="skip-link" href="#main-content">Перейти к содержимому</a>
-    {scenario && catalog ? <Desk key={scenario.id} scenario={scenario} catalog={catalog} onScenario={setChosen}/> : <><Topbar/><main id="main-content" className="catalog-state panel" tabIndex={-1}>
+    {scenario && catalog ? <Desk key={scenario.id} scenario={scenario} catalog={catalog} onScenario={setChosen}/> : <><header className="shell-head"><div className="shell-head-inner"><Brand/></div></header><main id="main-content" className="catalog-state panel" tabIndex={-1}>
       {error ? <><p role="alert">Каталог сценариев недоступен.</p><button type="button" className="button primary" onClick={() => setRetry(value => value + 1)}>Повторить</button></> : <p role="status">{catalog ? "В каталоге нет сценариев." : "Загрузка сценариев…"}</p>}
     </main></>}
   </>;
