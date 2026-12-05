@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import type { Snapshot, Strategy } from "./contracts";
+import type { Option, Snapshot, Strategy } from "./contracts";
+import { tripLabel } from "./dispatch-presentation";
 import { rub, stamp, strategyLabel, tonnes } from "./presentation";
 import "./decision-log.css";
 
@@ -91,7 +92,11 @@ function availableRecommendations(comparison: Comparison) {
   return choices;
 }
 
-export function DecisionLog({ snapshot }: { snapshot: Snapshot }) {
+export function DecisionLog({ snapshot, selected, embedded = false }: {
+  snapshot: Snapshot;
+  selected?: Option | null;
+  embedded?: boolean;
+}) {
   const [keyDraft, setKeyDraft] = useState("");
   const [token, setToken] = useState("");
   const [journal, setJournal] = useState<Journal>();
@@ -102,7 +107,15 @@ export function DecisionLog({ snapshot }: { snapshot: Snapshot }) {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const pending = useRef<{ id: string; fingerprint: string }>(null);
-  if (!snapshot.revision || !snapshot.risk) return null;
+  const actionInput = useRef<HTMLSelectElement>(null);
+  const connected = journal !== undefined;
+  useEffect(() => {
+    if (embedded && connected) actionInput.current?.focus();
+  }, [embedded, connected]);
+
+  if (!snapshot.revision || !snapshot.risk) {
+    return embedded ? <p className="muted">Запись решения недоступна для этого среза.</p> : null;
+  }
 
   const url = `/api/v1/scenarios/${encodeURIComponent(snapshot.scenario_id)}/pilot-log`;
   const slice = {
@@ -113,7 +126,12 @@ export function DecisionLog({ snapshot }: { snapshot: Snapshot }) {
     cargo: snapshot.cargo,
   };
   const choices = journal ? availableRecommendations(journal.comparison) : [];
-  const canRecord = Boolean(action && reason.trim() && (action !== "follow_recommendation" || choice));
+  const otherRoute = selected && selected.id !== snapshot.risk.baseline.id && selected.id !== journal?.comparison.recommendation?.path_id
+    ? selected
+    : null;
+  const routeNote = action === "other" && otherRoute ? `Рейс ${tripLabel(otherRoute)} (${otherRoute.id}).\n` : "";
+  const maxReasonLength = 1000 - routeNote.length;
+  const canRecord = Boolean(action && reason.trim() && reason.trim().length <= maxReasonLength && (action !== "follow_recommendation" || choice));
 
   async function connect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -127,6 +145,15 @@ export function DecisionLog({ snapshot }: { snapshot: Snapshot }) {
       setJournal(current);
       setToken(enteredKey);
       setKeyDraft("");
+      if (selected) {
+        if (selected.id === current.comparison.recommendation?.path_id) {
+          setAction("follow_recommendation");
+          setChoice("individual");
+        } else {
+          setAction(selected.id === snapshot.risk?.baseline.id ? "keep_baseline" : "other");
+          setChoice("");
+        }
+      }
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Не удалось открыть журнал.");
     } finally {
@@ -149,7 +176,7 @@ export function DecisionLog({ snapshot }: { snapshot: Snapshot }) {
       comparison_digest: journal.comparison_digest,
       action,
       recommendation_choice: action === "follow_recommendation" ? choice : null,
-      reason: reason.trim(),
+      reason: routeNote + reason.trim(),
     };
     const fingerprint = JSON.stringify(decision);
     const clientId = pending.current?.fingerprint === fingerprint ? pending.current.id : crypto.randomUUID();
@@ -172,10 +199,7 @@ export function DecisionLog({ snapshot }: { snapshot: Snapshot }) {
     }
   }
 
-  return <section className="panel decision-log" aria-labelledby="pilot-log-title">
-    <details>
-      <summary id="pilot-log-title">Журнал теневого пилота</summary>
-      <div className="decision-log-body">
+  const content = <div className="decision-log-body">
         {journal ? <>
           <dl className="decision-compare">
             <div><dt>Партия</dt><dd>{journal.comparison.lot}</dd></div>
@@ -183,9 +207,9 @@ export function DecisionLog({ snapshot }: { snapshot: Snapshot }) {
             <div><dt>Одиночный рейс · наибольшая доставка</dt><dd>{recommended(journal.comparison)}</dd></div>
             {journal.comparison.contingency?.status === "proposal" && <div><dt>Комбинированные варианты · учебный расчёт</dt><dd>{choices.filter(item => item.id !== "individual").map(item => <p key={item.id}>{item.label}</p>)}</dd></div>}
           </dl>
-          <p className="muted">Запишите уже принятое решение. Запись хранится в журнале пилота, бронирование оформляется отдельно.</p>
+          {!embedded && <p className="muted">Запишите уже принятое решение. Запись хранится в журнале пилота, бронирование оформляется отдельно.</p>}
           <form onSubmit={record} className="decision-form">
-            <label>Фактическое решение<select required value={action} onChange={event => {
+            <label>Фактическое решение<select ref={actionInput} required value={action} onChange={event => {
               setAction(event.target.value as DecisionAction | "");
               setChoice("");
             }} disabled={busy}>
@@ -196,8 +220,10 @@ export function DecisionLog({ snapshot }: { snapshot: Snapshot }) {
               <option value="">Выберите вариант</option>
               {choices.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select></label>}
-            <label>Причина<textarea required maxLength={1000} value={reason} onChange={event => setReason(event.target.value)} disabled={busy} rows={3}/></label>
-            <div className="decision-buttons"><button type="submit" className="button primary" disabled={busy || !canRecord}>{busy ? "Сохранение…" : "Записать решение"}</button><button type="button" className="small-button" disabled={busy} onClick={disconnect}>Закрыть доступ</button></div>
+            <label>Причина<textarea required maxLength={Math.max(0, maxReasonLength)} value={reason} onChange={event => setReason(event.target.value)} disabled={busy} rows={3}/></label>
+            {routeNote && <p className="muted">К причине добавится название рейса и его идентификатор.</p>}
+            {reason.trim().length > maxReasonLength && <p className="inline-error">Сократите причину с учётом записи о рейсе.</p>}
+            <div className="decision-buttons"><button type="submit" className="button primary" disabled={busy || !canRecord}>{busy ? "Сохранение…" : "Записать решение"}</button>{!embedded && <button type="button" className="small-button" disabled={busy} onClick={disconnect}>Закрыть доступ</button>}</div>
           </form>
           {saved && <p role="status">Решение записано.</p>}
           {journal.entries.length > 0 && <ul className="decision-entries" aria-label="Решения по этому срезу">{journal.entries.map(entry => <li key={entry.client_id}>
@@ -208,10 +234,16 @@ export function DecisionLog({ snapshot }: { snapshot: Snapshot }) {
           </li>)}</ul>}
         </> : <form onSubmit={connect} className="decision-form">
           <label>Ключ локального пилота<input type="password" autoComplete="off" required value={keyDraft} onChange={event => setKeyDraft(event.target.value)} disabled={busy}/></label>
-          <button type="submit" className="small-button" disabled={busy || !keyDraft.trim()}>{busy ? "Проверка…" : "Открыть журнал"}</button>
+          <button type="submit" className="small-button" disabled={busy || !keyDraft.trim()}>{busy ? "Проверка…" : embedded ? "Войти" : "Открыть журнал"}</button>
         </form>}
         {error && <p role="alert" className="inline-error">{error}</p>}
-      </div>
+    </div>;
+
+  if (embedded) return content;
+  return <section className="panel decision-log" aria-labelledby="pilot-log-title">
+    <details>
+      <summary id="pilot-log-title">Журнал теневого пилота</summary>
+      {content}
     </details>
   </section>;
 }
