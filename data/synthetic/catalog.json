@@ -3,6 +3,27 @@
     "id": "indigirka-2026-demo",
     "label": "Индигирка · навигация 2026",
     "origin_class": "synthetic",
-    "reference_cutoffs": ["2026-09-22T00:00:00Z"]
+    "reference_cutoffs": [
+      "2026-09-22T00:00:00Z"
+    ]
+  },
+  {
+    "id": "demo-indigirka-coal-v1",
+    "label": "Белая Гора · уголь",
+    "origin_class": "synthetic",
+    "reference_cutoffs": [
+      "2026-09-22T00:00:00Z",
+      "2026-09-24T00:00:00Z"
+    ]
+  },
+  {
+    "id": "yana-food-v2",
+    "label": "Яна · Усть-Куйга · продовольствие",
+    "origin_class": "historically_anchored",
+    "reference_cutoffs": [
+      "2026-09-22T00:00:00Z",
+      "2026-09-24T00:00:00Z",
+      "2026-10-20T00:00:00Z"
+    ]
   }
 ]

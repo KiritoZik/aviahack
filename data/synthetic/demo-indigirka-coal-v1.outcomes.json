@@ -1,0 +1,32 @@
+[
+  {
+    "kind": "historical_outcome",
+    "segment": "Белая Гора",
+    "measure": "Накопленное поступление угля в пункт выгрузки",
+    "unit": "т",
+    "value": "7870,8",
+    "issued_at": "2026-10-02T00:00:00Z",
+    "known_at": "2026-10-03T00:00:00Z",
+    "period": {
+      "start": "2026-10-02T00:00:00Z",
+      "end": "2026-10-03T00:00:00Z"
+    },
+    "source_ref": "https://yakutsk-news.ru/society/2026/10/02/144326.html",
+    "quality": "Дневная точность публикации. Доступность принята с начала следующих суток UTC."
+  },
+  {
+    "kind": "historical_outcome",
+    "segment": "Белая Гора — Чокурдах",
+    "measure": "Ограничение осадки",
+    "unit": "категория",
+    "value": "С 25 сентября введено ограничение. Численный предел и дата окончания неизвестны.",
+    "issued_at": "2026-10-19T00:00:00Z",
+    "known_at": "2026-10-20T00:00:00Z",
+    "period": {
+      "start": "2026-09-25T00:00:00Z",
+      "end": "2026-09-26T00:00:00Z"
+    },
+    "source_ref": "https://www.albvvp.ru/press-center/news/novosti-organizatsii/itogi-arkticheskoy-navigatsii-2026-goda-zakrytie-sudokhodnoy-obstanovki-na-rekakh-yana-i-indigirka/",
+    "quality": "Отмечен первый день ограничения. Точное время публикации и конец действия неизвестны."
+  }
+]

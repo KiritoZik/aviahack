@@ -1,0 +1,1143 @@
+{
+  "id": "yana-food-v2",
+  "origin_class": "synthetic",
+  "known_at": "2026-09-21T00:00:00Z",
+  "points": {
+    "ust-kuyga": "Усть-Куйга"
+  },
+  "cargos": {
+    "food": "Продовольствие"
+  },
+  "complete_pairs": [
+    [
+      "ust-kuyga",
+      "food"
+    ]
+  ],
+  "plans": [
+    {
+      "version": "yana-training-september",
+      "point": "ust-kuyga",
+      "cargo": "food",
+      "known_at": "2026-09-21T00:00:00Z",
+      "season_kg": 8000,
+      "schedule": {
+        "2026-09-24T14:00:00Z": 8000
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "node": "severny",
+      "act_id": "yana-training-warehouse-receipt",
+      "lot": "yana-food-lot-v1",
+      "point": "ust-kuyga",
+      "cargo": "food",
+      "kind": "transfer",
+      "kg": 8000,
+      "occurred_at": "2026-09-21T00:00:00Z",
+      "known_at": "2026-09-21T00:00:00Z"
+    }
+  ],
+  "shipment": {
+    "id": "yana-food-shipment-v1",
+    "lot": "yana-food-lot-v1",
+    "point": "ust-kuyga",
+    "origin": "severny",
+    "cargo": "food",
+    "priority": 1,
+    "mass_kg": 8000,
+    "volume_m3": 16,
+    "deadline": "2026-09-24T14:00:00Z",
+    "reserve_kg": 0,
+    "reroute_unshipped": true,
+    "baseline": {
+      "id": "yana-main",
+      "label": "Учебное основное судно",
+      "mobilize_h": 0,
+      "rate_rub_kg": 9,
+      "exposure": 3,
+      "legs": [
+        {
+          "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+          "origin": "severny",
+          "destination": "ust-kuyga",
+          "mode": "river",
+          "operation": "sail",
+          "start": "2026-09-23T19:00:00Z",
+          "end": "2026-09-24T11:00:00Z",
+          "resources": [
+            "yana-training-main"
+          ],
+          "window": {
+            "start": "2026-09-22T14:00:00Z",
+            "end": "2026-09-24T14:00:00Z"
+          },
+          "depth_m": null,
+          "draft_m": 1.65,
+          "margin_m": 0.1,
+          "bans": [],
+          "transfer_kg_h": null
+        }
+      ]
+    },
+    "alternatives": [
+      {
+        "id": "yana-shallow",
+        "label": "Учебное мелкосидящее судно · ускоренный рейс",
+        "mobilize_h": 18,
+        "rate_rub_kg": 14,
+        "exposure": 1,
+        "legs": [
+          {
+            "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+            "origin": "severny",
+            "destination": "ust-kuyga",
+            "mode": "river",
+            "operation": "sail",
+            "start": "2026-09-23T00:00:00Z",
+            "end": "2026-09-23T12:00:00Z",
+            "resources": [
+              "yana-training-shallow"
+            ],
+            "window": {
+              "start": "2026-09-22T14:00:00Z",
+              "end": "2026-09-24T14:00:00Z"
+            },
+            "depth_m": null,
+            "draft_m": 1.1,
+            "margin_m": 0.1,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ]
+      },
+      {
+        "id": "yana-reserve",
+        "label": "Учебное резервное судно · малый трюм",
+        "mobilize_h": 8,
+        "rate_rub_kg": 11,
+        "exposure": 2,
+        "legs": [
+          {
+            "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+            "origin": "severny",
+            "destination": "ust-kuyga",
+            "mode": "river",
+            "operation": "sail",
+            "start": "2026-09-23T16:00:00Z",
+            "end": "2026-09-24T06:00:00Z",
+            "resources": [
+              "yana-training-reserve"
+            ],
+            "window": {
+              "start": "2026-09-22T14:00:00Z",
+              "end": "2026-09-24T14:00:00Z"
+            },
+            "depth_m": null,
+            "draft_m": 0.95,
+            "margin_m": 0.1,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ]
+      }
+    ]
+  },
+  "resources": [
+    {
+      "id": "yana-training-main",
+      "carrier": "Учебный перевозчик",
+      "node": "severny",
+      "available": {
+        "start": "2026-09-22T00:00:00Z",
+        "end": "2026-09-24T14:00:00Z"
+      },
+      "approach_to": "severny",
+      "approach_h": 0,
+      "cargoes": [
+        "food"
+      ],
+      "capacity_kg": 12000,
+      "capacity_m3": 25,
+      "bookings": []
+    },
+    {
+      "id": "yana-training-shallow",
+      "carrier": "Учебный перевозчик",
+      "node": "severny",
+      "available": {
+        "start": "2026-09-22T00:00:00Z",
+        "end": "2026-09-24T14:00:00Z"
+      },
+      "approach_to": "severny",
+      "approach_h": 0,
+      "cargoes": [
+        "food"
+      ],
+      "capacity_kg": 8000,
+      "capacity_m3": 18,
+      "bookings": []
+    },
+    {
+      "id": "yana-training-reserve",
+      "carrier": "Учебный перевозчик",
+      "node": "severny",
+      "available": {
+        "start": "2026-09-22T00:00:00Z",
+        "end": "2026-09-24T14:00:00Z"
+      },
+      "approach_to": "severny",
+      "approach_h": 0,
+      "cargoes": [
+        "food"
+      ],
+      "capacity_kg": 5000,
+      "capacity_m3": 8,
+      "bookings": []
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "forecast",
+      "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+      "measure": "Официальный прогноз минимальной глубины на декаду",
+      "unit": "см",
+      "value": "130",
+      "issued_at": "2026-09-21T00:00:00Z",
+      "known_at": "2026-09-22T00:00:00Z",
+      "period": {
+        "start": "2026-09-20T14:00:00Z",
+        "end": "2026-09-30T14:00:00Z"
+      },
+      "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-21-09-2026",
+      "quality": "ФБУ «Администрация Ленского бассейна», РЕЧ-22. Покрытие 21–30 сентября по местным суткам. Доступность принята с начала следующих суток UTC."
+    },
+    {
+      "kind": "forecast",
+      "segment": "Сайды — Усть-Куйга",
+      "measure": "Первые плавучие формы льда",
+      "unit": "интервал дат",
+      "value": "1–4 октября",
+      "issued_at": "2026-09-20T00:00:00Z",
+      "known_at": "2026-09-21T00:00:00Z",
+      "period": {
+        "start": "2026-10-01T00:00:00+10:00",
+        "end": "2026-10-05T00:00:00+10:00"
+      },
+      "source_ref": "https://14.mchs.gov.ru/deyatelnost/press-centr/operativnaya-informaciya/5829357",
+      "quality": "Ориентировочный прогноз Якутского УГМС в публикации МЧС. Часовой пояс времени публикации не указан. Для среза взята календарная дата выпуска с доступностью с начала следующих суток UTC. Участок рейса № 1399 за пределами подтверждённого охвата. Сведения показаны как контекст."
+    },
+    {
+      "kind": "forecast",
+      "segment": "Юбилейная (гидропост)",
+      "measure": "Первые плавучие формы льда",
+      "unit": "интервал дат",
+      "value": "3–5 октября",
+      "issued_at": "2026-09-20T00:00:00Z",
+      "known_at": "2026-09-21T00:00:00Z",
+      "period": {
+        "start": "2026-10-03T00:00:00+10:00",
+        "end": "2026-10-06T00:00:00+10:00"
+      },
+      "source_ref": "https://14.mchs.gov.ru/deyatelnost/press-centr/operativnaya-informaciya/5829357",
+      "quality": "Ориентировочный прогноз Якутского УГМС в публикации МЧС. Часовой пояс времени публикации не указан. Для среза взята календарная дата выпуска с доступностью с начала следующих суток UTC. Участок рейса № 1399 за пределами подтверждённого охвата. Сведения показаны как контекст."
+    }
+  ],
+  "hydro": [
+    {
+      "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+      "gauge": "Усть-Куйга",
+      "local_offset_h": 10,
+      "readings": [
+        {
+          "day": "2026-05-27",
+          "known_at": "2026-05-28T00:00:00Z",
+          "level_cm": 915.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-05-2026"
+        },
+        {
+          "day": "2026-05-28",
+          "known_at": "2026-05-29T00:00:00Z",
+          "level_cm": 1010.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-28-05-2026"
+        },
+        {
+          "day": "2026-05-29",
+          "known_at": "2026-05-30T00:00:00Z",
+          "level_cm": 1080.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-29-05-2026"
+        },
+        {
+          "day": "2026-05-30",
+          "known_at": "2026-05-31T00:00:00Z",
+          "level_cm": 1045.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-30-05-2026"
+        },
+        {
+          "day": "2026-05-31",
+          "known_at": "2026-06-01T00:00:00Z",
+          "level_cm": 984.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-31-05-2026"
+        },
+        {
+          "day": "2026-06-01",
+          "known_at": "2026-06-02T00:00:00Z",
+          "level_cm": 960.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-01-06"
+        },
+        {
+          "day": "2026-06-02",
+          "known_at": "2026-06-03T00:00:00Z",
+          "level_cm": 962.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-02-06"
+        },
+        {
+          "day": "2026-06-03",
+          "known_at": "2026-06-04T00:00:00Z",
+          "level_cm": 960.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-03-06"
+        },
+        {
+          "day": "2026-06-04",
+          "known_at": "2026-06-05T00:00:00Z",
+          "level_cm": 949.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-04-06"
+        },
+        {
+          "day": "2026-06-05",
+          "known_at": "2026-06-06T00:00:00Z",
+          "level_cm": 915.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-05-06"
+        },
+        {
+          "day": "2026-06-06",
+          "known_at": "2026-06-07T00:00:00Z",
+          "level_cm": 900.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-06-06"
+        },
+        {
+          "day": "2026-06-08",
+          "known_at": "2026-06-09T00:00:00Z",
+          "level_cm": 818.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-sever-08-06-2026"
+        },
+        {
+          "day": "2026-06-09",
+          "known_at": "2026-06-10T00:00:00Z",
+          "level_cm": 790.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-09-06-2026"
+        },
+        {
+          "day": "2026-06-10",
+          "known_at": "2026-06-11T00:00:00Z",
+          "level_cm": 776.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-10-06-2026"
+        },
+        {
+          "day": "2026-06-11",
+          "known_at": "2026-06-12T00:00:00Z",
+          "level_cm": 771.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-11-06-2026"
+        },
+        {
+          "day": "2026-06-12",
+          "known_at": "2026-06-13T00:00:00Z",
+          "level_cm": 742.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-12-06"
+        },
+        {
+          "day": "2026-06-13",
+          "known_at": "2026-06-14T00:00:00Z",
+          "level_cm": 698.0,
+          "depth_cm": 300.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-13-06-2026"
+        },
+        {
+          "day": "2026-06-14",
+          "known_at": "2026-06-15T00:00:00Z",
+          "level_cm": 652.0,
+          "depth_cm": 260.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-14-06-2026"
+        },
+        {
+          "day": "2026-06-15",
+          "known_at": "2026-06-16T00:00:00Z",
+          "level_cm": 613.0,
+          "depth_cm": 280.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-15-06-2026"
+        },
+        {
+          "day": "2026-06-16",
+          "known_at": "2026-06-17T00:00:00Z",
+          "level_cm": 584.0,
+          "depth_cm": 265.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-16-06-2026"
+        },
+        {
+          "day": "2026-06-17",
+          "known_at": "2026-06-18T00:00:00Z",
+          "level_cm": 584.0,
+          "depth_cm": 265.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-17-06-2026"
+        },
+        {
+          "day": "2026-06-18",
+          "known_at": "2026-06-19T00:00:00Z",
+          "level_cm": 574.0,
+          "depth_cm": 255.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-18-06-2026"
+        },
+        {
+          "day": "2026-06-19",
+          "known_at": "2026-06-20T00:00:00Z",
+          "level_cm": 560.0,
+          "depth_cm": 250.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-19-06-2026"
+        },
+        {
+          "day": "2026-06-20",
+          "known_at": "2026-06-21T00:00:00Z",
+          "level_cm": 579.0,
+          "depth_cm": 255.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-20-06-2026"
+        },
+        {
+          "day": "2026-06-21",
+          "known_at": "2026-06-22T00:00:00Z",
+          "level_cm": 693.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-21-06-2026"
+        },
+        {
+          "day": "2026-06-22",
+          "known_at": "2026-06-23T00:00:00Z",
+          "level_cm": 845.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-22-06-2026"
+        },
+        {
+          "day": "2026-06-23",
+          "known_at": "2026-06-24T00:00:00Z",
+          "level_cm": 930.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-23-06-2026"
+        },
+        {
+          "day": "2026-06-24",
+          "known_at": "2026-06-25T00:00:00Z",
+          "level_cm": 917.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-24-06-2026"
+        },
+        {
+          "day": "2026-06-25",
+          "known_at": "2026-06-26T00:00:00Z",
+          "level_cm": 882.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-25-06-2026"
+        },
+        {
+          "day": "2026-06-26",
+          "known_at": "2026-06-27T00:00:00Z",
+          "level_cm": 900.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-26-06-2026"
+        },
+        {
+          "day": "2026-06-27",
+          "known_at": "2026-06-28T00:00:00Z",
+          "level_cm": 948.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-06-2026"
+        },
+        {
+          "day": "2026-06-28",
+          "known_at": "2026-06-29T00:00:00Z",
+          "level_cm": 931.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-28-06-2026"
+        },
+        {
+          "day": "2026-06-29",
+          "known_at": "2026-06-30T00:00:00Z",
+          "level_cm": 860.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-29-06-2026"
+        },
+        {
+          "day": "2026-06-30",
+          "known_at": "2026-07-01T00:00:00Z",
+          "level_cm": 821.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-30-06-2026"
+        },
+        {
+          "day": "2026-07-01",
+          "known_at": "2026-07-02T00:00:00Z",
+          "level_cm": 817.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-01-07-2026"
+        },
+        {
+          "day": "2026-07-02",
+          "known_at": "2026-07-03T00:00:00Z",
+          "level_cm": 788.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-02-07-2026"
+        },
+        {
+          "day": "2026-07-03",
+          "known_at": "2026-07-04T00:00:00Z",
+          "level_cm": 734.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-03-07-2026"
+        },
+        {
+          "day": "2026-07-04",
+          "known_at": "2026-07-05T00:00:00Z",
+          "level_cm": 699.0,
+          "depth_cm": 295.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-04-07-2026"
+        },
+        {
+          "day": "2026-07-05",
+          "known_at": "2026-07-06T00:00:00Z",
+          "level_cm": 679.0,
+          "depth_cm": 290.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-05-07-2026"
+        },
+        {
+          "day": "2026-07-06",
+          "known_at": "2026-07-07T00:00:00Z",
+          "level_cm": 650.0,
+          "depth_cm": 280.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-06-07-2026"
+        },
+        {
+          "day": "2026-07-07",
+          "known_at": "2026-07-08T00:00:00Z",
+          "level_cm": 615.0,
+          "depth_cm": 300.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-07-07-2026"
+        },
+        {
+          "day": "2026-07-08",
+          "known_at": "2026-07-09T00:00:00Z",
+          "level_cm": 617.0,
+          "depth_cm": 300.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-08-07-2026"
+        },
+        {
+          "day": "2026-07-09",
+          "known_at": "2026-07-10T00:00:00Z",
+          "level_cm": 635.0,
+          "depth_cm": 300.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-09-07-2026"
+        },
+        {
+          "day": "2026-07-10",
+          "known_at": "2026-07-11T00:00:00Z",
+          "level_cm": 661.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-10-07-2026"
+        },
+        {
+          "day": "2026-07-11",
+          "known_at": "2026-07-12T00:00:00Z",
+          "level_cm": 673.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-11-07-2026"
+        },
+        {
+          "day": "2026-07-12",
+          "known_at": "2026-07-13T00:00:00Z",
+          "level_cm": 686.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-12-07-2026"
+        },
+        {
+          "day": "2026-07-13",
+          "known_at": "2026-07-14T00:00:00Z",
+          "level_cm": 691.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-13-07-2026"
+        },
+        {
+          "day": "2026-07-14",
+          "known_at": "2026-07-15T00:00:00Z",
+          "level_cm": 763.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-14-07-2026"
+        },
+        {
+          "day": "2026-07-15",
+          "known_at": "2026-07-16T00:00:00Z",
+          "level_cm": 863.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-15-07-2026"
+        },
+        {
+          "day": "2026-07-16",
+          "known_at": "2026-07-17T00:00:00Z",
+          "level_cm": 863.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-16-07-2026"
+        },
+        {
+          "day": "2026-07-17",
+          "known_at": "2026-07-18T00:00:00Z",
+          "level_cm": 849.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-17-07-2026"
+        },
+        {
+          "day": "2026-07-18",
+          "known_at": "2026-07-19T00:00:00Z",
+          "level_cm": 828.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-18-07-2026"
+        },
+        {
+          "day": "2026-07-19",
+          "known_at": "2026-07-20T00:00:00Z",
+          "level_cm": 895.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-19-07-2026"
+        },
+        {
+          "day": "2026-07-20",
+          "known_at": "2026-07-21T00:00:00Z",
+          "level_cm": 921.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-20-07-2026"
+        },
+        {
+          "day": "2026-07-21",
+          "known_at": "2026-07-22T00:00:00Z",
+          "level_cm": 892.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-21-07-2026"
+        },
+        {
+          "day": "2026-07-22",
+          "known_at": "2026-07-23T00:00:00Z",
+          "level_cm": 974.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-22-07-2026"
+        },
+        {
+          "day": "2026-07-23",
+          "known_at": "2026-07-24T00:00:00Z",
+          "level_cm": 991.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-23-07-2026"
+        },
+        {
+          "day": "2026-07-24",
+          "known_at": "2026-07-25T00:00:00Z",
+          "level_cm": 1015.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-24-07-2026"
+        },
+        {
+          "day": "2026-07-25",
+          "known_at": "2026-07-26T00:00:00Z",
+          "level_cm": 1060.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-25-07-2026"
+        },
+        {
+          "day": "2026-07-26",
+          "known_at": "2026-07-27T00:00:00Z",
+          "level_cm": 1015.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-26-07-2026"
+        },
+        {
+          "day": "2026-07-27",
+          "known_at": "2026-07-28T00:00:00Z",
+          "level_cm": 894.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-07-2026"
+        },
+        {
+          "day": "2026-07-28",
+          "known_at": "2026-07-29T00:00:00Z",
+          "level_cm": 877.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-28-07-2026"
+        },
+        {
+          "day": "2026-07-29",
+          "known_at": "2026-07-30T00:00:00Z",
+          "level_cm": 957.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-29-07-2026"
+        },
+        {
+          "day": "2026-07-30",
+          "known_at": "2026-07-31T00:00:00Z",
+          "level_cm": 966.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-30-07-2026"
+        },
+        {
+          "day": "2026-07-31",
+          "known_at": "2026-08-01T00:00:00Z",
+          "level_cm": 967.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-31-07-2026"
+        },
+        {
+          "day": "2026-08-01",
+          "known_at": "2026-08-02T00:00:00Z",
+          "level_cm": 964.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-01-08-2026"
+        },
+        {
+          "day": "2026-08-02",
+          "known_at": "2026-08-03T00:00:00Z",
+          "level_cm": 943.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-02-08-2026"
+        },
+        {
+          "day": "2026-08-03",
+          "known_at": "2026-08-04T00:00:00Z",
+          "level_cm": 910.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-03-08-2026"
+        },
+        {
+          "day": "2026-08-04",
+          "known_at": "2026-08-05T00:00:00Z",
+          "level_cm": 896.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-04-08-2026"
+        },
+        {
+          "day": "2026-08-05",
+          "known_at": "2026-08-06T00:00:00Z",
+          "level_cm": 887.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-05-08-2026"
+        },
+        {
+          "day": "2026-08-06",
+          "known_at": "2026-08-07T00:00:00Z",
+          "level_cm": 857.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-06-08-2026"
+        },
+        {
+          "day": "2026-08-07",
+          "known_at": "2026-08-08T00:00:00Z",
+          "level_cm": 893.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-07-08-2026"
+        },
+        {
+          "day": "2026-08-08",
+          "known_at": "2026-08-09T00:00:00Z",
+          "level_cm": 945.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-08-08-2026"
+        },
+        {
+          "day": "2026-08-09",
+          "known_at": "2026-08-10T00:00:00Z",
+          "level_cm": 918.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-09-08-2026"
+        },
+        {
+          "day": "2026-08-10",
+          "known_at": "2026-08-11T00:00:00Z",
+          "level_cm": 860.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-10-08-2026"
+        },
+        {
+          "day": "2026-08-11",
+          "known_at": "2026-08-12T00:00:00Z",
+          "level_cm": 811.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-11-08-2026"
+        },
+        {
+          "day": "2026-08-12",
+          "known_at": "2026-08-13T00:00:00Z",
+          "level_cm": 771.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-12-08-2026"
+        },
+        {
+          "day": "2026-08-13",
+          "known_at": "2026-08-14T00:00:00Z",
+          "level_cm": 740.0,
+          "depth_cm": 330.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-13-08-2026"
+        },
+        {
+          "day": "2026-08-14",
+          "known_at": "2026-08-15T00:00:00Z",
+          "level_cm": null,
+          "depth_cm": 300.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-14-08-2026"
+        },
+        {
+          "day": "2026-08-15",
+          "known_at": "2026-08-16T00:00:00Z",
+          "level_cm": 690.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-15-08-2026"
+        },
+        {
+          "day": "2026-08-16",
+          "known_at": "2026-08-17T00:00:00Z",
+          "level_cm": 642.0,
+          "depth_cm": 250.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-16-08-2026"
+        },
+        {
+          "day": "2026-08-17",
+          "known_at": "2026-08-18T00:00:00Z",
+          "level_cm": 629.0,
+          "depth_cm": 250.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-17-08-2026"
+        },
+        {
+          "day": "2026-08-18",
+          "known_at": "2026-08-19T00:00:00Z",
+          "level_cm": 633.0,
+          "depth_cm": 250.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-18-08-2026"
+        },
+        {
+          "day": "2026-08-19",
+          "known_at": "2026-08-20T00:00:00Z",
+          "level_cm": 649.0,
+          "depth_cm": 300.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-19-08-2026"
+        },
+        {
+          "day": "2026-08-20",
+          "known_at": "2026-08-21T00:00:00Z",
+          "level_cm": 672.0,
+          "depth_cm": 310.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-20-08-2026"
+        },
+        {
+          "day": "2026-08-21",
+          "known_at": "2026-08-22T00:00:00Z",
+          "level_cm": 693.0,
+          "depth_cm": 310.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-21-08-2026"
+        },
+        {
+          "day": "2026-08-22",
+          "known_at": "2026-08-23T00:00:00Z",
+          "level_cm": 698.0,
+          "depth_cm": 300.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-22-08-2026"
+        },
+        {
+          "day": "2026-08-23",
+          "known_at": "2026-08-24T00:00:00Z",
+          "level_cm": 697.0,
+          "depth_cm": 300.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-23-08-2026"
+        },
+        {
+          "day": "2026-08-24",
+          "known_at": "2026-08-25T00:00:00Z",
+          "level_cm": 700.0,
+          "depth_cm": 310.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-24-08-2026"
+        },
+        {
+          "day": "2026-08-25",
+          "known_at": "2026-08-26T00:00:00Z",
+          "level_cm": 691.0,
+          "depth_cm": 310.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-25-08-2026"
+        },
+        {
+          "day": "2026-08-26",
+          "known_at": "2026-08-27T00:00:00Z",
+          "level_cm": 672.0,
+          "depth_cm": 300.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-26-08-2026"
+        },
+        {
+          "day": "2026-08-27",
+          "known_at": "2026-08-28T00:00:00Z",
+          "level_cm": 655.0,
+          "depth_cm": 295.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-27-08-2026"
+        },
+        {
+          "day": "2026-08-28",
+          "known_at": "2026-08-29T00:00:00Z",
+          "level_cm": 638.0,
+          "depth_cm": 290.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-28-08-2026"
+        },
+        {
+          "day": "2026-08-29",
+          "known_at": "2026-08-30T00:00:00Z",
+          "level_cm": 625.0,
+          "depth_cm": 285.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-29-08-2026"
+        },
+        {
+          "day": "2026-08-30",
+          "known_at": "2026-08-31T00:00:00Z",
+          "level_cm": 595.0,
+          "depth_cm": null,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-30-08-2026"
+        },
+        {
+          "day": "2026-08-31",
+          "known_at": "2026-09-01T00:00:00Z",
+          "level_cm": 580.0,
+          "depth_cm": 245.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-31-08-2026"
+        },
+        {
+          "day": "2026-09-01",
+          "known_at": "2026-09-02T00:00:00Z",
+          "level_cm": 563.0,
+          "depth_cm": 230.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-01-09-2026"
+        },
+        {
+          "day": "2026-09-02",
+          "known_at": "2026-09-03T00:00:00Z",
+          "level_cm": 543.0,
+          "depth_cm": 210.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-02-09-2026"
+        },
+        {
+          "day": "2026-09-03",
+          "known_at": "2026-09-04T00:00:00Z",
+          "level_cm": 525.0,
+          "depth_cm": 200.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-03-09-2026"
+        },
+        {
+          "day": "2026-09-04",
+          "known_at": "2026-09-05T00:00:00Z",
+          "level_cm": 512.0,
+          "depth_cm": 190.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-04-09-2026"
+        },
+        {
+          "day": "2026-09-05",
+          "known_at": "2026-09-06T00:00:00Z",
+          "level_cm": 504.0,
+          "depth_cm": 190.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-05-09-2026"
+        },
+        {
+          "day": "2026-09-06",
+          "known_at": "2026-09-07T00:00:00Z",
+          "level_cm": null,
+          "depth_cm": 170.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-06-09-2026"
+        },
+        {
+          "day": "2026-09-07",
+          "known_at": "2026-09-08T00:00:00Z",
+          "level_cm": 545.0,
+          "depth_cm": 220.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-07-09-2026"
+        },
+        {
+          "day": "2026-09-08",
+          "known_at": "2026-09-09T00:00:00Z",
+          "level_cm": 576.0,
+          "depth_cm": 230.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-08-09-2026"
+        },
+        {
+          "day": "2026-09-09",
+          "known_at": "2026-09-10T00:00:00Z",
+          "level_cm": 574.0,
+          "depth_cm": 230.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-09-09-2026"
+        },
+        {
+          "day": "2026-09-10",
+          "known_at": "2026-09-11T00:00:00Z",
+          "level_cm": 587.0,
+          "depth_cm": 235.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-10-09-2026"
+        },
+        {
+          "day": "2026-09-11",
+          "known_at": "2026-09-12T00:00:00Z",
+          "level_cm": 588.0,
+          "depth_cm": 260.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-11-09-2026"
+        },
+        {
+          "day": "2026-09-12",
+          "known_at": "2026-09-13T00:00:00Z",
+          "level_cm": 580.0,
+          "depth_cm": 250.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-12-09-2026"
+        },
+        {
+          "day": "2026-09-13",
+          "known_at": "2026-09-14T00:00:00Z",
+          "level_cm": 570.0,
+          "depth_cm": 240.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-13-09-2026"
+        },
+        {
+          "day": "2026-09-14",
+          "known_at": "2026-09-15T00:00:00Z",
+          "level_cm": 548.0,
+          "depth_cm": 220.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-14-09-2026"
+        },
+        {
+          "day": "2026-09-15",
+          "known_at": "2026-09-16T00:00:00Z",
+          "level_cm": 529.0,
+          "depth_cm": 200.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-15-09-2026"
+        },
+        {
+          "day": "2026-09-16",
+          "known_at": "2026-09-17T00:00:00Z",
+          "level_cm": 515.0,
+          "depth_cm": 195.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-16-09-2026"
+        },
+        {
+          "day": "2026-09-17",
+          "known_at": "2026-09-18T00:00:00Z",
+          "level_cm": 507.0,
+          "depth_cm": 190.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-17-09-2026"
+        },
+        {
+          "day": "2026-09-18",
+          "known_at": "2026-09-19T00:00:00Z",
+          "level_cm": 492.0,
+          "depth_cm": 180.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-18-09-2026"
+        },
+        {
+          "day": "2026-09-19",
+          "known_at": "2026-09-20T00:00:00Z",
+          "level_cm": 481.0,
+          "depth_cm": 175.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever19-09-2026"
+        },
+        {
+          "day": "2026-09-20",
+          "known_at": "2026-09-21T00:00:00Z",
+          "level_cm": 472.0,
+          "depth_cm": 160.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-20-09-2026"
+        },
+        {
+          "day": "2026-09-21",
+          "known_at": "2026-09-22T00:00:00Z",
+          "level_cm": 463.0,
+          "depth_cm": 160.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-21-09-2026"
+        },
+        {
+          "day": "2026-09-22",
+          "known_at": "2026-09-23T00:00:00Z",
+          "level_cm": 453.0,
+          "depth_cm": 160.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-22-09-2026"
+        },
+        {
+          "day": "2026-09-23",
+          "known_at": "2026-09-24T00:00:00Z",
+          "level_cm": 446.0,
+          "depth_cm": 155.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-23-09-2026"
+        },
+        {
+          "day": "2026-09-24",
+          "known_at": "2026-09-25T00:00:00Z",
+          "level_cm": 437.0,
+          "depth_cm": 135.0,
+          "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-24-09-2026"
+        }
+      ]
+    }
+  ],
+  "published_facts": [
+    {
+      "scope": "Усть-Куйга · утверждённая потребность по майской редакции",
+      "measure": "Социально значимое продовольствие",
+      "value_t": 90.0,
+      "as_at": "2026-05-15T00:00:00Z",
+      "known_at": "2026-05-16T00:00:00Z",
+      "source_ref": "https://base.garant.ru/414273300/1a3794674ba91fb6f13d1885dca9f9e1/",
+      "quality": "Приложение № 7 к распоряжению № 326-р. Дата первичной веб-публикации неизвестна. Доступность условно принята с начала следующих суток UTC после даты распоряжения."
+    },
+    {
+      "scope": "Усть-Куйга · утверждённая потребность по майской редакции",
+      "measure": "В том числе мука",
+      "value_t": 50.0,
+      "as_at": "2026-05-15T00:00:00Z",
+      "known_at": "2026-05-16T00:00:00Z",
+      "source_ref": "https://base.garant.ru/414273300/1a3794674ba91fb6f13d1885dca9f9e1/",
+      "quality": "Мука входит в общий объём социально значимого продовольствия. Приложение № 7 к распоряжению № 326-р. Дата первичной веб-публикации неизвестна. Доступность условно принята с начала следующих суток UTC после даты распоряжения."
+    },
+    {
+      "scope": "Яна · все грузы отчёта Ленского бассейна",
+      "measure": "План",
+      "value_t": 148860.0,
+      "as_at": "2026-09-29T00:00:00Z",
+      "known_at": "2026-10-20T00:00:00Z",
+      "source_ref": "https://www.albvvp.ru/press-center/news/novosti-organizatsii/itogi-arkticheskoy-navigatsii-2026-goda-zakrytie-sudokhodnoy-obstanovki-na-rekakh-yana-i-indigirka/",
+      "quality": "Единица массы в публикации отсутствует. Масштаб «тыс. т» восстановлен по сопоставимым ведомственным сводкам. Здесь значения приведены в тоннах. Сводка опубликована 19.10, доступность принята с начала следующих суток UTC."
+    },
+    {
+      "scope": "Яна · все грузы отчёта Ленского бассейна",
+      "measure": "Отгружено",
+      "value_t": 122520.0,
+      "as_at": "2026-09-29T00:00:00Z",
+      "known_at": "2026-10-20T00:00:00Z",
+      "source_ref": "https://www.albvvp.ru/press-center/news/novosti-organizatsii/itogi-arkticheskoy-navigatsii-2026-goda-zakrytie-sudokhodnoy-obstanovki-na-rekakh-yana-i-indigirka/",
+      "quality": "Единица массы в публикации отсутствует. Масштаб «тыс. т» восстановлен по сопоставимым ведомственным сводкам. Здесь значения приведены в тоннах. Сводка опубликована 19.10, доступность принята с начала следующих суток UTC."
+    },
+    {
+      "scope": "Яна · все грузы отчёта Ленского бассейна",
+      "measure": "Доставлено",
+      "value_t": 89030.0,
+      "as_at": "2026-09-29T00:00:00Z",
+      "known_at": "2026-10-20T00:00:00Z",
+      "source_ref": "https://www.albvvp.ru/press-center/news/novosti-organizatsii/itogi-arkticheskoy-navigatsii-2026-goda-zakrytie-sudokhodnoy-obstanovki-na-rekakh-yana-i-indigirka/",
+      "quality": "Единица массы в публикации отсутствует. Масштаб «тыс. т» восстановлен по сопоставимым ведомственным сводкам. Здесь значения приведены в тоннах. Сводка опубликована 19.10, доступность принята с начала следующих суток UTC."
+    }
+  ]
+}

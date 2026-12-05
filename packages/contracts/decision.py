@@ -1,0 +1,282 @@
+"""Wire models and immutable, versioned scenario input. Times use UTC."""
+
+from datetime import UTC as utc_timezone, date
+from typing import Annotated, Literal
+
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    model_validator,
+)
+
+UTC = Annotated[
+    AwareDatetime, AfterValidator(lambda value: value.astimezone(utc_timezone))
+]
+Mass = Annotated[int, Field(ge=0)]
+Mode = Literal["river", "sea", "road", "air"]
+
+
+class Record(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Period(Record):
+    start: UTC
+    end: UTC
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.end <= self.start:
+            raise ValueError("empty interval")
+        return self
+
+
+class PlanLine(Record):
+    version: str
+    point: str
+    cargo: str
+    known_at: UTC
+    season_kg: Mass
+    # Increments of the calendar obligation.
+    schedule: dict[UTC, Mass]
+
+
+class Receipt(Record):
+    node: str
+    act_id: str
+    lot: str
+    point: str
+    cargo: str
+    kind: Literal["transfer", "final"]
+    kg: Mass
+    occurred_at: UTC
+    known_at: UTC
+
+
+class ForecastDay(Record):
+    day: date
+    estimate_cm: float
+    cautious_cm: float | None
+    historical_mae_cm: float | None
+    persistence_mae_cm: float | None
+    n: int = Field(ge=0)
+
+
+class Evidence(Record):
+    kind: Literal["observation", "forecast", "historical_outcome"]
+    segment: str
+    measure: str
+    unit: str
+    value: str
+    issued_at: UTC
+    known_at: UTC
+    period: Period
+    source_ref: str
+    quality: str
+    daily: list[ForecastDay] | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class Booking(Period):
+    shipment_id: str
+
+
+class Resource(Record):
+    id: str
+    carrier: str
+    node: str
+    available: Period
+    approach_to: str
+    approach_h: float = Field(ge=0)
+    cargoes: list[str]
+    capacity_kg: Mass
+    capacity_m3: float = Field(ge=0)
+    requires: list[str] = Field(default_factory=list)
+    bookings: list[Booking]
+
+
+class Leg(Period):
+    segment: str
+    origin: str
+    destination: str
+    mode: Mode
+    operation: Literal["sail", "transfer"]
+    resources: list[str] = Field(min_length=1)
+    window: Period | None
+    depth_m: float | None = Field(ge=0)
+    draft_m: float | None = Field(ge=0)
+    margin_m: float = Field(ge=0)
+    bans: list[Period]
+    transfer_kg_h: float | None = Field(ge=0)
+
+
+class Path(Record):
+    id: str
+    label: str
+    legs: list[Leg] = Field(min_length=1)
+    mobilize_h: float = Field(ge=0)
+    rate_rub_kg: float = Field(ge=0)
+    exposure: int = Field(ge=0)
+
+
+class Shipment(Record):
+    id: str
+    lot: str
+    point: str
+    origin: str
+    cargo: str
+    priority: int = Field(ge=1)
+    mass_kg: int = Field(gt=0)
+    volume_m3: float = Field(gt=0)
+    deadline: UTC
+    reserve_kg: Mass
+    reroute_unshipped: bool = False
+    baseline: Path
+    alternatives: list[Path]
+
+
+class HydroReading(Record):
+    day: date
+    known_at: UTC
+    level_cm: float | None
+    depth_cm: float | None
+    source_ref: str
+
+
+class ReachSeries(Record):
+    segment: str
+    gauge: str
+    local_offset_h: int = Field(ge=-12, le=14)
+    readings: list[HydroReading]
+
+
+class PublishedFact(Record):
+    scope: str
+    measure: str
+    value_t: float = Field(ge=0, allow_inf_nan=False)
+    as_at: UTC
+    known_at: UTC
+    source_ref: str
+    quality: str
+
+
+class Bundle(Record):
+    id: str
+    known_at: UTC
+    origin_class: Literal["synthetic"]
+    points: dict[str, str]
+    cargos: dict[str, str]
+    complete_pairs: list[tuple[str, str]]
+    plans: list[PlanLine]
+    receipts: list[Receipt]
+    resources: list[Resource]
+    shipment: Shipment
+    evidence: list[Evidence]
+    hydro: list[ReachSeries] = Field(default_factory=list)
+    published_facts: list[PublishedFact] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def check_identifiers_and_stock(self):
+        shipment = self.shipment
+        paths = [shipment.baseline, *shipment.alternatives]
+        for ids in ([r.id for r in self.resources], [p.id for p in paths]):
+            if len(set(ids)) != len(ids):
+                raise ValueError("Duplicate resource or path identifier")
+        if shipment.reserve_kg > shipment.mass_kg:
+            raise ValueError("Independent reserve exceeds shipment mass")
+        if any(e.kind == "historical_outcome" for e in self.evidence):
+            raise ValueError("Historical outcomes belong in evaluation evidence")
+        return self
+
+
+class Totals(Record):
+    plan_version: str | None
+    season_kg: Mass | None
+    due_kg: Mass | None
+    accepted_kg: Mass | None
+    gap_kg: Mass | None
+    remaining_kg: Mass | None
+    completeness: Literal["complete", "unknown"]
+    missing_reason: str | None
+
+
+class Action(Record):
+    segment: str
+    origin: str
+    destination: str
+    mode: Mode
+    operation: str
+    resources: list[str]
+    start: UTC
+    end: UTC
+
+
+class Option(Record):
+    id: str
+    label: str
+    status: Literal["feasible", "conditional", "excluded"]
+    kg: Mass
+    volume_m3: float
+    remaining_request_kg: Mass
+    cost_rub: int
+    acceptance_at: UTC
+    latest_start: UTC
+    exposure: int
+    reasons: list[str]
+    actions: list[Action]
+
+
+class Strategy(Record):
+    strategy: Literal["deliverability", "cost", "time"]
+    path_id: str
+    deadline_kg: Mass
+    remaining_kg: Mass
+    total_cost_rub: int
+    final_at: UTC
+
+
+class Risk(Record):
+    shipment_id: str
+    lot: str
+    priority: int
+    deadline: UTC
+    segment: str
+    expected_kg: Mass | None
+    shortfall_kg: Mass | None
+    latest_start: UTC | None
+    slack_h: float | None
+    status: Literal["proposal", "conditional", "no_solution", "fulfilled"]
+    basis: str
+    source_refs: list[str]
+    missing: list[str]
+    baseline: Option
+    options: list[Option]
+    strategies: list[Strategy]
+
+
+class Snapshot(Record):
+    scenario_id: str
+    snapshot_id: str
+    as_of: UTC
+    point: str
+    cargo: str
+    points: dict[str, str]
+    cargos: dict[str, str]
+    origin_class: Literal["synthetic"]
+    totals: Totals
+    receipts: list[Receipt]
+    evidence: list[Evidence]
+    risk: Risk | None
+    published_facts: list[PublishedFact] = Field(default_factory=list, exclude_if=lambda facts: not facts)
+
+
+class Evaluation(Record):
+    snapshot_id: str
+    evidence_known: list[Evidence]
+    observed: list[Evidence] = Field(default_factory=list)
+    later: list[Evidence]
+    baseline_kg: Mass | None
+    alternatives: list[Strategy]
+    comparison_basis: str
