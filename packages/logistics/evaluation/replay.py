@@ -157,6 +157,8 @@ def compare(
     validation = hydro_validation(view, outcomes, zones) if zones else {}
     return Evaluation(
         snapshot_id=view.snapshot_id,
+        published_facts=view.published_facts,
+        later_published_facts=[f for f in bundle.published_facts if max(f.known_at, f.as_at) > view.as_of] if bundle else [],
         evidence_known=view.evidence,
         observed=[r for r in outcomes if max(r.issued_at, r.known_at) <= view.as_of],
         later=[r for r in outcomes if max(r.issued_at, r.known_at) > view.as_of],

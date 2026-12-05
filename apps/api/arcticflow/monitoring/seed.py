@@ -2,17 +2,20 @@ import json
 from hashlib import sha256
 from pathlib import Path
 
-from contracts.decision import Bundle, Evidence
+from contracts.decision import Bundle, Outcome, PaidExpense
 from contracts.scenario import Scenario
 from pydantic import TypeAdapter
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as postgresql_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
+from arcticflow.monitoring import carrier_ledger as ledger
+from arcticflow.monitoring.publication import changed_inputs, publish_weather
 from arcticflow.monitoring.catalog import (
     active_revisions,
     bundles,
     outcomes,
+    outcome_revisions,
     releases,
     revisions,
     scenarios,
@@ -62,20 +65,31 @@ def load_packages(catalog_path: Path):
             raise ValueError(
                 f"{bundle_path} declares a different scenario ID: {bundle.id}"
             )
-        later = TypeAdapter(list[Evidence]).validate_json(
+        later = TypeAdapter(list[Outcome]).validate_json(
             (catalog_path.parent / outcomes_name).read_bytes()
         )
+        expenses = {}
+        archived = []
+        for record in later:
+            if isinstance(record, PaidExpense):
+                saved = expenses.get(record.document_id)
+                if saved is not None:
+                    if record != saved:
+                        raise ValueError(f"Conflicting paid expense: {record.document_id}")
+                    continue
+                expenses[record.document_id] = record
+            archived.append(record.model_dump(mode="json"))
         validated[scenario_id] = {
             "scenario": entries[scenario_id],
             "bundle": bundle.model_dump(mode="json"),
-            "outcomes": [record.model_dump(mode="json") for record in later],
+            "outcomes": archived,
         }
     return entries, validated
 
 
 def store_revision(connection, insert, scenario_id, package):
     canonical = json.dumps(
-        package,
+        {key: package[key] for key in ("scenario", "bundle")},
         ensure_ascii=False,
         sort_keys=True,
         separators=(",", ":"),
@@ -131,7 +145,9 @@ def current_revision(connection, insert, scenario, published):
 def load(catalog_path: Path, engine) -> None:
     entries, packages = load_packages(catalog_path)
     imported = {}
+    notifications = set()
     with engine.begin() as connection:
+        ledger.lock_workspace(connection)
         insert = (
             sqlite_insert if connection.dialect.name == "sqlite" else postgresql_insert
         )
@@ -165,8 +181,18 @@ def load(catalog_path: Path, engine) -> None:
 
             package = packages[scenario_id]
             digest = store_revision(connection, insert, scenario_id, package)
+            later = package["outcomes"]
+            outcome_digest = sha256(json.dumps(later, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+            connection.execute(insert(outcome_revisions).values(scenario_id=scenario_id, digest=outcome_digest, payload=later)
+                               .on_conflict_do_nothing(index_elements=["scenario_id", "digest"]))
+            connection.execute(insert(outcomes).values(id=scenario_id, payload=later, revision=outcome_digest)
+                               .on_conflict_do_update(index_elements=["id"], set_={"payload": later, "revision": outcome_digest}))
             imported[scenario_id] = digest
             if digest != previous:
+                if previous:
+                    prior = connection.scalar(select(revisions.c.bundle).where(
+                        revisions.c.scenario_id == scenario_id, revisions.c.digest == previous))
+                    notifications.update((at, scenario_id, segment) for at, segment in changed_inputs(prior, package["bundle"]))
                 metadata = package["scenario"]
                 connection.execute(
                     scenarios.update()
@@ -179,7 +205,6 @@ def load(catalog_path: Path, engine) -> None:
                 )
                 for table, payload in (
                     (bundles, package["bundle"]),
-                    (outcomes, package["outcomes"]),
                 ):
                     connection.execute(
                         insert(table)
@@ -195,6 +220,12 @@ def load(catalog_path: Path, engine) -> None:
                     .values(id=scenario_id)
                     .on_conflict_do_nothing(index_elements=["id"])
                 )
+
+        from arcticflow.monitoring.scheduling import enqueue_affected
+        for at, region in sorted(publish_weather(connection, insert)):
+            enqueue_affected(connection, at, "source-import", region=region)
+        for at, owner, segment in notifications:
+            enqueue_affected(connection, at, "source-import", owner=owner, segments={segment} if segment else set())
 
     for scenario_id, digest in imported.items():
         print(f"{scenario_id}: {digest}", flush=True)

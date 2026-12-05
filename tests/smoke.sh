@@ -32,13 +32,13 @@ import json, sys
 paths = json.load(sys.stdin)["paths"]
 pilot = "/api/v1/scenarios/{scenario_id}/pilot-log"
 carrier = "/api/v1/carrier/"
-protected_writes = {carrier + part for part in ("events", "snapshots", "planning-runs", "decisions", "execution-events")}
+protected_writes = {carrier + part for part in ("events", "snapshots", "jobs", "planning-runs", "decisions", "execution-events")}
 assert {"/api/v1/scenarios", pilot, carrier + "demo", carrier + "preview", carrier + "planning-runs/{run_id}"} <= paths.keys()
 assert protected_writes <= paths.keys()
 for name, operations in paths.items():
     expected = {"get", "post"} if name == pilot else {"post"} if name in protected_writes | {carrier + "preview"} else {"get"}
     assert set(operations) == expected, name
-    if name in protected_writes | {pilot, carrier + "planning-runs/{run_id}"}:
+    if name == pilot or (name.startswith(carrier) and name not in {carrier + "demo", carrier + "preview"}):
         assert all(operation["security"] == [{"LocalPilot": []}] for operation in operations.values()), name
     if name in {carrier + "demo", carrier + "preview"}:
         assert all("security" not in operation for operation in operations.values()), name
@@ -70,7 +70,7 @@ late_yana='as_of=2026-10-20T00:00:00Z&point=ust-kuyga&cargo=food'
 curl -fsS "$yana/snapshot?$early_yana" |
   docker compose exec -T backend python -c 'import json,sys; v=json.load(sys.stdin); assert {f["value_t"] for f in v["published_facts"]} == {50,90} and v["risk"]["strategies"][0]["deadline_kg"] == 8000'
 curl -fsS "$yana/snapshot?$late_yana" |
-  docker compose exec -T backend python -c 'import json,sys; v=json.load(sys.stdin); assert {148860,122520,89030} <= {f["value_t"] for f in v["published_facts"]} and v["totals"]["accepted_kg"] == 0'
+  docker compose exec -T backend python -c 'import json,sys; v=json.load(sys.stdin); assert {148860,122520,89030} <= {f["value_t"] for f in v["published_facts"]} and v["totals"]["accepted_kg"] == sum(r["kg"] for r in v["receipts"] if r["kind"] == "final" and r["node"] == v["point"])'
 printf 'Северный Альянс — опубликованные показатели отфильтрованы по дате среза.\n'
 
 # Adjacent minutes outside the catalog presets must produce different route assignments.

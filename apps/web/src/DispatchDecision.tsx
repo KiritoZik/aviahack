@@ -53,8 +53,8 @@ export function DispatchDecision({ snapshot, selected, applied, onApply, onClose
   >
     <header className="dispatch-decision-header">
       <div>
-        <h2 id={titleId}>Изменить решение</h2>
-        <p id={detailId}>Рабочий план меняет расчёт в этой вкладке. Назначение рейса оформляется отдельно.</p>
+        <h2 id={titleId}>Выбор рейса для расчёта</h2>
+        <p id={detailId}>Выбранный рейс используется в расчёте этой вкладки. Брони оформляются в перепланировании.</p>
       </div>
       <button ref={closeButton} type="button" className="small-button" onClick={onClose}>Закрыть</button>
     </header>
@@ -68,7 +68,7 @@ export function DispatchDecision({ snapshot, selected, applied, onApply, onClose
       event.preventDefault();
       if (workingOption) onApply(workingOption);
     }}>
-      <label>Рабочий план<select value={workingId} onChange={event => setWorkingId(event.target.value)}>
+      <label>Рейс в расчёте<select value={workingId} onChange={event => setWorkingId(event.target.value)}>
         {options.map(option => <option key={option.id} value={option.id}>
           {option.id === baseline?.id ? `Исходный план · ${tripLabel(option)}` : `${tripLabel(option)} · ${tonnes(option.kg)}`}
         </option>)}

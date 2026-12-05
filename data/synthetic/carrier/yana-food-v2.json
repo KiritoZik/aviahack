@@ -1,0 +1,35 @@
+{
+  "scenario_id": "yana-food-v2",
+  "basin": "yana",
+  "weather_region": "yana",
+  "known_at": "2026-09-22T00:00:00Z",
+  "versions": {
+    "case": "yana-shared-replay-v2",
+    "rates": "yana-study-rates-v1",
+    "policy": "yana-critical-and-priority-ii-v1",
+    "algorithm": "carrier-exact-v3",
+    "weather_policy": "yana-study-wind-8-ms-v1"
+  },
+  "dispatch_wind_limits": {"Яна · Усть-Куйга — Северный (№ 1399, 126 км)": 8.0},
+  "unit_kg": 500,
+  "shortfall_rates": {"1": 300, "2": 90, "3": 20},
+  "protected_priorities": [1, 2],
+  "reserve_rule": "approved_manifest_shortfall",
+  "trips": [
+    {
+      "path_id": "yana-shared-voyage",
+      "empty_draft_cm": 82,
+      "full_draft_cm": 110,
+      "fixed_cost_rub": 45000,
+      "source_ref": "Учебная кривая осадки и фиксированная ставка совместного рейса."
+    },
+    {
+      "path_id": "yana-reserve",
+      "empty_draft_cm": 80,
+      "full_draft_cm": 95,
+      "fixed_cost_rub": 24000,
+      "source_ref": "Учебная кривая осадки и фиксированная ставка малого резерва.",
+      "reserve": true
+    }
+  ]
+}

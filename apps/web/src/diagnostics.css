@@ -18,3 +18,5 @@
 @media (max-width: 760px) {
   #diagnostics { scroll-margin-top: calc(var(--topbar-height) + 64px); }
 }
+.diagnostics-day-button[aria-current="date"] { border-color: var(--accent, #28627b); }
+.diagnostics-replan { margin-top: 16px; }

@@ -14,8 +14,10 @@ from logistics.evaluation.replay import compare
 from sqlalchemy.exc import OperationalError
 
 from arcticflow.db import engine
-from arcticflow.monitoring.catalog import release_query
+from arcticflow.monitoring.catalog import outcome_payload, release_query
 from arcticflow.monitoring.snapshot import snapshot
+from arcticflow.monitoring.release_view import release_view
+from arcticflow.monitoring.carrier_ledger import digest
 
 router = APIRouter(prefix="/api/v1/scenarios/{scenario_id}")
 Revision = Annotated[str | None, Query(pattern=r"^[a-f0-9]{64}$")]
@@ -40,20 +42,32 @@ def build_view(bundle, as_of, point, cargo, revision):
         raise HTTPException(422, str(error)) from error
 
 
+def live_view(connection, scenario_id, as_of, point, cargo, revision, snapshot_id):
+    bundle, revision, suffix = release_view(connection, scenario_id, as_of, revision, snapshot_id, point, cargo)
+    view = build_view(bundle, as_of, point, cargo, revision)
+    if suffix:
+        view.snapshot_id = snapshot_id or f"{view.snapshot_id}/{suffix}"
+    return bundle, view
+
+
 @router.get("/snapshot", response_model=Snapshot)
-def get_snapshot(scenario_id: str, as_of: UTC, point: str, cargo: str, revision: Revision = None):
-    row = load_release(scenario_id, revision, with_outcomes=False)
-    bundle = Bundle.model_validate(row["bundle"])
-    return build_view(bundle, as_of, point, cargo, row["digest"])
+def get_snapshot(scenario_id: str, as_of: UTC, point: str, cargo: str, revision: Revision = None, snapshot_id: str | None = None):
+    with engine.connect() as connection:
+        return live_view(connection, scenario_id, as_of, point, cargo, revision, snapshot_id)[1]
 
 
 @router.get("/evaluation", response_model=Evaluation)
-def get_evaluation(scenario_id: str, as_of: UTC, point: str, cargo: str, revision: Revision = None):
-    row = load_release(scenario_id, revision, with_outcomes=True)
-    bundle = Bundle.model_validate(row["bundle"])
-    view = build_view(bundle, as_of, point, cargo, row["digest"])
-    later = [Evidence.model_validate(record) for record in row["outcomes"]]
-    return compare(view, later, bundle)
+def get_evaluation(scenario_id: str, as_of: UTC, point: str, cargo: str, revision: Revision = None,
+                   snapshot_id: str | None = None, outcome_revision: Revision = None):
+    with engine.connect() as connection:
+        bundle, view = live_view(connection, scenario_id, as_of, point, cargo, revision, snapshot_id)
+        later = outcome_payload(connection, scenario_id, outcome_revision)
+        if later is None:
+            raise HTTPException(404, "evaluation_revision_unavailable")
+    evidence = [Evidence.model_validate(record) for record in later if record["kind"] != "paid_expense"]
+    result = compare(view, evidence, bundle)
+    result.outcome_revision = outcome_revision or digest(later)
+    return result
 
 
 @router.get("/station-forecast", response_model=StationLevelForecast)

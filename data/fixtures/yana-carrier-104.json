@@ -1,0 +1,25 @@
+{
+  "scenario_id": "yana-food-v2",
+  "as_of": "2026-09-22T03:30:00Z",
+  "origin_class": "synthetic",
+  "depth_cm": 104,
+  "weather_release_id": "gefs-2026092118",
+  "plan": {
+    "strategy": "critical",
+    "delivered_kg": 8000,
+    "remaining_kg": 7000,
+    "direct_cost_rub": 169000,
+    "shortfall_cost_rub": 420000,
+    "total_cost_rub": 589000,
+    "latest_start": "2026-09-22T04:00:00Z",
+    "acceptance_at": "2026-09-24T06:00:00Z"
+  },
+  "first_receipt": {
+    "lot_id": "yana-food-lot-v1",
+    "accepted_kg": 2000,
+    "remaining_kg": 6000,
+    "occurred_at": "2026-09-24T06:00:00Z",
+    "published_at": "2026-09-24T06:05:00Z",
+    "known_at": "2026-09-24T06:10:00Z"
+  }
+}

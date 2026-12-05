@@ -4,12 +4,21 @@ import { DispatchDecision } from "./DispatchDecision";
 import { DispatchDepth, dispatchDepthMargin } from "./DispatchDepth";
 import { DispatchMap } from "./DispatchMap";
 import { tripLabel } from "./dispatch-presentation";
-import { EvidenceDetails, SourceLink } from "./Forecast";
+import { DispatcherSounding, EvidenceDetails, SourceLink } from "./Forecast";
 import { Icon } from "./icons";
+import { LotExecution } from "./LotExecution";
 import { nodeLabel, number, optionStatus, rub, shortDate, stamp, time, tonnes } from "./presentation";
 import "./dispatch-board.css";
 
-type BoardProps = { snapshot: Snapshot; basin: string; onReplan: () => void; onShowReserve: () => void };
+type BoardProps = {
+  snapshot: Snapshot;
+  basin: string;
+  lot?: string;
+  hasDecision: boolean;
+  onLot: (lot: string) => void;
+  onReplan: () => void;
+  onShowReserve: () => void;
+};
 
 const signed = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1, signDisplay: "exceptZero" });
 const hours = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
@@ -48,7 +57,7 @@ function RouteStatus({ option, margin }: { option: Option; margin: number | null
   </span>;
 }
 
-function BoardContent({ snapshot, basin, onReplan, onShowReserve }: BoardProps) {
+function BoardContent({ snapshot, basin, lot, hasDecision, onLot, onReplan, onShowReserve }: BoardProps) {
   const { risk } = snapshot;
   const baseline = risk?.baseline ?? null;
   const options = risk ? [risk.baseline, ...risk.options] : [];
@@ -75,9 +84,10 @@ function BoardContent({ snapshot, basin, onReplan, onShowReserve }: BoardProps) 
   const decisionId = useId();
   const routesTitleId = useId();
 
-  const lotAcceptedKg = snapshot.receipts.filter(r => r.kind === "final" && r.lot === risk?.lot
+  const lotState = snapshot.lot_states?.find(item => item.lot_id === risk?.lot);
+  const lotAcceptedKg = lotState?.accepted_kg ?? snapshot.receipts.filter(r => r.kind === "final" && r.lot === risk?.lot
     && r.node === snapshot.point && r.point === snapshot.point && r.cargo === snapshot.cargo).reduce((sum, r) => sum + r.kg, 0);
-  const totalKg = risk && risk.expected_kg !== null && risk.shortfall_kg !== null ? risk.expected_kg + risk.shortfall_kg : null;
+  const totalKg = lotState?.obligation_kg ?? (risk && risk.expected_kg !== null && risk.shortfall_kg !== null ? risk.expected_kg + risk.shortfall_kg : null);
   const working = risk && applied ? estimate(risk, applied, totalKg, lotAcceptedKg) : null;
   const forecast = selected && risk ? estimate(risk, selected, totalKg, lotAcceptedKg) : null;
   const margin = dispatchDepthMargin(snapshot, selected);
@@ -109,20 +119,22 @@ function BoardContent({ snapshot, basin, onReplan, onShowReserve }: BoardProps) 
         <h1 tabIndex={-1}>Прогноз навигации</h1>
         <p className="dispatch-board-context"><Icon name="waves" size={17}/><span>{basin === "Яна" || basin === "Индигирка" ? `Река ${basin}` : basin}</span><span className="dispatch-board-divider" aria-hidden="true">·</span><span>{origin ? `${nodeLabel(origin, snapshot.points)} → ` : ""}{point}</span>{cargo && <span className="dispatch-board-cargo">{cargo}</span>}</p>
       </div>
-      <button className="dispatch-board-replan" type="button" onClick={onReplan}><Icon name="route" size={17}/>Перепланировать общий рейс</button>
+      <button className="dispatch-board-replan" type="button" onClick={onReplan}><Icon name="route" size={17}/>{hasDecision ? "Открыть сохранённое решение" : "Перепланировать общий рейс"}</button>
     </header>
+    <LotExecution snapshot={snapshot} selectedLot={lot} onLot={onLot}/>
+    <DispatcherSounding items={snapshot.evidence}/>
     <div className="dispatch-board-workspace">
       <section className="dispatch-board-decision" aria-labelledby={`${decisionId}-title`}>
-        <header><h2 id={`${decisionId}-title`}>Решение по поставке</h2>
-          {risk && <p>Принято {tonnes(lotAcceptedKg)}{totalKg !== null && ` из ${tonnes(totalKg)}`}</p>}
+        <header><h2 id={`${decisionId}-title`}>Расчёт отдельного рейса</h2>
+          {risk && <p>{cargo && `${cargo} · `}Принято {tonnes(lotAcceptedKg)}{totalKg !== null && ` из ${tonnes(totalKg)}`}</p>}
         </header>
         {selected ? <>
           <div className="dispatch-board-applied" aria-live="polite">
-            <span>Рабочий план <strong>{applied && tripLabel(applied)}</strong></span>
+            <span>Рейс в расчёте <strong>{applied && tripLabel(applied)}</strong></span>
             {working?.shortfallKg != null && <span className={working.shortfallKg > 0 ? "is-risk" : undefined}>Недопоставка {tonnes(working.shortfallKg)}</span>}
           </div>
           <div id={decisionId} className="dispatch-board-preview" aria-live="polite" aria-atomic="true">
-            <h3><small>{selected.id === applied?.id ? "Расчёт рабочего плана" : "Предпросмотр рейса"}</small>{tripLabel(selected)}</h3>
+            <h3><small>{selected.id === applied?.id ? "Выбран для расчёта" : "Предпросмотр рейса"}</small>{tripLabel(selected)}</h3>
             <dl className="dispatch-board-numbers">
               <div><dt>К сроку</dt><dd>{tonnes(forecast?.projectedKg ?? null)}</dd></div>
               <div><dt>Запас глубины</dt><dd className={margin === null ? undefined : margin < 0 ? "is-risk" : "is-ready"}>{margin === null ? "—" : `${signed.format(margin)} см`}</dd></div>
@@ -135,7 +147,7 @@ function BoardContent({ snapshot, basin, onReplan, onShowReserve }: BoardProps) 
           <div className="dispatch-board-decision-actions">
             {decisionLead && <button className="dispatch-board-primary" type="button" onClick={onShowReserve}><Icon name="route" size={17}/>Открыть резервный план</button>}
             <button className={decisionLead ? "dispatch-board-replan" : "dispatch-board-primary"} type="button" onClick={() => setDecisionOpen(true)} aria-haspopup="dialog">
-              <Icon name="switch" size={16}/>{decisionLead ? "Изменить решение" : selected.id !== applied?.id && !previewUnavailable ? "Выбрать этот рейс" : "Изменить решение"}
+              <Icon name="switch" size={16}/>{selected.id !== applied?.id && !previewUnavailable ? "Выбрать этот рейс" : "Сменить рейс в расчёте"}
             </button>
           </div>
         </> : <p className="dispatch-board-routes-empty">Для выбранной поставки расчёт рейсов недоступен.</p>}
@@ -154,7 +166,7 @@ function BoardContent({ snapshot, basin, onReplan, onShowReserve }: BoardProps) 
               <button className="dispatch-route-button" type="button" aria-pressed={active} aria-controls={decisionId} onClick={() => setPreviewId(option.id)}>
                 <i className="dispatch-route-picker" aria-hidden="true"/>
                 <span className="dispatch-route-main">
-                  <strong>{tripLabel(option)}{applied?.id === option.id && <small className="dispatch-route-in-plan">В плане</small>}</strong>
+                  <strong>{tripLabel(option)}{applied?.id === option.id && <small className="dispatch-route-in-plan">В расчёте</small>}</strong>
                   <RouteStatus option={option} margin={dispatchDepthMargin(snapshot, option)}/>
                 </span>
                 <span className="dispatch-route-value"><strong>{tonnes(summary.projectedKg)}</strong><small>К сроку</small></span>

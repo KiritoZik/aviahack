@@ -35,6 +35,7 @@ class BasinSummary(Record):
 
 
 class Diagnostics(Record):
+    manifest_known_at: UTC | None = None
     current: DiagnosticReading
     days: list[DiagnosticReading]
     first_signal: DiagnosticReading | None

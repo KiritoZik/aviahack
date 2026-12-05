@@ -34,6 +34,12 @@ def payload_table(name):
 
 bundles = payload_table("decision_bundle")
 outcomes = payload_table("evaluation_evidence")
+outcomes.append_column(Column("revision", Text))
+outcome_revisions = Table(
+    "evaluation_revision", scenarios.metadata,
+    Column("scenario_id", Text, ForeignKey("scenario_catalog.id"), primary_key=True),
+    Column("digest", Text, primary_key=True), Column("payload", JSON, nullable=False),
+)
 
 # Only versioned inputs published by the importer appear in the observer API.
 releases = Table(
@@ -67,6 +73,15 @@ active_revisions = Table(
 )
 
 
+def outcome_payload(connection, scenario_id: str, revision: str | None):
+    if revision is None:
+        return connection.scalar(select(outcomes.c.payload).where(outcomes.c.id == scenario_id))
+    return connection.scalar(select(outcome_revisions.c.payload).where(
+        outcome_revisions.c.scenario_id == scenario_id,
+        outcome_revisions.c.digest == revision,
+    ))
+
+
 def release_query(
     scenario_id: str, revision: str | None, include_outcomes: bool = False
 ):
@@ -83,3 +98,9 @@ def release_query(
             revisions.c.digest == active_revisions.c.digest,
         ),
     )
+
+
+forecast_publications = Table(
+    "forecast_publication", scenarios.metadata,
+    Column("key", Text, primary_key=True), Column("digest", Text, nullable=False),
+)

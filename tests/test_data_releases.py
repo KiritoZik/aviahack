@@ -116,6 +116,105 @@ class DataReleaseTests(unittest.TestCase):
         self.assertEqual(self.count_revisions(), 2)
         self.assertEqual(self.release()["digest"], current["digest"])
 
+    def test_imported_document_enqueues_after_publication_and_replay_is_idempotent(self):
+        from arcticflow.monitoring import carrier_ledger as ledger
+        scenarios.metadata.create_all(self.engine)
+        self.load()
+        raw = json.loads(self.bundle_path.read_text())
+        doc = next(d for d in raw["receipts"] if d["kind"] == "final")
+        new = {**doc, "act_id": "Проверка времени нового документа", "kg": 1000,
+               "occurred_at": "2026-09-22T11:00:00Z", "known_at": "2026-09-23T12:00:00Z"}
+        raw["receipts"].append(new)
+        self.bundle_path.write_text(json.dumps(raw))
+        self.load()
+        self.load()
+        with self.engine.connect() as conn:
+            ids = conn.scalars(select(ledger.jobs.c.snapshot_id)).all()
+            self.assertEqual(len(ids), 1)
+            snap = ledger.read_record(conn, "snapshot", ids[0])
+            self.assertEqual((snap["as_of"], snap["scenario_id"]), (new["known_at"], SID))
+            self.assertIn(new["act_id"], [d["act_id"] for d in snap["after_input"]["receipts"]])
+
+    def test_new_complete_weather_issue_enqueues_region_at_last_availability(self):
+        from unittest.mock import patch
+        from arcticflow.monitoring import carrier_ledger as ledger
+        from forecast.operating import get_operating_archive
+        import os
+        scenarios.metadata.create_all(self.engine)
+        complete = get_operating_archive()
+        release = "gefs-2026092200"
+        old = [r for r in complete["records"] if r["release_id"] != release]
+        new = [r for r in complete["records"] if r["release_id"] == release]
+        self.assertEqual(len(new), 15)
+        local = self.catalog_path.parent / "prepared"
+        local.mkdir()
+        # Separate prepared files also exercise processes which have an archive cache.
+        def publish(rows, name):
+            file = local / name
+            file.write_text(json.dumps(dict(complete, records=rows)))
+            with patch.dict(os.environ, {"ARCTICFLOW_GEFS_PATH": str(file)}):
+                self.load()
+        publish(old, "old.json")
+        publish(old + new[:-1], "partial.json")
+        with self.engine.connect() as conn:
+            self.assertFalse(conn.scalars(select(ledger.jobs.c.id)).first())
+        publish(old + new, "new.json")
+        publish(old + new, "unchanged.json")
+        with self.engine.connect() as conn:
+            snaps = [ledger.read_record(conn, "snapshot", sid) for sid in conn.scalars(select(ledger.jobs.c.snapshot_id))]
+            self.assertEqual({s["scenario_id"] for s in snaps}, {"yana-food-v2", SID})
+            self.assertEqual(len(snaps), 2)
+            self.assertEqual({s["as_of"] for s in snaps}, {max(r["known_at"] for r in new)})
+            self.assertEqual({sc["weather_release_id"] for s in snaps for sc in s["after_input"]["scenarios"]}, {release})
+
+    def test_weather_coverage_correction_reschedules_even_when_grib_is_unchanged(self):
+        import os
+        from unittest.mock import patch
+        from arcticflow.monitoring import carrier_ledger as ledger
+        from forecast.operating import get_operating_archive
+
+        scenarios.metadata.create_all(self.engine)
+        original = get_operating_archive()
+        directory = self.catalog_path.parent / "forecast"
+        directory.mkdir()
+        file = directory / "gefs.json"
+        updated = json.loads(json.dumps(original))
+        record = next(r for r in updated["records"] if r["release_id"] == "gefs-2026092200"
+                      and r["member"] == "c00" and r["lead_hours"] == 24)
+        record["valid_to"] = "2026-09-23T01:00:00Z"
+        with patch.dict(os.environ, {"ARCTICFLOW_GEFS_PATH": str(file)}):
+            file.write_text(json.dumps(original))
+            self.load()
+            file.write_text(json.dumps(updated))
+            self.load()
+            self.load()
+        with self.engine.connect() as conn:
+            snapshots = [ledger.read_record(conn, "snapshot", sid)
+                         for sid in conn.scalars(select(ledger.jobs.c.snapshot_id))]
+            self.assertEqual(len(snapshots), 2)
+            self.assertEqual({s["scenario_id"] for s in snapshots}, {"yana-food-v2", SID})
+            self.assertTrue(all(any(
+                c["validity"]["end"] == record["valid_to"] for s in snap["after_input"]["scenarios"]
+                for c in s["conditions"] if c.get("weather_lead_hours") == 24
+            ) for snap in snapshots))
+
+    def test_later_outcome_release_preserves_decision_revision(self):
+        from arcticflow.monitoring.catalog import outcome_revisions
+        scenarios.metadata.create_all(self.engine)
+        self.load()
+        before = self.release(include_outcomes=False)["digest"]
+        with self.engine.connect() as conn:
+            first = conn.scalar(select(outcomes.c.revision).where(outcomes.c.id == SID))
+        self.update_payload(self.outcomes_path, "quality", "Опубликован поздний исход", is_list=True)
+        self.load()
+        self.assertEqual(self.release(include_outcomes=False)["digest"], before)
+        with self.engine.connect() as conn:
+            current = conn.scalar(select(outcomes.c.revision).where(outcomes.c.id == SID))
+            old = conn.scalar(select(outcome_revisions.c.payload).where(
+                outcome_revisions.c.digest == first, outcome_revisions.c.scenario_id == SID))
+        self.assertNotEqual(first, current)
+        self.assertNotEqual(old[0]["quality"], "Опубликован поздний исход")
+
     def test_invalid_or_incomplete_packages_leave_the_active_revision_available(self):
         scenarios.metadata.create_all(self.engine)
         self.load()

@@ -22,12 +22,34 @@ ASSUMPTIONS = (
     Assumptions("Осторожный", 20, 3, 160_000, 80_000, 15_000),
     Assumptions("Базовый", 50, 6, 240_000, 60_000, 10_000),
 )
-PILOT_BUDGET = {
-    "Работа команды": 1_750_000,
-    "Инфраструктура": 150_000,
-    "Обучение и связь": 100_000,
-    "Резерв": 300_000,
-}
+class BudgetItem(BaseModel):
+    category: str
+    description: str
+    quantity: int
+    unit: str
+    rate_rub: int
+
+
+def budget_items(stage: Stage) -> list[BudgetItem]:
+    pilot = (
+        ("Работа команды", "Интеграция и интерфейс", 80, "чел.-дн.", 12_500),
+        ("Работа команды", "Расчёт и проверка данных", 40, "чел.-дн.", 12_500),
+        ("Работа команды", "Развёртывание и приёмка", 20, "чел.-дн.", 12_500),
+        ("Подготовка данных", "Очистка и документирование", 4, "чел.-дн.", 12_500),
+        ("Инфраструктура", "Локальный стенд и резервное копирование", 3, "мес.", 50_000),
+        ("Обучение и связь", "Диспетчерский показ и инструкции", 4, "чел.-дн.", 12_500),
+        ("Резерв", "Запас на интеграцию и проверку", 1, "пакет", 300_000),
+    )
+    scale = (
+        ("Сопровождение за сезон", "Поддержка и обновление расчёта", 60, "чел.-дн.", 12_500),
+        ("Подготовка данных", "Обновление и обработка источников", 12, "чел.-дн.", 12_500),
+        ("Инфраструктура", "Стенд и резервное копирование", 4, "мес.", 50_000),
+        ("Резерв", "Запас на сезон", 1, "пакет", 100_000),
+    )
+    return [
+        BudgetItem(category=category, description=description, quantity=quantity, unit=unit, rate_rub=rate)
+        for category, description, quantity, unit, rate in (pilot if stage == "pilot" else scale)
+    ]
 
 
 class EconomicsCase(BaseModel):
@@ -54,6 +76,8 @@ class Economics(BaseModel):
     logistics_before_rub: int
     it_cost_rub: int
     budget_rub: dict[str, int]
+    reference_cohort_t: int
+    budget_items: list[BudgetItem]
     cases: list[EconomicsCase]
 
 
@@ -62,7 +86,10 @@ def project(stage: Stage, cohort_t: int) -> Economics:
     timely_before = cohort_t * 850
     emergency_before = cohort_t * 50
     logistics_before = cohort_t * 35_000
-    budget = PILOT_BUDGET if stage == "pilot" else {"Сопровождение за сезон": 1_200_000}
+    items = budget_items(stage)
+    budget = {}
+    for item in items:
+        budget[item.category] = budget.get(item.category, 0) + item.quantity * item.rate_rub
     it_cost = sum(budget.values())
     cases = []
     for case in ASSUMPTIONS:
@@ -83,4 +110,5 @@ def project(stage: Stage, cohort_t: int) -> Economics:
         ))
     return Economics(stage=stage, cohort_t=cohort_t, timely_before_kg=timely_before,
                      emergency_before_kg=emergency_before, logistics_before_rub=logistics_before,
-                     it_cost_rub=it_cost, budget_rub=budget, cases=cases)
+                     it_cost_rub=it_cost, budget_rub=budget, cases=cases,
+                     reference_cohort_t=200 if stage == "pilot" else 2_000, budget_items=items)

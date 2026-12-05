@@ -30,6 +30,13 @@ services:
 
   migrate:
     <<: *python
+    environment:
+      <<: *database-environment
+      ARCTICFLOW_GEFS_PATH: /app/processed/gefs-operating-v1.json
+      ARCTICFLOW_WATERWAY_PATH: /app/processed/waterway-evidence-v1.json
+    volumes:
+      - ./data/synthetic:/app/data:ro
+      - ./data/processed:/app/processed:ro
     command: ["sh", "-ec", "alembic upgrade head && python -m arcticflow.monitoring.seed"]
     depends_on:
       db:
@@ -40,11 +47,14 @@ services:
     environment:
       <<: *database-environment
       ARCTICFLOW_PILOT_ACTOR: ${ARCTICFLOW_PILOT_ACTOR:-local-dispatcher}
+      ARCTICFLOW_WATERWAY_PATH: /app/processed/waterway-evidence-v1.json
+      ARCTICFLOW_WATERWAY_OUTCOMES_PATH: /app/processed/waterway-outcomes-v1.json
+      ARCTICFLOW_GEFS_PATH: /app/processed/gefs-operating-v1.json
       ARCTICFLOW_HYDROMETEO_PATH: /app/processed/hydrometeo-v1.json
       ARCTICFLOW_PILOT_TOKEN_FILE: /var/lib/arcticflow/pilot/token
     volumes:
       - ./data/synthetic:/app/data:ro
-      - ./data/processed/hydrometeo-v1.json:/app/processed/hydrometeo-v1.json:ro
+      - ./data/processed:/app/processed:ro
       - pilot_credentials:/var/lib/arcticflow/pilot
     depends_on:
       migrate:
@@ -54,6 +64,14 @@ services:
       interval: 3s
       timeout: 3s
       retries: 15
+
+  worker:
+    <<: *python
+    command: ["python", "-m", "arcticflow.monitoring.planning_worker"]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
   frontend:
     build: ./apps/web

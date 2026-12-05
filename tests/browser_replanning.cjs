@@ -1,0 +1,219 @@
+const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
+const { chromium } = require("playwright");
+const example = require("../data/fixtures/yana-carrier-104.json");
+const receipt = example.first_receipt;
+const rubles = new Intl.NumberFormat("ru-RU");
+const project = process.env.COMPOSE_PROJECT_NAME;
+assert.ok(project && project !== "arcticflow", "Укажите отдельный проект Compose с чистой БД");
+const address = execFileSync("docker", ["compose", "-p", project, "port", "frontend", "80"], {encoding:"utf8"}).trim();
+const base = "http://" + address;
+const token = execFileSync("docker", ["compose", "-p", project, "exec", "-T", "backend", "cat", "/var/lib/arcticflow/pilot/token"], {encoding:"utf8"}).trim();
+const responseFor = (page, suffix) => page.waitForResponse(response => new URL(response.url()).pathname.endsWith(suffix) && response.request().method() === "POST");
+async function finishRequest(response, step) {
+  const result = await response;
+  assert.ok(result.ok(), step + " HTTP " + result.status() + " " + await result.text());
+  return result.json();
+}
+async function auth(page) {
+  if (!await page.getByLabel("Ключ локального пилота").count()) return;
+  await page.getByLabel("Ключ локального пилота").fill(token);
+  await page.getByRole("button", {name: "Открыть журнал"}).click();
+}
+async function accept(page, acceptance, receipt, document) {
+  await acceptance.getByLabel("Принято, кг").fill(String(receipt.accepted_kg));
+  await acceptance.getByLabel("Время приёмки, UTC").fill(receipt.occurred_at.slice(0, 16));
+  await acceptance.getByLabel("Опубликовано, UTC").fill(receipt.published_at.slice(0, 16));
+  await acceptance.getByLabel("Доступно с, UTC").fill(receipt.known_at.slice(0, 16));
+  await acceptance.getByLabel("Источник или номер акта").fill(document);
+  const actReq = responseFor(page, "/carrier/execution-events");
+  await acceptance.getByRole("button", {name:"Записать приёмку"}).click();
+  const act = await finishRequest(actReq, document);
+  for (const field of ["lot_id", "accepted_kg", "occurred_at", "published_at", "known_at"]) {
+    assert.equal(act[field], receipt[field], "Зарегистрированный акт: " + field);
+  }
+  assert.equal(act.source_ref, document);
+}
+async function closeEnough(page, accepted, remaining) {
+  const fact = page.getByRole("region", {name:"Исполнение партии"}).locator("dl");
+  await fact.locator("> div").filter({has:page.getByText("Принято", {exact:true})})
+    .getByText(accepted + " т", {exact:true}).waitFor();
+  assert.match(await fact.innerText(), new RegExp("Принято\\s+"+accepted+" т\\s+Осталось\\s+"+remaining+" т"));
+}
+(async () => {
+  const browser = await chromium.launch({channel: process.env.CHROMIUM_CHANNEL, headless: true});
+  try {
+    const context = await browser.newContext({viewport:{width:1440,height:1000}, serviceWorkers:"block"});
+    await context.route(url => url.origin !== base, route => route.abort());
+    const page = await context.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(base + "/?" + new URLSearchParams({scenario: example.scenario_id, as_of: example.as_of}));
+    await page.getByRole("button",{name:"Перепланировать общий рейс"}).click();
+    assert.match(await page.locator(".carrier-replan-territory").innerText(), /Яна.*Усть-Куйга/);
+    const execution = page.getByRole("region", {name:"Исполнение партии"});
+    const selectedLot = execution.getByRole("combobox", {name:"Партия"});
+    await selectedLot.selectOption("yana-municipal-equipment-lot-v1");
+    await page.getByRole("button",{name:"Лента и первый сигнал"}).click();
+    await page.getByRole("heading",{name:"Лента 17–24 сентября"}).waitFor();
+    const days = page.locator(".diagnostics-days");
+    assert.equal(await days.locator("> li").count(), 8);
+    assert.equal(await days.locator('> li').filter({hasText:"Первый сигнал риска"}).locator("button time").getAttribute("datetime"), "2026-09-21T00:00:00Z");
+    assert.ok(await days.locator('time[datetime="2026-09-22T00:00:00Z"]').count() >= 2);
+    assert.equal(await selectedLot.inputValue(), "yana-municipal-equipment-lot-v1");
+    assert.equal(new URL(page.url()).searchParams.get("scenario"), example.scenario_id);
+    await page.getByRole("button",{name:"Перейти к перепланированию"}).click();
+    await auth(page);
+    await page.getByText("Добавить учебный промер",{exact:true}).click();
+    const eventReq = responseFor(page, "/carrier/events");
+    const jobReq = responseFor(page, "/carrier/jobs");
+    await page.getByRole("button",{name:"Записать промер и рассчитать"}).click();
+    const sounding = await finishRequest(eventReq, "Промер");
+    const job = await finishRequest(jobReq, "Очередь Яны");
+    assert.equal(sounding.depth_cm, example.depth_cm);
+    assert.equal(sounding.known_at, example.as_of);
+    await page.getByRole("heading",{name:"Подтвердить вариант"}).waitFor();
+    const result = page.locator(".carrier-replan-results");
+    await result.getByText(rubles.format(example.plan.direct_cost_rub) + " ₽", {exact:true}).first().waitFor({state:"attached"});
+    await result.getByText(rubles.format(example.plan.total_cost_rub) + " ₽", {exact:true}).first().waitFor();
+    await result.getByText("Затраты и сравнение политик", {exact:true}).click();
+    assert.equal(await result.getByText(/вес 33,3+\s*%/).count(), 3);
+    await result.getByRole("heading", {name:"Цена при одинаковом объёме · 8 т"}).waitFor();
+    assert.equal(await result.getByText(/вес 100\s*%/).count(), 0);
+    await page.getByLabel("Причина решения").fill("Сохранить критическую партию");
+    const decisionReq = responseFor(page, "/carrier/decisions");
+    await page.getByRole("button",{name:"Подтвердить и забронировать"}).click();
+    const decision = await finishRequest(decisionReq, "Подтверждение Яны");
+    assert.equal(decision.as_of, example.as_of);
+    assert.equal(decision.snapshot_id, job.snapshot_id);
+    assert.equal(decision.planning_run_id, job.id);
+    assert.equal(decision.scenario_id, example.scenario_id);
+    assert.equal(decision.origin_class, example.origin_class);
+    for (const [field, expected] of Object.entries(example.plan)) {
+      assert.equal(decision.plan[field], expected, "Сохранённое решение: " + field);
+    }
+    assert.deepEqual([...new Set(decision.plan.scenario_costs.map(s => s.weather_release_id))], [example.weather_release_id]);
+    await page.getByRole("heading",{name:"Конечная приёмка"}).waitFor();
+    const acceptance = page.getByRole("region", {name:"Конечная приёмка"});
+    await acceptance.getByText("В сохранённом решении для выбранной партии нет назначенного объёма.").waitFor();
+    assert.equal(await acceptance.getByRole("button", {name:"Записать приёмку"}).count(), 0);
+    await selectedLot.selectOption(receipt.lot_id);
+    await accept(page, acceptance, receipt, "Браузерный прогон · акт № 1");
+    await closeEnough(page, receipt.accepted_kg / 1000, receipt.remaining_kg / 1000);
+    await page.getByRole("button",{name:"К обзору исполнения"}).click();
+    const soundingSummary = page.getByText(/^Учебный промер диспетчера · 104 см · доступен с/);
+    await soundingSummary.click();
+    await soundingSummary.locator("..").getByText(sounding.source_ref, {exact:true}).waitFor();
+    await closeEnough(page, receipt.accepted_kg / 1000, receipt.remaining_kg / 1000);
+    await page.getByRole("button",{name:"Открыть сохранённое решение"}).click();
+    await page.waitForURL(/decision_id=/);
+    const bookmarked = page.url();
+    await page.reload();
+    await page.getByText("Сохранить критическую партию", {exact:false}).first().waitFor();
+    await acceptance.getByText("Браузерный прогон · акт № 1", {exact:true}).waitFor();
+    await closeEnough(page, receipt.accepted_kg / 1000, receipt.remaining_kg / 1000);
+    assert.equal(new URL(bookmarked).searchParams.get("decision_id"), decision.id);
+    const secondReceipt = {
+      ...receipt, occurred_at: "2026-09-24T06:15:00Z", published_at: "2026-09-24T06:18:00Z", known_at: "2026-09-24T06:20:00Z",
+    };
+    await accept(page, acceptance, secondReceipt, "Браузерный прогон · акт № 2");
+    await closeEnough(page, 4, 4);
+    await page.getByRole("button",{name:"Вернуться к срезу решения"}).click();
+    await closeEnough(page, 0, (receipt.accepted_kg + receipt.remaining_kg) / 1000);
+    await page.getByRole("button",{name:"Лента и первый сигнал"}).click();
+    await soundingSummary.waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("lot"), receipt.lot_id);
+    await page.getByRole("navigation", {name:"Основная навигация"}).getByRole("button",{name:"Ещё", exact:true}).click();
+    const readHistory = page.waitForResponse(response => new URL(response.url()).pathname.endsWith("/evaluation"));
+    await page.getByRole("button",{name:"Исторический исход",exact:true}).click();
+    const historical = await readHistory;
+    assert.equal(new URL(historical.url()).searchParams.get("snapshot_id"), decision.snapshot_id);
+    const outcomes = await historical.json();
+    assert.equal(outcomes.snapshot_id, decision.snapshot_id);
+    const lateDepth = outcomes.hydro_validation.find(row => row.target_date === "2026-09-25");
+    assert.equal(lateDepth.actual_depth_cm, 105);
+    assert.ok(Date.parse(lateDepth.actual_available_at) > Date.parse(example.as_of));
+    await page.getByRole("region",{name:"Проверка прогноза по горизонтам"}).getByRole("row")
+      .filter({has:page.locator('time[datetime="2026-09-25"]')}).getByRole("cell", {name:/^105/}).waitFor();
+    const aviation = page.getByRole("region",{name:"Исторический исход"}).locator(".evidence-item", {
+      hasText:"Овощи доставлены двумя рейсами из Якутска",
+    });
+    await aviation.getByText("11 · т", {exact:true}).waitFor();
+    await page.getByRole("region",{name:"Сводки после среза"}).getByText(rubles.format(148860) + " т",{exact:true}).waitFor();
+    await closeEnough(page, 0, (receipt.accepted_kg + receipt.remaining_kg) / 1000);
+    const joint = page.getByRole("region", {name:"Сохранённое сравнение общего рейса"});
+    const baseline = joint.getByRole("heading", {name:"Продолжение утверждённых назначений"}).locator("..");
+    await baseline.getByText("4 т", {exact:true}).waitFor();
+    const chosen = joint.getByRole("heading", {name:"Выбранный план"}).locator("..");
+    await chosen.getByText("8 т", {exact:true}).waitFor();
+    await chosen.getByText(rubles.format(example.plan.direct_cost_rub) + " ₽", {exact:true}).waitFor();
+    await chosen.getByText(rubles.format(example.plan.total_cost_rub) + " ₽", {exact:true}).waitFor();
+    await chosen.getByText("Нет данных", {exact:true}).waitFor();
+    await page.getByText("Расчёт рейсов одной партии · Продовольствие", {exact:true}).waitFor();
+
+    const snapshotOnly = new URL(page.url());
+    snapshotOnly.searchParams.delete("run_id");
+    snapshotOnly.searchParams.delete("decision_id");
+    const apiWrites = [];
+    function recordWrite(request) {
+      if (request.method() === "POST") apiWrites.push(new URL(request.url()).pathname);
+    }
+    page.on("request", recordWrite);
+    const readStored = page.waitForResponse(response => new URL(response.url()).pathname.endsWith(`/snapshots/${decision.snapshot_id}/planning-run`));
+    await page.goto(snapshotOnly.href);
+    const savedReplay = await readStored;
+    assert.equal(savedReplay.request().method(), "GET");
+    assert.equal((await savedReplay.json()).run.id, decision.planning_run_id);
+    await chosen.getByText(rubles.format(example.plan.total_cost_rub) + " ₽", {exact:true}).waitFor();
+    assert.deepEqual(apiWrites, []);
+    page.off("request", recordWrite);
+    const expenseUrl = `/api/v1/carrier/decisions/${decision.id}/confirmed-costs`;
+    const invoice = {
+      document_id: "test-carrier:invoice-01", amount_rub: 176000, source_ref: "Тестовый реестр платежей",
+      paid_at: "2026-09-26T01:00:00Z", known_at: "2026-09-27T00:00:00Z",
+    };
+    await page.route(url => url.pathname === expenseUrl, route => {
+      const url = new URL(route.request().url());
+      assert.equal(url.searchParams.get("outcome_revision"), outcomes.outcome_revision);
+      return route.fulfill({ json: {
+        decision_id: decision.id, outcome_revision: outcomes.outcome_revision, confirmed_cost_rub: invoice.amount_rub,
+        documents: [invoice],
+      }});
+    });
+    snapshotOnly.searchParams.set("outcome_revision", outcomes.outcome_revision);
+    await page.goto(snapshotOnly.href);
+    await chosen.getByText(rubles.format(invoice.amount_rub) + " ₽", {exact:true}).waitFor();
+    await chosen.getByText(rubles.format(example.plan.total_cost_rub) + " ₽", {exact:true}).waitFor();
+    await joint.getByText("Документы об оплате", {exact:true}).click();
+    await joint.getByText(invoice.document_id, {exact:true}).waitFor();
+    await joint.getByText(invoice.source_ref, {exact:true}).waitFor();
+    await joint.locator(`time[datetime="${invoice.known_at}"]`).waitFor();
+    console.log("Яна: 104 см · 169 000 / 589 000 ₽ · 2 т / 6 т на расчёте и обзоре · reload решения с актом");
+    const mobile = await browser.newContext({viewport:{width:390,height:844}, isMobile:true, deviceScaleFactor:1, serviceWorkers:"block"});
+    await mobile.route(url => url.origin !== base, route => route.abort());
+    const viewport = await mobile.newPage();
+    await viewport.goto(base + "/?scenario=demo-indigirka-coal-v1");
+    await viewport.getByRole("button",{name:"Перепланировать общий рейс"}).click();
+    assert.match(await viewport.locator(".carrier-replan-territory").innerText(), /Индигирка.*Белая Гора/);
+    await viewport.getByRole("button",{name:"Лента и первый сигнал"}).click();
+    await viewport.getByRole("heading",{name:"Лента 17–24 сентября"}).waitFor();
+    await viewport.getByRole("button",{name:"Перейти к перепланированию"}).click();
+    await auth(viewport);
+    const indJob = responseFor(viewport, "/carrier/jobs");
+    await viewport.getByRole("button",{name:"Рассчитать по доступным данным"}).click();
+    const queued = await finishRequest(indJob, "Очередь Индигирки");
+    assert.ok(queued.id);
+    await viewport.getByRole("heading",{name:"Результат перепланирования"}).waitFor();
+    await viewport.getByText("Источники и ограничения по участкам", {exact:true}).click();
+    await viewport.getByText("Нет промера, покрывающего весь интервал перехода", {exact:true}).first().waitFor();
+    const indUrl = new URL(viewport.url());
+    assert.equal(indUrl.searchParams.get("snapshot_id"), queued.snapshot_id);
+    assert.equal(indUrl.searchParams.get("run_id"), queued.id);
+    assert.equal(indUrl.searchParams.get("scenario"), "demo-indigirka-coal-v1");
+    const bodyWidth = await viewport.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    assert.ok(bodyWidth[0] <= bodyWidth[1], "На мобильном горизонтальная прокрутка " + bodyWidth);
+    console.log("Индигирка: контекст в URL и интерфейсе · диагностика · расчёт worker · источники на 390 px");
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

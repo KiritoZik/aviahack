@@ -68,6 +68,20 @@
 .carrier-replan-card h2 { font-size: clamp(18px, 2.2vw, 23px); }
 .carrier-replan-policy { width: min(100%, 248px); }
 .carrier-replan-status { color: var(--muted); font-size: 13px; }
+.lot-execution { padding: clamp(14px, 2vw, 22px); }
+.lot-execution-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.lot-execution-head h2 { font-size: 18px; }
+.lot-execution-head .carrier-replan-field { max-width: 100%; }
+.lot-execution-head select { max-width: 100%; }
+.lot-execution-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; margin-top: 10px; }
+.lot-execution-totals dt { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.lot-execution-totals dd { font-variant-numeric: tabular-nums; font-size: clamp(18px, 2vw, 25px); font-weight: 650; }
+.carrier-replan-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.carrier-replan-links > * { min-width: 0; }
+.carrier-replan-identifiers code { overflow-wrap: anywhere; }
+.carrier-replan-scroll { overflow-x: auto; }
+.carrier-replan-scroll table { min-width: 28rem; }
+#carrier-acceptance { scroll-margin-top: 85px; }
 .carrier-replan-switch { display: flex; flex-wrap: wrap; gap: 4px; }
 .carrier-replan-switch button {
   padding: 6px 10px;

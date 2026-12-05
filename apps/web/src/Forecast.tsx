@@ -11,8 +11,9 @@ export function SourceLink({ source, label = "Открыть источник" }
 
 export function EvidenceDetails({ item }: { item: Evidence }) {
   return <article className="evidence-item">
-    <div><span className={`badge ${item.kind === "forecast" ? "blue" : "neutral"}`}>{evidenceLabel[item.kind]}</span><h3>{item.measure}</h3></div>
-    <p>{item.value}{item.unit !== "категория" ? ` · ${item.unit}` : ""}</p>
+    <div><span className={`badge ${item.kind === "forecast" ? "blue" : "neutral"}`}>{evidenceLabel[item.kind]}</span><h3>{item.measure === "dispatcher_sounding_depth" ? "Глубина по промеру диспетчера" : item.measure}</h3></div>
+    <p>{item.measure === "dispatcher_sounding_depth" ? `${number.format(Number(item.value))} см`
+      : `${item.value}${item.unit !== "категория" ? ` · ${item.unit}` : ""}`}</p>
     {item.quality && <p className="muted">{item.quality}</p>}
     <dl className="evidence-meta">
       <div><dt>Участок</dt><dd>{item.segment}</dd></div>
@@ -22,6 +23,16 @@ export function EvidenceDetails({ item }: { item: Evidence }) {
     </dl>
     <SourceLink source={item.source_ref}/>
   </article>;
+}
+
+export function DispatcherSounding({ items }: { items: Evidence[] }) {
+  const sounding = items.filter(item => item.kind === "observation" && item.measure === "dispatcher_sounding_depth")
+    .sort((a, b) => Date.parse(b.known_at) - Date.parse(a.known_at))[0];
+  if (!sounding) return null;
+  return <details className="panel lot-execution">
+    <summary>Учебный промер диспетчера · <strong>{number.format(Number(sounding.value))} см</strong> · доступен с <time dateTime={sounding.known_at}>{stamp(sounding.known_at)}</time></summary>
+    <EvidenceDetails item={sounding}/>
+  </details>;
 }
 
 export function RiskEvidence({ items, sources }: { items: Evidence[]; sources: string[] }) {

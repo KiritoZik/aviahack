@@ -1,0 +1,47 @@
+{
+  "schema": "waterway-outcomes-v1",
+  "records": [
+    {
+      "source_url": "https://www.albvvp.ru/press-center/news/novosti-organizatsii/itogi-arkticheskoy-navigatsii-2026-goda-zakrytie-sudokhodnoy-obstanovki-na-rekakh-yana-i-indigirka/",
+      "release_id": "albvvp-20261019",
+      "issued_at": "2026-10-19T00:00:00Z",
+      "document_date": "2026-10-19",
+      "validity": {
+        "start": "2026-09-24T14:00:00Z",
+        "end": "2026-09-30T14:00:00Z"
+      },
+      "known_at": "2026-10-20T00:00:00Z",
+      "availability_basis": "Дата публикации видна на странице. Доступность принята с 00:00 UTC следующих суток.",
+      "license": "Явная открытая лицензия на страницу не обнаружена. Исходная страница хранится локально. Производная содержит фактические поля с атрибуцией.",
+      "sha256": "sha256:6bdffed0c441dae23de74268a372d02e9ebc03b9aa32795d2b091dd63de1fcdb",
+      "kind": "historical_outcome",
+      "basin": "yana",
+      "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+      "measure": "draft_restriction",
+      "value": null,
+      "unit": "см",
+      "restriction": "Октябрьская сводка. Численный предел осадки не указан."
+    },
+    {
+      "source_url": "https://www.albvvp.ru/press-center/news/novosti-organizatsii/itogi-arkticheskoy-navigatsii-2026-goda-zakrytie-sudokhodnoy-obstanovki-na-rekakh-yana-i-indigirka/",
+      "release_id": "albvvp-20261019",
+      "issued_at": "2026-10-19T00:00:00Z",
+      "document_date": "2026-10-19",
+      "validity": {
+        "start": "2026-09-24T14:00:00Z",
+        "end": "2026-09-30T14:00:00Z"
+      },
+      "known_at": "2026-10-20T00:00:00Z",
+      "availability_basis": "Дата публикации видна на странице. Доступность принята с 00:00 UTC следующих суток.",
+      "license": "Явная открытая лицензия на страницу не обнаружена. Исходная страница хранится локально. Производная содержит фактические поля с атрибуцией.",
+      "sha256": "sha256:6bdffed0c441dae23de74268a372d02e9ebc03b9aa32795d2b091dd63de1fcdb",
+      "kind": "historical_outcome",
+      "basin": "indigirka",
+      "segment": "Белая Гора — Чокурдах",
+      "measure": "draft_restriction",
+      "value": null,
+      "unit": "см",
+      "restriction": "Октябрьская сводка. Численный предел осадки не указан."
+    }
+  ]
+}

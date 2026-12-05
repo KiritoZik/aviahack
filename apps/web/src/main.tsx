@@ -1,18 +1,21 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { demoId, fetchEvaluation, fetchSnapshot, listScenarios } from "./api";
 import type { Evaluation, PublishedFact, Scenario, Snapshot, Totals } from "./contracts";
 import { Recommendations } from "./Recommendations";
 import { StationForecast } from "./StationForecast";
-import { EvidenceDetails, RiskEvidence } from "./Forecast";
+import { DispatcherSounding, EvidenceDetails, RiskEvidence, SourceLink } from "./Forecast";
 import { CarrierReplan } from "./CarrierReplan";
+import { decisionUrl, readCarrierLink, type CarrierLink } from "./carrier-api";
 import { DispatchBoard } from "./DispatchBoard";
+import { LotExecution, selectedLotState } from "./LotExecution";
 import { Diagnostics } from "./Diagnostics";
 import { DecisionLog } from "./DecisionLog";
 import { HydroMeteo } from "./HydroMeteo";
 import { HydroValidation } from "./HydroValidation";
 import { PilotEconomics } from "./PilotEconomics";
 import { HydroReview } from "./HydroReview";
+import { JointHistory } from "./JointHistory";
 import { Icon, type IconName } from "./icons";
 import { date, nodeLabel, number, riskStatus, rub, stamp, strategyLabel, time, tonnes, yanaId, scenarioContext } from "./presentation";
 import { RouteMap } from "./RouteMap";
@@ -104,16 +107,17 @@ function Metrics({ totals }: { totals: Totals }) {
   </section>;
 }
 
-function PublishedFacts({ facts }: { facts: PublishedFact[] }) {
+function PublishedFacts({ facts, title = "Опубликованные сведения" }: { facts: PublishedFact[]; title?: string }) {
+  const titleId = useId();
   const groups = new Map<string, PublishedFact[]>();
   for (const fact of facts) {
     const group = groups.get(fact.scope) ?? [];
     group.push(fact);
     groups.set(fact.scope, group);
   }
-  return <section className="panel published-panel" aria-labelledby="published-title">
+  return <section className="panel published-panel" aria-labelledby={titleId}>
     <div className="panel-header">
-      <div className="panel-title"><span className="heading-icon blue"><Icon name="document"/></span><h2 id="published-title">Опубликованные сведения</h2></div>
+      <div className="panel-title"><span className="heading-icon blue"><Icon name="document"/></span><h2 id={titleId}>{title}</h2></div>
     </div>
     <div className="panel-body">
       {facts.length === 0 ? <p className="muted">К срезу сведений нет.</p> : [...groups].map(([scope, rows]) => {
@@ -213,13 +217,19 @@ function Operations({ snapshot }: { snapshot: Snapshot }) {
     <div className="panel-header"><div className="panel-title"><span className="heading-icon blue"><Icon name="document"/></span><h2 id="operations-title">Акты по поставке</h2></div></div>
     <div className="panel-body">
       {receipts.length > 0 ? <ol className="receipts">{receipts.slice().sort((a, b) => Date.parse(b.occurred_at) - Date.parse(a.occurred_at)).map(receipt => <li key={`${receipt.act_id}-${receipt.lot}-${receipt.kind}`}>
-        <span className={`heading-icon ${receipt.kind === "final" ? "green" : "blue"}`}><Icon name={receipt.kind === "final" ? "check" : "route"} size={17}/></span><div><strong>{receipt.kind === "final" ? "Принято получателем" : "Передано на перевалку"}</strong><span>{nodeLabel(receipt.node, snapshot.points)} · акт {receipt.act_id}</span><span>{stamp(receipt.occurred_at)} · известно с {stamp(receipt.known_at)}</span></div><strong>{tonnes(receipt.kg)}</strong>
+        <span className={`heading-icon ${receipt.kind === "final" ? "green" : "blue"}`}><Icon name={receipt.kind === "final" ? "check" : "route"} size={17}/></span><div><strong>{receipt.kind === "final" ? "Принято получателем" : "Передано на перевалку"}</strong><span>{nodeLabel(receipt.node, snapshot.points)} · {receipt.source_ref ? <SourceLink source={receipt.source_ref} label="Документ"/> : `акт ${receipt.act_id}`}</span><span>{stamp(receipt.occurred_at)} · известно с {stamp(receipt.known_at)}</span></div><strong>{tonnes(receipt.kg)}</strong>
       </li>)}</ol> : <p className="muted">Операции по выбранной точке и грузу отсутствуют.</p>}
     </div>
   </section>;
 }
 
-function History({ snapshot, query }: { snapshot: Snapshot; query: string }) {
+function outcomeUrl(revision: string) {
+  const url = new URL(location.href);
+  url.searchParams.set("outcome_revision", revision);
+  return url.search;
+}
+
+function History({ snapshot, query, carrierLink }: { snapshot: Snapshot; query: string; carrierLink?: CarrierLink }) {
   const [result, setResult] = useState<Evaluation>();
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -233,18 +243,26 @@ function History({ snapshot, query }: { snapshot: Snapshot; query: string }) {
     });
     return () => controller.abort();
   }, [query, retry, snapshot.scenario_id, snapshot.revision]);
-  return <section className="panel history-panel" id="history" aria-labelledby="history-title">
+  return <><section className="panel history-panel" id="history" aria-labelledby="history-title">
     <div className="panel-header"><div className="panel-title"><span className="heading-icon blue"><Icon name="history"/></span><h2 id="history-title" tabIndex={-1}>Исторический исход</h2></div>
     </div>
     <div className="panel-body">
+      {carrierLink && <JointHistory key={`${carrierLink.snapshotId}/${carrierLink.runId ?? ""}/${carrierLink.decisionId ?? ""}`} link={carrierLink} outcomeRevision={result?.outcome_revision ?? undefined}/>}
       {failed ? <p role="alert" className="inline-error">Не удалось загрузить исход. <button type="button" className="small-button" onClick={() => setRetry(value => value + 1)}>Повторить</button></p> : result ? <>
         <HydroValidation rows={result.hydro_validation ?? []}/>
         {Boolean(result.hydro_checks?.length) && <HydroReview checks={result.hydro_checks ?? []}/>}
-        <div className="history-results">
+        <details className="detail history-basis" open={!carrierLink}>
+          <summary>Расчёт рейсов одной партии · {snapshot.cargos[snapshot.cargo] ?? snapshot.cargo}</summary>
+          <div className="history-results">
           <div><h3>Без корректировки · модель</h3><strong>{tonnes(result.baseline_kg)}</strong><p>Ожидаемая приёмка к сроку</p></div>
           <div><h3>С корректировкой · модель</h3>{result.alternatives.length > 0 ? <dl className="short-data">{result.alternatives.map(strategy => <div key={strategy.strategy}><dt>{strategyLabel[strategy.strategy]}</dt><dd>{tonnes(strategy.deadline_kg)} · {rub(strategy.total_cost_rub)}</dd></div>)}</dl> : <p>Сопоставимых вариантов нет.</p>}</div>
-        </div>
-        <details className="detail history-basis"><summary>Как сравниваются исходы</summary><p className="muted">{result.comparison_basis}</p></details>
+          </div>
+        </details>
+        <details className="detail history-basis"><summary>Как сравниваются исходы</summary>
+          <p className="muted">{result.comparison_basis}</p>
+          {result.outcome_revision && <p className="carrier-replan-identifiers">Ревизия исходов <code>{result.outcome_revision}</code>{" "}
+            <a className="small-button" href={outcomeUrl(result.outcome_revision)}>Открыть этот выпуск исходов</a></p>}
+        </details>
         {(result.observed?.length ?? 0) > 0 && <>
           <h3 className="subheading">Исторические публикации, известные к срезу</h3>
           {result.observed?.map((item, index) => <EvidenceDetails key={`${item.source_ref}-${index}`} item={item}/>)}
@@ -253,7 +271,10 @@ function History({ snapshot, query }: { snapshot: Snapshot; query: string }) {
         {result.later.length > 0 ? result.later.map((item, index) => <EvidenceDetails key={`${item.source_ref}-${index}`} item={item}/>) : <p className="muted">Поздние публикации по сценарию отсутствуют.</p>}
       </> : <p role="status" className="muted">Загрузка исторического исхода…</p>}
     </div>
-  </section>;
+  </section>
+  {Boolean(result?.published_facts?.length) && <PublishedFacts facts={result?.published_facts ?? []} title="Сводки, известные к срезу"/>}
+  {Boolean(result?.later_published_facts?.length) && <PublishedFacts facts={result?.later_published_facts ?? []} title="Сводки после среза"/>}
+  </>;
 }
 
 function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: Scenario[]; onScenario: (id: string) => void }) {
@@ -270,6 +291,9 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const [cutoffError, setCutoffError] = useState(invalidCutoffLink ? "Срез в ссылке указан неверно. Выберите дату и время UTC." : "");
   const [point, setPoint] = useState(matchedUrl && entryUrl.get("point") || scenario.default_point || context?.point || "");
   const [cargo, setCargo] = useState(matchedUrl && entryUrl.get("cargo") || scenario.default_cargo || context?.cargo || "");
+  const [lot, setLot] = useState(() => matchedUrl ? entryUrl.get("lot") ?? undefined : undefined);
+  const [carrierLink, setCarrierLink] = useState(() => matchedUrl ? readCarrierLink(entryUrl) : undefined);
+  const [outcomeRevision, setOutcomeRevision] = useState(() => matchedUrl ? entryUrl.get("outcome_revision") : null);
   const [view, setView] = useState<{ query: string; data: Snapshot }>();
   const [failed, setFailed] = useState<{ query: string; rejected: boolean }>();
   const [retry, setRetry] = useState(0);
@@ -287,8 +311,21 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     const browserQuery = new URLSearchParams(query);
     browserQuery.set("scenario", scenario.id);
     if (section !== "dispatch") browserQuery.set("section", section);
+    if (lot) browserQuery.set("lot", lot);
+    if (outcomeRevision) browserQuery.set("outcome_revision", outcomeRevision);
+    if (carrierLink) {
+      browserQuery.set("snapshot_id", carrierLink.snapshotId);
+      if (carrierLink.runId) browserQuery.set("run_id", carrierLink.runId);
+      if (carrierLink.decisionId) browserQuery.set("decision_id", carrierLink.decisionId);
+      if (carrierLink.live) browserQuery.set("live", "1");
+      if (carrierLink.previousDecision) {
+        browserQuery.set("previous_snapshot_id", carrierLink.previousDecision.snapshotId);
+        browserQuery.set("previous_run_id", carrierLink.previousDecision.runId);
+        browserQuery.set("previous_decision_id", carrierLink.previousDecision.decisionId);
+      }
+    }
     history.replaceState(null, "", `?${browserQuery}`);
-  }, [query, scenario.id, section]);
+  }, [carrierLink, lot, outcomeRevision, query, scenario.id, section]);
 
   useEffect(() => {
     function restoreView() {
@@ -304,6 +341,9 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       setCutoffError("");
       setPoint(url.get("point") || scenario.default_point || context?.point || "");
       setCargo(url.get("cargo") || scenario.default_cargo || context?.cargo || "");
+      setLot(url.get("lot") || undefined);
+      setCarrierLink(readCarrierLink(url));
+      setOutcomeRevision(url.get("outcome_revision"));
       settingsDialog.current?.close();
       sectionsDialog.current?.close();
       setNavigationTarget({ section: navigation.find(item => item.id === url.get("section"))?.id ?? "dispatch", focus: true });
@@ -312,20 +352,25 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     return () => window.removeEventListener("popstate", restoreView);
   }, [scenario, context]);
 
+  const monitoringQuery = new URLSearchParams(query);
+  if (carrierLink && !carrierLink.live) monitoringQuery.set("snapshot_id", carrierLink.snapshotId);
+  const snapshotQuery = monitoringQuery.toString();
+  const historyQuery = new URLSearchParams(snapshotQuery);
+  if (outcomeRevision) historyQuery.set("outcome_revision", outcomeRevision);
   useEffect(() => {
     if (!asOf || !point || !cargo) return;
     const controller = new AbortController();
     setFailed(undefined);
-    fetchSnapshot(scenario.id, query, controller.signal).then(data => {
-      if (!controller.signal.aborted) setView({ query, data });
+    fetchSnapshot(scenario.id, snapshotQuery, controller.signal).then(data => {
+      if (!controller.signal.aborted) setView({ query: snapshotQuery, data });
     }).catch((error: unknown) => {
-      if (!controller.signal.aborted) setFailed({ query, rejected: error instanceof Error && error.message === "HTTP 422" });
+      if (!controller.signal.aborted) setFailed({ query: snapshotQuery, rejected: error instanceof Error && error.message === "HTTP 422" });
     });
     return () => controller.abort();
-  }, [scenario.id, query, asOf, point, cargo, retry]);
+  }, [scenario.id, snapshotQuery, asOf, point, cargo, retry]);
 
-  const active = view?.query === query ? view.data : null;
-  const snapshotError = failed?.query === query ? failed : undefined;
+  const active = view?.query === snapshotQuery ? view.data : null;
+  const snapshotError = failed?.query === snapshotQuery ? failed : undefined;
   const points = view?.data.points ?? { [point]: context?.pointLabel ?? point };
   const cargos = view?.data.cargos ?? { [cargo]: context?.cargoLabel ?? cargo };
   const pointOptions = Object.entries(points);
@@ -333,6 +378,9 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const basin = context?.basin ?? scenario.label;
   const selectedPath = preview?.query === query ? preview.path : undefined;
   const alternate = active?.risk?.options.find(option => option.id === selectedPath);
+  const focusedLot = active ? selectedLotState(active, lot) : undefined;
+  const diagnosticScope = focusedLot && focusedLot.lot_id !== active?.risk?.lot && active?.risk
+    ? active.cargos[cargo] ?? cargo : undefined;
 
   useLayoutEffect(() => {
     if (!navigationTarget.focus) return;
@@ -367,12 +415,18 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     go("risk", true);
   }
 
+  function showCutoff(value: string) {
+    setDate(value);
+    setCustom(!scenario.reference_cutoffs.includes(value));
+    setCutoffDraft(cutoffInput(value));
+  }
+
   function chooseCutoff(value: string) {
     setCutoffError("");
     setCustom(value === customCutoff);
     if (value !== customCutoff) {
-      setDate(value);
-      setCutoffDraft(cutoffInput(value));
+      if (Date.parse(value) !== Date.parse(asOf)) setCarrierLink(current => current?.decisionId || current?.previousDecision ? { ...current, live: true } : undefined);
+      showCutoff(value);
     }
   }
 
@@ -387,8 +441,12 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       {scenario.reference_cutoffs.map(value => <option key={value} value={value}>{cutoffDate.format(new Date(value))} · {time(value)}</option>)}
       <option value={customCutoff}>Своё время</option>
     </Field>
-    {pointOptions.length > 1 && <Field label="Пункт приёмки" icon="pin" value={point} onChange={setPoint}>{pointOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</Field>}
-    {cargoOptions.length > 1 && <Field label="Груз" icon="box" value={cargo} onChange={setCargo}>{cargoOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</Field>}
+    {pointOptions.length > 1 && <Field label="Пункт приёмки" icon="pin" value={point} onChange={id => {
+      setPoint(id); setLot(undefined); setCarrierLink(undefined); setOutcomeRevision(null);
+    }}>{pointOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</Field>}
+    {cargoOptions.length > 1 && <Field label="Груз" icon="box" value={cargo} onChange={id => {
+      setCargo(id); setLot(undefined); setCarrierLink(undefined); setOutcomeRevision(null);
+    }}>{cargoOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</Field>}
     {custom && <form className="cutoff-form" noValidate onSubmit={event => {
       event.preventDefault();
       const value = parseCutoff(`${cutoffDraft}Z`);
@@ -397,7 +455,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
         return;
       }
       setCutoffError("");
-      if (cutoffInput(value) !== cutoffInput(asOf)) setDate(value);
+      chooseCutoff(value);
     }}>
       <label className="field" htmlFor="custom-cutoff">Дата и время среза, UTC</label>
       <div className="cutoff-controls">
@@ -413,7 +471,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const snapshotState = <section className="panel load-panel" aria-busy={!snapshotError && Boolean(asOf && point && cargo)}>
     {!asOf || !point || !cargo ? <p role="status">Для сценария не заданы параметры среза.</p> : snapshotError?.rejected ? <p role="alert">Срез или выбранные фильтры недоступны на это время.</p> : snapshotError ? <><p role="alert">Снимок недоступен.</p><button type="button" className="button primary" onClick={() => setRetry(value => value + 1)}>Повторить</button></> : <p role="status">Загрузка снимка…</p>}
   </section>;
-  const scoped = section !== "carrier" && section !== "economics";
+  const scoped = section !== "economics";
   const currentItem = navigation.find(item => item.id === section)!;
   const moreActive = !primaryNav.some(item => item.id === section);
   return <>
@@ -451,16 +509,47 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     </dialog>
     {section === "dispatch" ? <main className="dispatch-page" id="main-content" tabIndex={-1}>
       <div id="dispatch">{active
-        ? <DispatchBoard key={active.snapshot_id} snapshot={active} basin={basin} onReplan={() => go("carrier")} onShowReserve={() => go("recommendations")}/>
+        ? <>
+          <DispatchBoard key={active.snapshot_id} snapshot={active} basin={basin} lot={lot} onLot={setLot} hasDecision={Boolean(carrierLink?.decisionId)} onReplan={() => go("carrier")} onShowReserve={() => go("recommendations")}/>
+          {!carrierLink?.decisionId && carrierLink?.previousDecision && <a className="small-button" href={decisionUrl(carrierLink.previousDecision, scenario.id, asOf, point, cargo, lot)}>Открыть предыдущее решение и акты</a>}
+        </>
         : <div className="dispatch-loading"><h1 tabIndex={-1}>Обзор поставки</h1>{snapshotState}</div>}
       </div>
     </main> : <main className="desk shell-desk" id="main-content" tabIndex={-1}>
-      {scoped && <header className="page-head" id="plan">
+      {scoped && section !== "carrier" && <header className="page-head" id="plan">
         <p className="page-context"><Icon name="waves" size={16}/>{basin}<Icon name="right" size={13}/>План северного завоза</p>
         <div className="page-selection"><h1 tabIndex={-1}>{points[point] ?? point}</h1><span><Icon name="box" size={17}/>{cargos[cargo] ?? cargo}</span></div>
       </header>}
-      {section === "carrier" ? <div id="carrier" className="desk-content"><CarrierReplan/></div>
-        : section === "diagnostics" ? <div className="desk-content"><Diagnostics scenarioId={scenario.id} query={query} revision={active?.revision}/></div>
+      {section === "carrier" ? <div id="carrier" className="desk-content"><CarrierReplan
+        scenarioId={scenario.id}
+        basin={basin}
+        point={point}
+        pointLabel={points[point] ?? point}
+        cargo={cargo}
+        asOf={asOf}
+        snapshot={active}
+        lot={lot}
+        link={carrierLink}
+        onLot={setLot}
+        onLink={setCarrierLink}
+        onCutoff={chooseCutoff}
+        onOverview={() => go("dispatch")}
+        onDiagnosis={() => go("diagnostics")}
+        onAcceptance={(knownAt, lotId) => {
+          if (Date.parse(knownAt) > Date.parse(asOf)) showCutoff(knownAt);
+          setLot(lotId);
+          setCarrierLink(current => current ? { ...current, live: true } : current);
+          setRetry(value => value + 1);
+        }}
+      /></div>
+        : section === "diagnostics" ? <div className="desk-content">
+          {active && <>
+            <LotExecution snapshot={active} selectedLot={lot} onLot={setLot}/>
+            <DispatcherSounding items={active.evidence}/>
+          </>}
+          <Diagnostics scenarioId={scenario.id} query={snapshotQuery} revision={active?.revision} originalCargo={diagnosticScope}
+            onCutoff={chooseCutoff} onReplan={() => go("carrier")}/>
+        </div>
         : section === "economics" ? <div className="desk-content"><PilotEconomics/></div>
         : active ? <div className="desk-content" key={query}>
         {overview && <>
@@ -484,15 +573,21 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
           <StationForecast snapshot={active} onShowRisk={active.risk ? showRiskBasis : undefined}/>
           <HydroMeteo snapshot={active}/>
         </>}
+        {(section === "recommendations" || section === "history") && <LotExecution snapshot={active} selectedLot={lot} onLot={setLot}/>}
         {section === "recommendations" && <><Recommendations snapshot={active} selectedPath={basinView ? undefined : selectedPath} onPreview={path => {
           setPreview({ query, path });
           setBasinView(false);
           go("route-map");
         }}/><DecisionLog key={active.snapshot_id} snapshot={active}/></>}
-        {section === "history" && <History key={active.snapshot_id} snapshot={active} query={query}/>}
+        {section === "history" && <>
+          {carrierLink?.decisionId ? <button className="small-button" type="button" onClick={() => go("carrier")}>Открыть решение и акты</button>
+            : carrierLink?.previousDecision && <a className="small-button" href={decisionUrl(carrierLink.previousDecision, scenario.id, asOf, point, cargo, lot)}>Открыть предыдущее решение и акты</a>}
+          <History key={active.snapshot_id} snapshot={active} query={historyQuery.toString()} carrierLink={carrierLink}/>
+        </>}
         <footer className="content-footer"><details><summary>О срезе</summary>
           <p>Версия плана <code>{active.totals.plan_version ?? "не указана"}</code></p>
-          <p>Идентификатор расчёта <code>{active.snapshot_id}</code></p>
+          <p>Идентификатор снимка <code>{active.snapshot_id}</code></p>
+          {carrierLink?.runId && <p>Связанный расчёт <code>{carrierLink.runId}</code></p>}
         </details></footer>
       </div> : snapshotState}
     </main>}

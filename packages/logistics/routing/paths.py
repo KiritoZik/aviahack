@@ -46,6 +46,19 @@ def resource_uses(path: Path, resources: dict[str, Resource]) -> dict[str, Resou
     return uses
 
 
+def booked_position_conflict(resource, use, bookings):
+    prior = max((b for b in bookings if b.end <= use.start and b.destination),
+                key=lambda b: b.end, default=None)
+    following = min((b for b in bookings if b.start >= use.end and b.origin),
+                    key=lambda b: b.start, default=None)
+
+    def can_reach(node, target):
+        return node == target or (node == resource.node and resource.approach_to == target and resource.approach_h > 0)
+
+    return (not can_reach(prior.destination if prior else resource.node, use.origin)
+            or (following is not None and not can_reach(use.destination, following.origin)))
+
+
 def assess(
     path: Path,
     shipment: Shipment,
@@ -116,10 +129,9 @@ def assess(
             else:
                 approach = leg.start - timedelta(hours=r.approach_h)
                 latest = min(latest, approach - timedelta(hours=path.mobilize_h))
-                if r.node != leg.origin and (
-                    r.approach_to != leg.origin or r.approach_h <= 0
-                ):
-                    rejected.append(f"{rid} · подход к месту рейса не задан")
+                if not any(b.destination or b.origin for b in r.bookings if b.shipment_id != shipment.id):
+                    if r.node != leg.origin and (r.approach_to != leg.origin or r.approach_h <= 0):
+                        rejected.append(f"{rid} · подход к месту рейса не задан")
             positions[rid] = (leg.destination, leg.end)
             if shipment.cargo not in r.cargoes:
                 rejected.append(f"{rid} · груз несовместим")
@@ -133,6 +145,8 @@ def assess(
             kg = min(kg, volume_limit, r.capacity_kg)
     for rid, use in resource_uses(path, resources).items():
         others = [b for b in resources[rid].bookings if b.shipment_id != shipment.id]
+        if any(b.destination or b.origin for b in others) and booked_position_conflict(resources[rid], use, others):
+            rejected.append(f"{rid} · подход к месту рейса не задан")
         if any(overlaps(use.start, use.end, b) for b in [*others, *protected.get(rid, [])]):
             rejected.append(f"{rid} · занят в интервале подхода или работы")
     if previous_end > shipment.deadline or node != shipment.point:

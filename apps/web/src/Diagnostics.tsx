@@ -25,6 +25,7 @@ interface DiagnosticReading {
 interface DiagnosticsData {
   current: DiagnosticReading;
   first_signal: DiagnosticReading | null;
+  manifest_known_at?: string | null;
   days: DiagnosticReading[];
   basin_summaries: {
     scope: string;
@@ -54,8 +55,10 @@ function Timing({ reading }: { reading: DiagnosticReading }) {
   </dl>;
 }
 
-function DiagnosticContent({ data }: { data: DiagnosticsData }) {
-  const { current, days, first_signal: signal, basin_summaries: basins } = data;
+function DiagnosticContent({ data, onCutoff }: { data: DiagnosticsData; onCutoff: (at: string) => void }) {
+  const { current, days, first_signal: signal, manifest_known_at: manifest, basin_summaries: basins } = data;
+  const readings = new Map(days.map(row => [row.at.slice(0, 10), row]));
+  const dates = Array.from({ length: 8 }, (_, index) => `2026-09-${17 + index}`);
   return <div className="diagnostics-stack">
     <div className="diagnostics-overview">
       <section className="diagnostics-block" aria-labelledby="diagnostics-first-title">
@@ -82,19 +85,27 @@ function DiagnosticContent({ data }: { data: DiagnosticsData }) {
       </section>
     </div>
 
-    {days.length > 0 && <section aria-labelledby="diagnostics-days-title">
-      <h3 id="diagnostics-days-title">Срезы по дням</h3>
-      <p className="diagnostics-subtitle">{current.deadline === null ? "Последние даты к срезу · начало суток, UTC" : "Начало суток, UTC"}</p>
+    <section aria-labelledby="diagnostics-days-title">
+      <h3 id="diagnostics-days-title">Лента 17–24 сентября</h3>
+      <p className="diagnostics-subtitle">Начало суток, UTC</p>
       <ol className="diagnostics-days">
-        {days.map(row => <li key={row.at}>
-          <time dateTime={row.at}>{shortDate(row.at)}</time>
-          {row.shortfall_kg === null && row.gap_kg === null ? <p className="muted">Нет данных</p> : <dl>
+        {dates.map(day => {
+          const row = readings.get(day);
+          const at = `${day}T00:00:00Z`;
+          const isCurrent = current.at.slice(0, 10) === day;
+          return <li key={day}>
+          <button type="button" className="small-button diagnostics-day-button" aria-current={isCurrent ? "date" : undefined} onClick={() => onCutoff(at)}>
+            <time dateTime={at}>{shortDate(at)}</time>
+          </button>
+          {signal?.at.slice(0, 10) === day && <p className="diagnostics-risk-value">Первый сигнал риска</p>}
+          {manifest?.slice(0, 10) === day && <p>Доступен учебный манифест · <time dateTime={manifest}>{stamp(manifest)}</time></p>}
+          {!row || row.shortfall_kg === null && row.gap_kg === null ? <p className="muted">{Date.parse(at) > Date.parse(current.at) ? "После среза" : "Нет данных"}</p> : <dl>
             <div><dt>Отставание</dt><dd>{mass(row.gap_kg)}</dd></div>
             <div><dt>Под риском</dt><dd className={(row.shortfall_kg ?? 0) > 0 ? "diagnostics-risk-value" : undefined}>{mass(row.shortfall_kg)}</dd></div>
           </dl>}
-        </li>)}
+        </li>; })}
       </ol>
-    </section>}
+    </section>
 
     {basins.length > 0 && <section aria-labelledby="diagnostics-basin-title">
       <h3 id="diagnostics-basin-title">Опубликованная сводка бассейна</h3>
@@ -114,7 +125,14 @@ function DiagnosticContent({ data }: { data: DiagnosticsData }) {
   </div>;
 }
 
-export function Diagnostics({ scenarioId, query, revision }: { scenarioId: string; query: string; revision?: string }) {
+export function Diagnostics({ scenarioId, query, revision, originalCargo, onCutoff, onReplan }: {
+  scenarioId: string;
+  query: string;
+  revision?: string;
+  originalCargo?: string;
+  onCutoff: (at: string) => void;
+  onReplan: () => void;
+}) {
   const params = new URLSearchParams(query);
   if (revision) params.set("revision", revision);
   const endpoint = `/api/v1/scenarios/${encodeURIComponent(scenarioId)}/diagnostics?${params}`;
@@ -138,7 +156,11 @@ export function Diagnostics({ scenarioId, query, revision }: { scenarioId: strin
   return <section className="panel diagnostics-panel" id="diagnostics" aria-labelledby="diagnostics-title">
     <div className="panel-header"><div className="panel-title"><span className="heading-icon blue"><Icon name="chart"/></span><h2 id="diagnostics-title" tabIndex={-1}>Диагностика по датам</h2></div></div>
     <div className="panel-body">
-      {response?.endpoint !== endpoint ? <p role="status" className="muted">Загрузка диагностики…</p> : response.data ? <DiagnosticContent data={response.data}/> :
+      {response?.endpoint !== endpoint ? <p role="status" className="muted">Загрузка диагностики…</p> : response.data ? <>
+        {originalCargo && <p className="diagnostics-subtitle">Лента и прогноз исходной поставки · {originalCargo}</p>}
+        <DiagnosticContent data={response.data} onCutoff={onCutoff}/>
+        <button type="button" className="button primary diagnostics-replan" onClick={onReplan}>Перейти к перепланированию<Icon name="right" size={16}/></button>
+      </> :
         <p role="alert" className="inline-error">Диагностика недоступна. <button className="small-button" type="button" onClick={() => setRetry(value => value + 1)}>Повторить</button></p>}
     </div>
   </section>;

@@ -3,16 +3,17 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
-from contracts.decision import UTC, Bundle, Period, Receipt, Record
+from contracts.decision import UTC, Bundle, PaidExpense, Period, Receipt, Record
 from contracts.event_replan import EventPlan, EventReplanInput, EventReplanResult, ReachDepthEvent
 from logistics.routing.event_replan import solve_event_replan
-from logistics.routing.event_replan_fixture import YANA_CORRIDOR, YANA_SHORTFALL_RATES, YANA_UNIT_KG, prepare_yana_case
+from logistics.routing.event_replan_fixture import YANA_CORRIDOR
 
 from arcticflow.monitoring.carrier_ledger import digest, record_id
 
 LABEL = "Северный Альянс"
 SCENARIO_ID = "yana-food-v2"
-POLICY_VERSION = "yana-carrier-replay-v1"
+POLICY_VERSION = "carrier-policy-v2"
+ALGORITHM_VERSION = "carrier-exact-v3"
 
 Identifier = Annotated[str, Field(min_length=1, max_length=80)]
 Source = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
@@ -46,6 +47,9 @@ class ReplayObservation(Observation):
 
 
 class SnapshotRequest(Record):
+    scenario_id: str = SCENARIO_ID
+    point: str | None = None
+    cargo: str | None = None
     as_of: UTC
     event_id: Identifier | None = None
 
@@ -58,7 +62,15 @@ class ReplaySnapshot(SnapshotRequest):
     revision: str
     source_revision: str
     policy_version: str
+    versions: dict[str, str] = Field(default_factory=dict)
     resource_revision: int
+
+
+class Job(Record):
+    id: Identifier
+    snapshot_id: Identifier
+    status: Literal["queued", "running", "succeeded", "failed"]
+    error: str | None = None
 
 
 class RunRequest(Record):
@@ -91,6 +103,7 @@ class DecisionRequest(Record):
 
 
 class ReplayDecision(DecisionRequest):
+    scenario_id: str = SCENARIO_ID
     id: Identifier
     snapshot_id: Identifier
     origin_class: Literal["synthetic"] = "synthetic"
@@ -100,7 +113,23 @@ class ReplayDecision(DecisionRequest):
     plan: EventPlan
 
 
+class StoredReplay(Record):
+    run: Run
+    decision: ReplayDecision | None = None
+
+
+class ConfirmedCosts(Record):
+    decision_id: Identifier
+    outcome_revision: str
+    as_of: UTC | None = None
+    confirmed_cost_rub: int | None = None
+    documents: list[PaidExpense]
+
+
 class ExecutionRequest(Record):
+    kind: Literal["final", "transfer", "arrival"] = "final"
+    node: str | None = None
+    path_id: str | None = None
     decision_id: Identifier
     lot_id: Identifier
     accepted_kg: int = Field(strict=True, gt=0)
@@ -116,8 +145,14 @@ class ExecutionRequest(Record):
 
 
 class ReplayExecution(ExecutionRequest):
+    point: str | None = None
+    cargo: str | None = None
+    path_debits_kg: dict[str, dict[str, int]] = Field(default_factory=dict)
+    debits_kg: dict[str, int] = Field(default_factory=dict)
+    path_allocations_kg: dict[str, int] = Field(default_factory=dict)
     id: Identifier
-    kind: Literal["final"] = "final"
+    scenario_id: str = SCENARIO_ID
+    origin_node: str | None = None
     origin_class: Literal["synthetic"] = "synthetic"
     availability_basis: Literal["replay_clock"] = "replay_clock"
     actor: str
@@ -156,41 +191,56 @@ def input_pair(
     observation: ReplayObservation | None,
     prior_executions: list[dict],
     prior_observation: ReplayObservation | None = None,
+    locked_moves: list | None = None,
+    reservations: dict | None = None,
 ) -> tuple[EventReplanInput, EventReplanInput]:
-    manifest, fleet, trips = prepare_yana_case(bundle)
+    from logistics.routing.event_replan_fixture import prepare_carrier_case
+    from forecast.operating import build_operating_scenarios
+    from arcticflow.monitoring.facts import available_stock, with_executions
+
+    case = prepare_carrier_case(bundle)
+    if reservations:
+        from dataclasses import replace
+        case = replace(case, fleet=[r.model_copy(update={"bookings": [*r.bookings, *reservations.get(r.id, [])]})
+                                    for r in case.fleet])
+    manifest, trips = case.manifest, case.trips
     if manifest.known_at > as_of:
         raise ValueError("Манифест перевозчика ещё не доступен к срезу")
-    valid_until = max(leg.end for trip in trips for leg in trip.path.legs)
+    sailing_legs = [leg for trip in trips for leg in trip.path.legs if leg.mode == "river" and leg.operation == "sail"]
+    depth_legs = [leg for trip in trips if trip.use_scenario_depth for leg in trip.path.legs
+                  if leg.mode == "river" and leg.operation == "sail"]
+    ends = {}
+    for leg in sailing_legs:
+        ends[leg.segment] = max(leg.end, ends.get(leg.segment, leg.end))
 
     def sounding(item: ReplayObservation) -> ReachDepthEvent:
-        if item.observed_at >= valid_until:
-            raise ValueError("Промер сделан после интервала учебных рейсов")
+        valid_until = ends.get(item.segment)
+        if valid_until is None or item.observed_at >= valid_until:
+            raise ValueError("Промер сделан вне интервала учебных рейсов на этом участке")
         return ReachDepthEvent(
             event_id=item.id, segment=item.segment, measured_at=item.observed_at,
             known_at=item.known_at, validity=Period(start=item.observed_at, end=valid_until),
             depth_cm=item.depth_cm, source_ref=item.source_ref,
         )
 
-    demand_by_lot = {item.shipment.lot: item.shipment for item in manifest.demands}
-    receipts = [record for record in bundle.receipts if record.lot in demand_by_lot and record.known_at <= as_of and record.occurred_at <= as_of]
-    for row in prior_executions:
-        execution = ReplayExecution.model_validate(row)
-        shipment = demand_by_lot.get(execution.lot_id)
-        if shipment is not None and execution.known_at <= as_of:
-            receipts.append(Receipt(
-                node=shipment.point, point=shipment.point, cargo=shipment.cargo, lot=shipment.lot,
-                act_id=execution.id, kind="final", kg=execution.accepted_kg,
-                occurred_at=execution.occurred_at, known_at=execution.known_at,
-            ))
+    lots = {item.shipment.lot for item in manifest.demands}
+    state = with_executions(bundle, prior_executions, as_of)
+    receipts = [r for r in state.receipts if r.lot in lots]
+    stock = available_stock(state, as_of, locked_moves or [], trips, prior_executions)
+    scenarios = build_operating_scenarios(
+        bundle, as_of, dispatch_wind_limits=case.dispatch_wind_limits, weather_region=case.weather_region,
+        sailing_legs=sailing_legs, depth_legs=depth_legs, depth_known_at=manifest.known_at,
+    )
     baseline = replay_observation(BASE_OBSERVATION)
-    fallback = [sounding(baseline)] if baseline.known_at <= as_of else []
+    fallback = [sounding(baseline)] if bundle.id == SCENARIO_ID and baseline.known_at <= as_of else []
     before_events = [*fallback, sounding(prior_observation)] if prior_observation and prior_observation.known_at <= as_of else fallback
     after_events = [*fallback, sounding(observation)] if observation and observation.known_at <= as_of else before_events
 
     def make_input(events):
-        versioned = EventReplanInput(
-            as_of=as_of, revision=POLICY_VERSION, manifest=manifest, fleet=fleet,
-            trips=trips, events=events, unit_kg=YANA_UNIT_KG, shortfall_rates=YANA_SHORTFALL_RATES, receipts=receipts,
+        versioned = case.make_input(
+            as_of=as_of, revision=POLICY_VERSION, events=events, receipts=receipts,
+            scenarios=scenarios, locked_moves=locked_moves or [], stock_kg_by_node=stock,
+            reports=[e for e in bundle.evidence if e.kind != "historical_outcome" and max(e.known_at, e.issued_at) <= as_of],
         )
         return versioned.model_copy(update={"revision": digest(versioned.model_dump(mode="json"))})
 
@@ -198,8 +248,11 @@ def input_pair(
 
 
 def calculate_preview(
-    before: EventReplanInput, after: EventReplanInput, observation: ReplayObservation | None,
+    before: EventReplanInput, after: EventReplanInput, observation: ReplayObservation | None, *, algorithm=ALGORITHM_VERSION,
 ) -> Preview:
-    previous = solve_event_replan(before)
-    changed = solve_event_replan(after) if after.revision != before.revision else previous
+    if algorithm not in {"carrier-exact-v2", ALGORITHM_VERSION}:
+        raise ValueError(f"Недоступна версия алгоритма {algorithm}")
+    legacy = algorithm == "carrier-exact-v2"
+    previous = solve_event_replan(before, legacy_v2=legacy)
+    changed = solve_event_replan(after, legacy_v2=legacy) if after.revision != before.revision else previous
     return Preview(as_of=before.as_of, event=observation, before=previous, after=changed)

@@ -1,13 +1,18 @@
-"""Inputs and outputs of the dated shared-voyage planning exercise."""
+"""Versioned input and output of a small joint voyage calculation."""
 
-from math import comb, prod
+
+from __future__ import annotations
+
 from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
 from contracts.decision import (
     UTC,
+    Action,
     AllocationCase,
+    AllocationDemand,
+    Evidence,
     Mass,
     Path,
     Period,
@@ -37,6 +42,36 @@ class ReachDepthEvent(Record):
         return self
 
 
+class DepthCondition(Record):
+    segment: str
+    validity: Period
+    known_at: UTC
+    source_ref: str
+    depth_cm: Depth | None = None
+    level_cm: float | None = None
+    ice_status: Literal["clear", "limited", "unknown"] = "unknown"
+    status: Literal["forecast", "scenario", "unknown"] = "forecast"
+    wind_m_s: Depth | None = None
+    wind_source_ref: str | None = Field(default=None, exclude_if=lambda source: source is None)
+    wind_limit_m_s: Depth | None = None
+    note: str | None = None
+    air_temp_min_c: float | None = None
+    air_temp_max_c: float | None = None
+    precip_6h_mean_mm: Depth | None = None
+    weather_lead_hours: Mass | None = None
+    ice_reason: str | None = None
+
+
+class OperatingScenario(Record):
+    scenario_id: str
+    weight: Positive
+    weather_release_id: str | None = None
+    known_at: UTC
+    calibration_status: str
+    conditions: list[DepthCondition]
+    use_for_dispatch: bool = False
+
+
 class EventTrip(Record):
     path: Path
     empty_draft_cm: Depth
@@ -44,56 +79,112 @@ class EventTrip(Record):
     fixed_cost_rub: Mass
     source_ref: str
     reserve: bool = False
+    draft_curves: dict[str, tuple[Depth, Depth]] = Field(default_factory=dict)
+    use_scenario_depth: bool = False
+    allowed_lots: list[str] | None = None
+    per_lot_cap_kg: dict[str, Mass] = Field(default_factory=dict)
 
     @model_validator(mode="after")
-    def dated_water_leg(self):
-        if self.empty_draft_cm >= self.full_draft_cm:
-            raise ValueError("Training draft curve must increase with the load")
-        if len(self.path.legs) != 1:
-            raise ValueError("The exercise requires one dated water leg per voyage")
-        leg = self.path.legs[0]
-        if leg.mode != "river" or leg.operation != "sail" or len(leg.resources) != 1:
-            raise ValueError("The event exercise models one river carrier per voyage")
+    def draft_curve(self):
+        if self.empty_draft_cm > self.full_draft_cm:
+            raise ValueError("Draft must not decrease with the load")
+        if any(empty > full for empty, full in self.draft_curves.values()):
+            raise ValueError("Resource draft must not decrease with the load")
+        if not any(leg.operation == "sail" for leg in self.path.legs):
+            raise ValueError("Carrier path requires at least one dated sailing leg")
         return self
+
+
+class CarrierManifest(Record):
+    known_at: UTC
+    source_ref: str
+    demands: list[AllocationDemand] = Field(min_length=1)
+    approved_paths: dict[str, str]
+
+    @model_validator(mode="after")
+    def identifiers(self):
+        lots = [d.shipment.lot for d in self.demands]
+        if len(set(lots)) != len(lots) or set(lots) != self.approved_paths.keys():
+            raise ValueError("Each manifest lot needs a unique approved assignment")
+        if any(d.planned_kg > d.shipment.mass_kg for d in self.demands):
+            raise ValueError("Allocated cargo exceeds lot mass")
+        return self
+
+
+class EventAssignment(Record):
+    lot: str
+    kg: Mass
+
+
+class EventReservation(Period):
+    resource_id: str
+
+
+class EventMove(Record):
+    booked_kg: Mass | None = Field(default=None, exclude_if=lambda value: value is None)
+    reconciliation_notes: list[str] = Field(default_factory=list, exclude_if=lambda v: not v)
+    path_id: str
+    label: str
+    resource_id: str
+    kg: Mass
+    volume_m3: float
+    draft_cm: Depth
+    latest_start: UTC
+    acceptance_at: UTC
+    assignments: list[EventAssignment]
+    actions: list[Action] = Field(default_factory=list)
+    reservations: list[EventReservation] = Field(default_factory=list)
+    leg_limits: list[EventLegLimit] = Field(default_factory=list)
+    trip_configuration: EventTrip | None = None
 
 
 class EventReplanInput(Record):
     as_of: UTC
     revision: str
-    manifest: AllocationCase
+    manifest: AllocationCase | CarrierManifest
     fleet: list[Resource]
-    trips: list[EventTrip] = Field(min_length=1, max_length=2)
+    trips: list[EventTrip] = Field(min_length=1)
     events: list[ReachDepthEvent]
     unit_kg: Positive
     shortfall_rates: dict[int, Mass]
     receipts: list[Receipt] = Field(default_factory=list)
+    scenarios: list[OperatingScenario] = Field(default_factory=list)
+    reports: list[Evidence] = Field(default_factory=list)
+    indivisible_lots: list[str] = Field(default_factory=list)
+    locked_moves: list[EventMove] = Field(default_factory=list)
+    stock_kg_by_node: dict[str, dict[str, Mass]] = Field(default_factory=dict)
+    versions: dict[str, str] = Field(default_factory=dict)
+    reserve_rule: Literal["approved_manifest_shortfall", "always"] = "approved_manifest_shortfall"
+    independent_reserve: bool = False
+    reserve_caps_kg: dict[str, Mass] = Field(default_factory=dict)
+    protected_priorities: list[Positive] = Field(default_factory=lambda: [1, 2])
 
     @model_validator(mode="after")
     def compatible_inputs(self):
-        approved = [t for t in self.trips if not t.reserve]
-        if len(approved) != 1 or approved[0].path != self.manifest.demands[0].shipment.baseline:
-            raise ValueError("Exactly one candidate must be the approved physical voyage")
+        approved = {t.path.id for t in self.trips if not t.reserve}
+        if isinstance(self.manifest, CarrierManifest):
+            if not set(self.manifest.approved_paths.values()) <= approved:
+                raise ValueError("Approved assignments must refer to non-reserve candidates")
+        elif len(approved) != 1 or self.manifest.demands[0].shipment.baseline.id not in approved:
+            raise ValueError("Shared-voyage manifest requires its approved physical voyage")
         fleet_ids = {resource.id for resource in self.fleet}
         if len(fleet_ids) != len(self.fleet):
             raise ValueError("Duplicate fleet resource")
         ids = {trip.path.id for trip in self.trips}
-        resources = {trip.path.legs[0].resources[0] for trip in self.trips}
-        if len(ids) != len(self.trips) or len(resources) != len(self.trips) or not resources <= fleet_ids:
-            raise ValueError("Each candidate requires a distinct available fleet resource")
-        segment = approved[0].path.legs[0].segment
-        if any(trip.path.legs[0].segment != segment for trip in self.trips):
-            raise ValueError("The exercise uses one physical corridor")
+        if len(ids) != len(self.trips):
+            raise ValueError("Duplicate candidate path")
+        if not {rid for trip in self.trips for leg in trip.path.legs for rid in leg.resources} <= fleet_ids:
+            raise ValueError("Each candidate requires known fleet resources")
         priorities = {demand.shipment.priority for demand in self.manifest.demands}
         if not priorities <= self.shortfall_rates.keys():
             raise ValueError("Missing shortfall tariff for a cargo priority")
-        if any(d.shipment.mass_kg % self.unit_kg or d.planned_kg % self.unit_kg for d in self.manifest.demands):
-            raise ValueError("Manifest masses must be divisible by the published planning unit")
-        # A lot with q loading units has this many ways of assigning them to
-        # the listed voyages or leaving them at the warehouse.
-        states = prod(comb(d.shipment.mass_kg // self.unit_kg + len(self.trips), len(self.trips))
-                      for d in self.manifest.demands)
-        if states > 200_000:
-            raise ValueError("This exact exercise supports at most 200,000 assignments before pruning")
+        if not 0 < len(self.manifest.demands) <= 24 or len(self.trips) > 24:
+            raise ValueError("Small exact solver supports at most 24 lots and candidate paths")
+        scenario_ids = {scenario.scenario_id for scenario in self.scenarios}
+        if len(scenario_ids) != len(self.scenarios):
+            raise ValueError("Duplicate operating scenario")
+        if sum(scenario.use_for_dispatch for scenario in self.scenarios) > 1:
+            raise ValueError("Only one scenario can determine dispatch capacity")
         return self
 
 
@@ -107,21 +198,14 @@ class EventAllocationRow(Record):
     reasons: list[str]
 
 
-class EventAssignment(Record):
-    lot: str
-    kg: Mass
-
-
-class EventMove(Record):
-    path_id: str
-    label: str
-    resource_id: str
-    kg: Mass
-    volume_m3: float
-    draft_cm: Depth
-    latest_start: UTC
-    acceptance_at: UTC
-    assignments: list[EventAssignment]
+class ScenarioCost(Record):
+    scenario_id: str
+    weather_release_id: str | None
+    weight: Positive
+    calibration_status: str
+    delivered_kg: Mass
+    shortfall_cost_rub: Mass
+    unconfirmed_kg: Mass = Field(default=0, exclude_if=lambda value: value == 0)
 
 
 class EventPlan(Record):
@@ -136,6 +220,22 @@ class EventPlan(Record):
     total_cost_rub: Mass
     latest_start: UTC | None
     acceptance_at: UTC | None
+    retained_moves: list[EventMove] = Field(default_factory=list)
+    scenario_costs: list[ScenarioCost] = Field(default_factory=list)
+
+
+class EventLegLimit(Period):
+    segment: str
+    limit_kind: Literal["depth", "ice", "wind", "transfer"]
+    depth_cm: Depth | None = None
+    required_depth_cm: Depth | None = None
+    margin_cm: Depth | None = None
+    spare_cm: float | None = None
+    max_kg: Mass | None = None
+    known_at: UTC | None = None
+    source_ref: str | None = None
+    status: Literal["observed", "scenario", "forecast", "unknown"]
+    reason: str
 
 
 class EventTripCheck(Record):
@@ -150,6 +250,19 @@ class EventTripCheck(Record):
     event_source_ref: str | None
     latest_start: UTC
     acceptance_at: UTC
+    leg_limits: list[EventLegLimit] = Field(default_factory=list)
+
+
+class EventSearchSummary(Record):
+    enumerated: Positive
+    loading_unit_kg: Positive
+    candidate_paths: list[str]
+
+
+class EventEffect(Record):
+    strategy: Literal["critical", "direct_cost", "total_cost"]
+    modeled_effect_rub: int
+    confirmed_cost_rub: Mass | None = None
 
 
 class EventReplanResult(Record):
@@ -160,3 +273,7 @@ class EventReplanResult(Record):
     baseline: EventPlan
     plans: list[EventPlan]
     trips: list[EventTripCheck]
+    same_volume_plans: list[EventPlan] = Field(default_factory=list)
+    comparison_volume_kg: Mass | None = None
+    effects: list[EventEffect] = Field(default_factory=list)
+    search: EventSearchSummary | None = None

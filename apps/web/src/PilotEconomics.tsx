@@ -25,6 +25,14 @@ interface Economics {
   emergency_before_kg: number;
   logistics_before_rub: number;
   budget_rub: Record<string, number>;
+  reference_cohort_t?: number;
+  budget_items?: {
+    category: string;
+    description: string;
+    quantity: number;
+    unit: string;
+    rate_rub: number;
+  }[];
   it_cost_rub: number;
   cases: Estimate[];
 }
@@ -50,8 +58,19 @@ function Comparison({ data }: { data: Economics }) {
     <details className="detail"><summary>Формула, ставки и бюджет</summary>
       <p>Замещённая авиамасса × разница ставок − доплата за раннюю доставку других партий − расходы на ИТ. При отрицательном итоге расходы превышают расчётную экономию.</p>
       {data.cases.map(c => <p key={c.label}><strong>{c.label}.</strong> Замещение {c.replacement_percent_of_air}% авиамассы ({tonnes(c.replaced_kg)}). Ставки {rub(c.air_rub_t)}/т и {rub(c.alternative_rub_t)}/т. Ещё {c.timely_gain_pp}% массы прибывает вовремя при доплате {rub(c.early_extra_rub_t)}/т.</p>)}
-      <dl className="short-data">{Object.entries(data.budget_rub).map(([label, amount]) => <div key={label}><dt>{label}</dt><dd>{rub(amount)}</dd></div>)}
-        <div><dt>Всего ИТ</dt><dd>{rub(data.it_cost_rub)}</dd></div></dl>
+      {data.budget_items?.length ? <>
+        <p>Смета для {number.format(data.reference_cohort_t ?? data.cohort_t)} т.</p>
+        <div className="pilot-table-scroll"><table className="pilot-table">
+          <thead><tr><th scope="col">Статья сметы</th><th scope="col">Объём</th><th scope="col">Ставка</th><th scope="col">Сумма</th></tr></thead>
+          <tbody>{data.budget_items.map(item => <tr key={item.description}>
+            <th scope="row">{item.category}. {item.description}</th>
+            <td>{number.format(item.quantity)} {item.unit}</td><td>{rub(item.rate_rub)}</td>
+            <td>{rub(item.quantity * item.rate_rub)}</td>
+          </tr>)}</tbody>
+        </table></div>
+      </> : <dl className="short-data">{Object.entries(data.budget_rub).map(([label, amount]) =>
+        <div key={label}><dt>{label}</dt><dd>{rub(amount)}</dd></div>)}</dl>}
+      <p><strong>Всего ИТ</strong> {rub(data.it_cost_rub)}</p>
     </details>
     <details className="detail"><summary>Какие данные нужны для оценки факта</summary>
       <p>Недопоставка измеряется по дедлайнам и конечным актам, экстренная доставка — по накладным и счетам. Для простоев нужны журналы судов и причалов, для порчи — акты списания, для дней дефицита — остатки в пункте и суточное потребление.</p>

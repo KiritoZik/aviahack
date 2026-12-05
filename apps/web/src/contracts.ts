@@ -77,6 +77,17 @@ export interface Receipt {
   kg: number;
   occurred_at: string;
   known_at: string;
+  source_ref?: string | null;
+}
+
+export interface LotState {
+  lot_id: string;
+  point: string;
+  cargo: string;
+  obligation_kg: number;
+  accepted_kg: number;
+  remaining_kg: number;
+  locations_kg: Record<string, number>;
 }
 
 export interface Risk {
@@ -223,6 +234,7 @@ export interface Snapshot {
   cargos: Record<string, string>;
   origin_class: "synthetic";
   totals: Totals;
+  lot_states?: LotState[];
   receipts: Array<Receipt>;
   evidence: Array<Evidence>;
   published_facts?: PublishedFact[];
@@ -234,9 +246,12 @@ export interface Evaluation {
   hydro_checks?: HydroCheck[];
   hydro_validation?: HydroValidationRow[];
   snapshot_id: string;
+  outcome_revision?: string | null;
   evidence_known: Array<Evidence>;
   observed?: Array<Evidence>;
   later: Array<Evidence>;
+  published_facts?: PublishedFact[];
+  later_published_facts?: PublishedFact[];
   baseline_kg: number | null;
   alternatives: Array<Strategy>;
   comparison_basis: string;

@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.exc import OperationalError
 
-from arcticflow.api.decisions import build_view
+from arcticflow.api.decisions import live_view
 from arcticflow.db import engine
 from arcticflow.monitoring.catalog import release_query
 from arcticflow.monitoring.pilot_credentials import pilot_token
@@ -34,12 +34,8 @@ def pilot_actor(
 
 
 def get_comparison(connection, scenario_id: str, selected: PilotSlice) -> PilotComparison:
-    query = release_query(scenario_id, selected.revision)
-    release = connection.execute(query).mappings().one_or_none()
-    if release is None:
-        raise HTTPException(404, "scenario_data_unavailable")
-    bundle = Bundle.model_validate(release["bundle"])
-    snapshot = build_view(bundle, selected.as_of, selected.point, selected.cargo, release["digest"])
+    pinned = selected.snapshot_id if selected.snapshot_id.startswith("snapshot-") else None
+    _, snapshot = live_view(connection, scenario_id, selected.as_of, selected.point, selected.cargo, selected.revision, pinned)
     if selected.snapshot_id != snapshot.snapshot_id:
         raise HTTPException(409, "pilot_snapshot_changed")
     if snapshot.risk is None:

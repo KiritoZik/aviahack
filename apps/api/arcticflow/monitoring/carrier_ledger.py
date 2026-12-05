@@ -103,3 +103,25 @@ def append_record(connection, stage: str, actor: str, payload: dict, *, parent_i
         created_at=datetime.now(UTC),
         payload=payload,
     ))
+
+
+jobs = Table(
+    "carrier_planning_job", scenarios.metadata,
+    Column("id", String(80), primary_key=True),
+    Column("snapshot_id", String(80), ForeignKey(records.c.id), nullable=False, unique=True),
+    Column("status", String(16), nullable=False),
+    Column("actor", String(120), nullable=False),
+    Column("lease_token", String(36)),
+    Column("lease_until", DateTime(timezone=True)),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("error", String),
+)
+
+reservations = Table(
+    "carrier_reservation", scenarios.metadata,
+    Column("decision_id", String(80), ForeignKey(records.c.id), primary_key=True),
+    Column("resource_id", String, primary_key=True),
+    Column("start", DateTime(timezone=True), primary_key=True),
+    Column("end", DateTime(timezone=True), nullable=False),
+    Index("ix_carrier_resource_period", "resource_id", "start", "end"),
+)

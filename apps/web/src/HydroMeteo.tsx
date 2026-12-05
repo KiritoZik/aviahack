@@ -26,7 +26,6 @@ interface Research {
   coverage: {
     weather_stations: number;
     stations_with_2026: number;
-    issued_weather_runs: number;
     marine_charts: number;
     marine_layers: number;
     labelled_river_ice_seasons: number;
@@ -60,10 +59,87 @@ interface Research {
   discharge_available_at_cutoff: boolean;
 }
 
+interface IceWeatherScenario {
+  scenario_id: string;
+  weight: number;
+  calibration_status: string;
+  known_at: string;
+  weather_lead_hours: number;
+  valid_until: string;
+  air_temp_min_c: number;
+  air_temp_max_c: number;
+  wind_m_s: number;
+  wind_source_ref?: string;
+  precip_6h_mean_mm: number;
+  ice_reason: string;
+  source_ref: string;
+}
+
+interface WaterwayEvidence {
+  release_id: string;
+  source_url: string;
+  availability_basis: string;
+  publication_as_listed?: string;
+  known_at: string;
+  segment: string;
+  validity: { start: string; end: string };
+  validity_end_known?: boolean;
+  measure: "minimum_depth_cm" | "minimum_stage_cm" | "measured_depth" | "first_floating_ice" | "stable_ice_onset" | "draft_restriction";
+  value: number | string | null;
+  unit: string;
+  restriction: string;
+}
+
+const waterwayLabels: Record<WaterwayEvidence["measure"], string> = {
+  minimum_depth_cm: "Минимум глубины на декаду",
+  minimum_stage_cm: "Минимум уровня на декаду",
+  measured_depth: "Промер глубины",
+  first_floating_ice: "Первые плавучие формы льда",
+  stable_ice_onset: "Начало устойчивого ледообразования",
+  draft_restriction: "Ограничение по осадке",
+};
+
+function WaterwayRecords({ records, title }: { records: WaterwayEvidence[]; title: string }) {
+  if (!records.length) return null;
+  return <details className="detail"><summary>{title}</summary>
+    {records.map((item, index) => <article className="evidence-item" key={`${item.release_id}/${item.segment}/${item.measure}/${index}`}>
+      <h3>{waterwayLabels[item.measure]}{item.value !== null && ` · ${item.value}${typeof item.value === "number" ? ` ${item.unit}` : ""}`}</h3>
+      <p>{item.segment} · {stamp(item.validity.start)}{item.validity_end_known === false
+        ? " · конец периода не указан" : ` — ${stamp(item.validity.end)}`}</p>
+      <p>{item.restriction} {item.publication_as_listed && `Отметка источника ${item.publication_as_listed.replace("T", " ")}. `}
+        Доступно с {stamp(item.known_at)}. {item.availability_basis}</p>
+      <SourceLink source={item.source_url}/>
+    </article>)}
+  </details>;
+}
+
+function IceWeatherScenarios({ scenarios }: { scenarios: IceWeatherScenario[] }) {
+  if (!scenarios.length) return null;
+  return <details className="detail"><summary>Сценарии льдообразования</summary>
+    <p>Горизонт отсчитан от времени выпуска GEFS. Показаны сроки после выбранного среза. {scenarios[0].calibration_status}</p>
+    <div className="table-wrap"><table>
+      <thead><tr><th scope="col">Горизонт</th><th scope="col">Член / вес</th><th scope="col">Воздух, °C</th><th scope="col">Ветер, м/с</th><th scope="col">Осадки за 6 ч, мм</th><th scope="col">Оценка льда</th></tr></thead>
+      <tbody>{[...scenarios].sort((a, b) => a.weather_lead_hours - b.weather_lead_hours).map(item =>
+        <tr key={`${item.scenario_id}/${item.weather_lead_hours}`}>
+          <th scope="row">{item.weather_lead_hours} ч<br/>{stamp(item.valid_until)}</th>
+          <td>{item.scenario_id.split("-").at(-1)} / {item.weight}</td>
+          <td>{number.format(item.air_temp_min_c)}…{number.format(item.air_temp_max_c)}</td>
+          <td>{number.format(item.wind_m_s)} {item.wind_source_ref && <SourceLink source={item.wind_source_ref}/>}</td>
+          <td>{number.format(item.precip_6h_mean_mm)}</td>
+          <td>{item.ice_reason} <SourceLink source={item.source_ref}/></td>
+        </tr>)}</tbody>
+    </table></div>
+  </details>;
+}
+
 interface HydroView {
   segment: string;
   segments: string[];
+  weather_forecast?: Evidence | null;
   weather_reason: string;
+  ice_weather_scenarios?: IceWeatherScenario[];
+  waterway_evidence?: WaterwayEvidence[];
+  waterway_outcomes?: WaterwayEvidence[];
   discharge_reason: string;
   ice_reason: string;
   ice_advisories: Array<{ same_segment: boolean; report: Evidence }>;
@@ -112,7 +188,7 @@ function ResearchResults({ research }: { research: Research }) {
           <th scope="row">{date(day.day)}</th><td>{cell(day.tavg_c)}</td><td>{cell(day.precip_mm)}</td><td>{cell(day.wind_m_s)}</td><td>{day.hours}</td>
         </tr>)}</tbody>
       </table></div> : <p>В этом окне реанализ отсутствует.</p>}
-      <p>В NOAA в 2026 году есть наблюдения с {coverage.stations_with_2026} из {coverage.weather_stations} станций. Архивных выпусков прогноза погоды в комплекте — {coverage.issued_weather_runs}. <SourceLink source={coverage.station_source_ref} label="Набор NOAA"/></p>
+      <p>В архиве NOAA GHCN-Daily в 2026 году есть наблюдения с {coverage.stations_with_2026} из {coverage.weather_stations} станций. <SourceLink source={coverage.station_source_ref} label="Набор NOAA"/></p>
       <ArchiveAttribution source={weather.source} available={research.weather_available_at_cutoff}/>
     </details>
     <details className="detail">
@@ -131,6 +207,7 @@ function HydroMeteoPanel({ snapshot }: { snapshot: Snapshot }) {
   const params = new URLSearchParams({ as_of: snapshot.as_of });
   if (segment) params.set("segment", segment);
   if (snapshot.revision) params.set("revision", snapshot.revision);
+  if (snapshot.snapshot_id.startsWith("snapshot-")) params.set("snapshot_id", snapshot.snapshot_id);
   if (retrospective) params.set("retrospective", "true");
   const url = `/api/v1/scenarios/${encodeURIComponent(snapshot.scenario_id)}/hydrometeo?${params}`;
   const key = `${url}/${retry}`;
@@ -161,10 +238,15 @@ function HydroMeteoPanel({ snapshot }: { snapshot: Snapshot }) {
       {current?.error && <p role="status">{current.error} <button type="button" className="small-button" onClick={() => setRetry(retry + 1)}>Повторить</button></p>}
       {view && <>
         <dl className="hydro-metrics">
-          <div><dt>Прогноз погоды</dt><dd>Неизвестен</dd><dd>{view.weather_reason}</dd></div>
+          <div><dt>Прогноз погоды</dt><dd>{view.weather_forecast?.value || "Неизвестен"}</dd>
+            {view.weather_forecast && <dd>Доступен с {stamp(view.weather_forecast.known_at)} <SourceLink source={view.weather_forecast.source_ref}/></dd>}
+            <dd>{view.weather_reason}</dd>
+          </div>
           <div><dt>Расход воды, м³/с</dt><dd>Неизвестен</dd><dd>{view.discharge_reason}</dd></div>
           <div><dt>Вероятность речного льда</dt><dd>Не оценена</dd><dd>{view.ice_reason}</dd></div>
         </dl>
+        <IceWeatherScenarios scenarios={view.ice_weather_scenarios ?? []}/>
+        <WaterwayRecords records={view.waterway_evidence ?? []} title="Промеры, путевые извещения и прогнозы"/>
         {view.ice_advisories.length > 0 && <details className="detail"><summary>Доступные ледовые бюллетени</summary>
           {view.ice_advisories.map(({ report, same_segment }) => <article className="evidence-item" key={`${report.segment}/${report.issued_at}`}>
             <h3>{report.segment} · {report.value}</h3>
@@ -173,6 +255,7 @@ function HydroMeteoPanel({ snapshot }: { snapshot: Snapshot }) {
           </article>)}
         </details>}
         {view.research && <ResearchResults research={view.research}/>}
+        <WaterwayRecords records={view.waterway_outcomes ?? []} title="Исторический исход. Свидетельства после среза"/>
         {retrospective && !view.research && <p>Архив для этого сценария отсутствует.</p>}
       </>}
     </div>

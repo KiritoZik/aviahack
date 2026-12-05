@@ -1,0 +1,63 @@
+{
+  "scenario_id": "demo-indigirka-coal-v1",
+  "basin": "indigirka",
+  "weather_region": "indigirka",
+  "known_at": "2026-09-21T00:00:00Z",
+  "versions": {
+    "case": "indigirka-shared-replay-v1",
+    "rates": "indigirka-study-rates-v1",
+    "policy": "indigirka-independent-stock-v1",
+    "algorithm": "carrier-exact-v3"
+  },
+  "unit_kg": 1000,
+  "shortfall_rates": {"1": 20},
+  "protected_priorities": [1],
+  "reserve_rule": "always",
+  "stock_independent_reserve": true,
+  "trips": [
+    {
+      "path_id": "direct",
+      "empty_draft_cm": 140,
+      "full_draft_cm": 140,
+      "fixed_cost_rub": 0,
+      "source_ref": "Учебные глубина и консервативная осадка основного хода. Версия demo-indigirka-coal-v1.",
+      "use_scenario_depth": true
+    },
+    {
+      "path_id": "lighter",
+      "empty_draft_cm": 140,
+      "full_draft_cm": 140,
+      "fixed_cost_rub": 0,
+      "source_ref": "Учебные промеры двух переходов, 12 т/ч перевалки и консервативная осадка из demo-indigirka-coal-v1.",
+      "use_scenario_depth": true,
+      "reserve": true
+    },
+    {
+      "path_id": "compact",
+      "empty_draft_cm": 140,
+      "full_draft_cm": 140,
+      "fixed_cost_rub": 0,
+      "source_ref": "Учебные промеры двух переходов и малый трюм из demo-indigirka-coal-v1.",
+      "use_scenario_depth": true,
+      "reserve": true
+    },
+    {
+      "path_id": "busy",
+      "empty_draft_cm": 140,
+      "full_draft_cm": 140,
+      "fixed_cost_rub": 0,
+      "source_ref": "Учебные параметры рейса и календарь баржи из demo-indigirka-coal-v1.",
+      "use_scenario_depth": true,
+      "reserve": true
+    },
+    {
+      "path_id": "unsurveyed",
+      "empty_draft_cm": 140,
+      "full_draft_cm": 140,
+      "fixed_cost_rub": 0,
+      "source_ref": "Учебная запасная протока из demo-indigirka-coal-v1. Глубина на последнем плече отсутствует.",
+      "use_scenario_depth": true,
+      "reserve": true
+    }
+  ]
+}

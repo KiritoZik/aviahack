@@ -10,6 +10,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    StringConstraints,
     model_validator,
 )
 
@@ -49,6 +50,8 @@ class PlanLine(Record):
 
 
 class Receipt(Record):
+    debits_kg: dict[str, Mass] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    origin_node: str | None = Field(default=None, exclude_if=lambda v: v is None)
     node: str
     act_id: str
     lot: str
@@ -84,8 +87,29 @@ class Evidence(Record):
     daily: list[ForecastDay] | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
+class PaidExpense(Record):
+    kind: Literal["paid_expense"]
+    decision_id: Annotated[str, Field(pattern=r"^decision-[a-f0-9]{64}$")]
+    document_id: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    source_ref: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    amount_rub: Annotated[int, Field(gt=0, strict=True)]
+    paid_at: UTC
+    known_at: UTC
+
+    @model_validator(mode="after")
+    def valid_availability(self):
+        if self.known_at < self.paid_at:
+            raise ValueError("A paid expense cannot be known before payment")
+        return self
+
+
+Outcome = Evidence | PaidExpense
+
+
 class Booking(Period):
     shipment_id: str
+    origin: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    destination: str | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class Resource(Record):
@@ -384,7 +408,18 @@ class PassageDepthEstimate(Record):
     calibration_cases: int = Field(ge=0)
 
 
+class LotState(Record):
+    lot_id: str
+    point: str
+    cargo: str
+    obligation_kg: Mass
+    accepted_kg: Mass
+    remaining_kg: Mass
+    locations_kg: dict[str, Mass]
+
+
 class Snapshot(Record):
+    lot_states: list[LotState] = Field(default_factory=list, exclude_if=lambda v: not v)
     scenario_id: str
     snapshot_id: str
     revision: str | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -443,6 +478,9 @@ class HydroValidation(Record):
 
 
 class Evaluation(Record):
+    published_facts: list[PublishedFact] = Field(default_factory=list)
+    later_published_facts: list[PublishedFact] = Field(default_factory=list)
+    outcome_revision: str | None = Field(default=None, exclude_if=lambda v: v is None)
     hydro_checks: list[HydroCheck] = Field(default_factory=list)
     hydro_validation: list[HydroValidation] = Field(default_factory=list, exclude_if=lambda validation: not validation)
     snapshot_id: str

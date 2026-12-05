@@ -1,0 +1,253 @@
+"""Translate dated reach evidence to joint load limits for a physical path."""
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from fractions import Fraction
+
+from contracts.decision import Evidence, Leg, Path, Period, Resource
+from contracts.event_replan import DepthCondition, EventLegLimit, EventReplanInput, EventTrip, OperatingScenario, ReachDepthEvent
+from forecast.ice import ice_conflicts
+from logistics.routing.paths import ResourceUse, overlaps, resource_uses
+
+
+def fraction(value: int | float) -> Fraction:
+    return Fraction(str(value))
+
+
+@dataclass(frozen=True)
+class PathLimits:
+    path: Path
+    max_kg: int
+    max_m3: Fraction
+    uses: dict[str, ResourceUse]
+    latest_start: datetime
+    limits: list[EventLegLimit]
+    limiting_event: ReachDepthEvent | None
+    blocked: bool
+
+    conditional: bool
+    unknown_depth: bool
+
+
+
+def _covering(conditions: list[DepthCondition], leg: Leg) -> bool:
+    cursor = leg.start
+    for condition in sorted(conditions, key=lambda row: row.validity.start):
+        if condition.validity.start > cursor:
+            return False
+        cursor = max(cursor, condition.validity.end)
+        if cursor >= leg.end:
+            return True
+    return False
+
+
+def _leg_conditions(
+    scenario: OperatingScenario | None, leg: Leg, as_of: datetime,
+) -> list[DepthCondition]:
+    return [
+        item for item in (scenario.conditions if scenario else [])
+        if item.known_at <= as_of and item.segment == leg.segment and overlaps(leg.start, leg.end, item.validity)
+    ]
+
+
+def _available_depth(
+    data: EventReplanInput, trip: EventTrip, leg: Leg, conditions: list[DepthCondition],
+) -> tuple[ReachDepthEvent | None, DepthCondition | None, Fraction | None]:
+    event = max(
+        (item for item in data.events if item.segment == leg.segment
+         and max(item.known_at, item.measured_at) <= data.as_of
+         and overlaps(leg.start, leg.end, item.validity)),
+        key=lambda item: (item.known_at, item.measured_at, item.event_id), default=None,
+    )
+    measured = None
+    if event and event.validity.start <= leg.start and leg.end <= event.validity.end:
+        measured = fraction(event.depth_cm)
+    elif not event and trip.use_scenario_depth and leg.depth_m is not None:
+        measured = fraction(leg.depth_m) * 100
+    depths = [item for item in conditions if item.depth_cm is not None and item.status != "unknown"]
+    if measured is None:
+        return event, None, None
+    if depths and _covering(depths, leg):
+        forecast = min(depths, key=lambda item: (item.depth_cm, item.known_at, item.source_ref))
+        if fraction(forecast.depth_cm) < measured:
+            return event, forecast, fraction(forecast.depth_cm)
+    return event, None, measured
+
+
+def _curve(trip: EventTrip, resource: str) -> tuple[Fraction, Fraction]:
+    empty, full = trip.draft_curves.get(resource, (trip.empty_draft_cm, trip.full_draft_cm))
+    return fraction(empty), fraction(full)
+
+
+def required_depth_cm(trip: EventTrip, leg: Leg, resources: dict[str, Resource], kg: int) -> Fraction:
+    drafts = []
+    for rid in leg.resources:
+        empty, full = _curve(trip, rid)
+        capacity = resources[rid].capacity_kg
+        drafts.append(empty + (full - empty) * kg / capacity if capacity else full)
+    return max(drafts) + fraction(leg.margin_m) * 100
+
+
+def _draft_capacity(
+    trip: EventTrip, leg: Leg, resources: dict[str, Resource], depth: Fraction,
+) -> int:
+    available = depth - fraction(leg.margin_m) * 100
+    capacities = []
+    for rid in leg.resources:
+        empty, full = _curve(trip, rid)
+        capacity = resources[rid].capacity_kg
+        capacity_by_depth = capacity
+        if available < empty:
+            capacity_by_depth = 0
+        elif full > empty:
+            capacity_by_depth = int((available - empty) * capacity / (full - empty))
+        capacities.append(min(capacity, capacity_by_depth))
+    return min(capacities)
+
+
+def _environmental_limits(
+    leg: Leg, conditions: list[DepthCondition], reports: list[Evidence],
+    required_wind: DepthCondition | None,
+) -> tuple[list[EventLegLimit], bool]:
+    limits = []
+    blocked = False
+    for item in conditions:
+        common = dict(
+            segment=leg.segment, start=leg.start, end=leg.end,
+            source_ref=item.source_ref, known_at=item.known_at, status=item.status,
+        )
+        if item.wind_m_s is not None and item.wind_limit_m_s is not None:
+            over_limit = item.wind_m_s > item.wind_limit_m_s
+            blocked |= over_limit
+            limits.append(EventLegLimit(
+                **(common | {"source_ref": item.wind_source_ref or item.source_ref}),
+                limit_kind="wind", max_kg=0 if over_limit else None,
+                reason=f"Ветер {item.wind_m_s:.1f} м/с при учебном пределе {item.wind_limit_m_s:.1f} м/с",
+            ))
+        if item.ice_status == "limited":
+            blocked = True
+            limits.append(EventLegLimit(
+                **common, limit_kind="ice", max_kg=0,
+                reason=item.ice_reason or "Ограничение ледовой обстановки пересекает время рейса",
+            ))
+    if required_wind is not None:
+        wind = [item for item in conditions if item.wind_m_s is not None and item.wind_limit_m_s is not None]
+        if not _covering(wind, leg):
+            limits.append(EventLegLimit(
+                segment=leg.segment, start=leg.start, end=leg.end, limit_kind="wind",
+                source_ref=required_wind.source_ref, known_at=required_wind.known_at, status="unknown",
+                reason="Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+            ))
+    for report in reports:
+        messages = ice_conflicts([report], leg)
+        limits.extend(EventLegLimit(
+            segment=leg.segment, start=leg.start, end=leg.end, limit_kind="ice",
+            source_ref=report.source_ref, known_at=report.known_at,
+            status="unknown", reason=message,
+        ) for message in messages)
+    return limits, blocked
+
+
+def assess_path(
+    data: EventReplanInput,
+    trip: EventTrip,
+    resources: dict[str, Resource],
+    scenario: OperatingScenario | None,
+    *,
+    remaining_only: bool = False,
+) -> PathLimits:
+    uses = resource_uses(trip.path, resources)
+    preparation = timedelta(hours=trip.path.mobilize_h)
+    latest = min(trip.path.legs[0].start, *(use.start for use in uses.values())) - preparation
+    reports = [
+        item for item in data.reports
+        if item.kind != "historical_outcome" and max(item.known_at, item.issued_at) <= data.as_of
+    ]
+    limits, assessed_legs = [], []
+    capacities = [resources[rid].capacity_kg for rid in uses]
+    volumes = [fraction(resources[rid].capacity_m3) for rid in uses]
+    limiting_event = None
+    required_winds = {
+        row.segment: row for row in (scenario.conditions if scenario else [])
+        if row.known_at <= data.as_of and row.wind_limit_m_s is not None
+    }
+    blocked = False
+    for original in trip.path.legs:
+        if remaining_only and original.end <= data.as_of:
+            continue
+        leg = (original.model_copy(update={"start": data.as_of})
+               if remaining_only and original.start < data.as_of and original.operation == "sail"
+               else original)
+        common = dict(segment=leg.segment, start=leg.start, end=leg.end)
+        if leg.operation == "transfer":
+            transfer_kg = None
+            if leg.transfer_kg_h is not None:
+                seconds = fraction((leg.end - leg.start).total_seconds())
+                transfer_kg = int(fraction(leg.transfer_kg_h) * seconds / 3600)
+                capacities.append(transfer_kg)
+            limits.append(EventLegLimit(
+                **common, limit_kind="transfer", max_kg=transfer_kg,
+                source_ref=trip.source_ref, status="scenario" if transfer_kg is not None else "unknown",
+                reason=f"Мощность перевалки за окно {transfer_kg:g} кг" if transfer_kg is not None
+                else "Мощность перевалки не подтверждена",
+            ))
+        if leg.operation != "sail":
+            assessed_legs.append(leg)
+            continue
+        conditions = _leg_conditions(scenario, leg, data.as_of)
+        event, forecast, depth = _available_depth(data, trip, leg, conditions)
+        if event and (limiting_event is None or event.known_at > limiting_event.known_at):
+            limiting_event = event
+        draft = required_depth_cm(trip, leg, resources, 0)
+        margin = fraction(leg.margin_m) * 100
+        max_kg = _draft_capacity(trip, leg, resources, depth) if depth is not None else None
+        if max_kg is not None:
+            capacities.append(max_kg)
+        source = forecast.source_ref if forecast else event.source_ref if event else trip.source_ref
+        known_at = forecast.known_at if forecast else event.known_at if event else data.manifest.known_at
+        status = forecast.status if forecast else "observed" if event else "scenario"
+        limits.append(EventLegLimit(
+            **common, limit_kind="depth", max_kg=max_kg, depth_cm=float(depth) if depth is not None else None,
+            required_depth_cm=float(draft), margin_cm=float(margin),
+            spare_cm=float(depth - draft) if depth is not None else None,
+            source_ref=source, known_at=known_at, status=status if depth is not None else "unknown",
+            reason=f"Глубина {float(depth):g} см, запас под килем {float(margin):g} см, "
+            f"предел массы по осадке {max_kg // data.unit_kg * data.unit_kg:g} кг"
+            if depth is not None else "Нет промера, покрывающего весь интервал перехода",
+        ))
+        environmental, denied = _environmental_limits(leg, conditions, reports, required_winds.get(leg.segment))
+        blocked |= denied
+        limits.extend(environmental)
+        assessed_legs.append(leg.model_copy(update={
+            "draft_m": float((draft - margin) / 100),
+            "depth_m": float(depth / 100) if depth is not None else None,
+        }))
+    return PathLimits(
+        path=trip.path.model_copy(update={"legs": assessed_legs}), max_kg=min(capacities),
+        max_m3=min(volumes), uses=uses, latest_start=latest,
+        limits=limits, limiting_event=limiting_event, blocked=blocked,
+        conditional=any(limit.status == "unknown" for limit in limits) or any(
+            leg.window is None for leg in assessed_legs
+        ),
+        unknown_depth=any(limit.limit_kind == "depth" and limit.status == "unknown" for limit in limits),
+    )
+
+
+def reservations_overlap(first: ResourceUse, second: ResourceUse) -> bool:
+    early, late = sorted((first, second), key=lambda use: use.start)
+    return early.end > late.start or early.destination != late.origin
+
+
+def common_path_conflict(first: PathLimits, second: PathLimits) -> bool:
+    return any(reservations_overlap(first.uses[rid], second.uses[rid]) for rid in first.uses.keys() & second.uses.keys())
+
+
+def measure_protected_periods(data: EventReplanInput) -> dict[str, list[Period]]:
+    protected = {}
+    for move in data.locked_moves:
+        if move.reservations:
+            for reservation in move.reservations:
+                protected.setdefault(reservation.resource_id, []).append(Period(start=reservation.start, end=reservation.end))
+        elif move.latest_start < move.acceptance_at:
+            protected.setdefault(move.resource_id, []).append(Period(start=move.latest_start, end=move.acceptance_at))
+    return protected

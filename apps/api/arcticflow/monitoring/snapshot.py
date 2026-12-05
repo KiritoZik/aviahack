@@ -1,3 +1,4 @@
+from arcticflow.monitoring.facts import lot_states
 from contracts.decision import Bundle, Snapshot, Totals
 from forecast.evidence import known_reports
 from forecast.river import forecast, passage_depth_windows
@@ -70,6 +71,7 @@ def snapshot(bundle: Bundle, as_of, point: str, cargo: str, revision: str | None
         snapshot_id=f"{snapshot_id}/{revision}" if revision else snapshot_id,
         revision=revision,
         allocation=allocation,
+        lot_states=lot_states(bundle, as_of, point, cargo),
         contingency=contingency,
         depth_windows=passage_depth_windows([s.baseline, *s.alternatives], forecasts) if selected else [],
         origin_class=bundle.origin_class,

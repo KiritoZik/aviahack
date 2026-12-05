@@ -1,0 +1,3800 @@
+{
+  "schema": "gefs-operating-v1",
+  "license": "NOAA NODD open-use terms (attribution requested): https://registry.opendata.aws/noaa-gefs/",
+  "boxes": {
+    "yana": [
+      69.5,
+      71.0,
+      134.5,
+      137.0
+    ],
+    "indigirka": [
+      66.0,
+      71.0,
+      143.0,
+      149.0
+    ]
+  },
+  "records": [
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T21:50:12Z",
+      "valid_from": "2026-09-16T18:00:00Z",
+      "valid_to": "2026-09-17T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:83bccabec3e9013e45107aadd656c77e088029420c78b192e7d4bea4c869d4a3",
+      "index_sha256": "sha256:8afba19fc61aeb5e08196170cdd024787e1d64869b0b489875fa41b3392d41ab",
+      "member": "c00",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 1.521,
+          "air_temp_max_c": 3.721,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.587
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": 0.321,
+          "air_temp_max_c": 5.721,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.874
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T21:56:16Z",
+      "valid_from": "2026-09-17T12:00:00Z",
+      "valid_to": "2026-09-17T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:009156fd23a78cfe6c800bd639f4f08b8a0d9f77b622a58d70c2f65f9e518655",
+      "index_sha256": "sha256:58ec6acf7cc5a18eddcd256aef70d2fc1adf1bc03d1a281bf70081deec577083",
+      "member": "c00",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.092,
+          "air_temp_max_c": 1.308,
+          "precip_6h_mean_mm": 0.401,
+          "wind_10m_max_m_s": 5.514
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.092,
+          "air_temp_max_c": 0.908,
+          "precip_6h_mean_mm": 0.151,
+          "wind_10m_max_m_s": 6.158
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T22:06:59Z",
+      "valid_from": "2026-09-18T12:00:00Z",
+      "valid_to": "2026-09-18T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:215d3e3d62c2fa3a0aa0fca1661248e040b056606250b3097f9bdd41731efa19",
+      "index_sha256": "sha256:601ebe667c205fcf58a13787deeb0a57ec94d14f6a935f5f5ee9e38c1d67c035",
+      "member": "c00",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -7.81,
+          "air_temp_max_c": -4.51,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.155
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -7.01,
+          "air_temp_max_c": 1.19,
+          "precip_6h_mean_mm": 0.032,
+          "wind_10m_max_m_s": 3.008
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T22:19:11Z",
+      "valid_from": "2026-09-19T12:00:00Z",
+      "valid_to": "2026-09-19T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:82840c1ec325320ef8cd470d153e69e4554b8098211f9c16e781964be3464452",
+      "index_sha256": "sha256:8fbcf1d706d8ce75b11b06e12e3f76c0a94fa09402e6b038ba00585ad2a7af32",
+      "member": "c00",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -3.069,
+          "air_temp_max_c": 2.131,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.54
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.769,
+          "air_temp_max_c": 1.831,
+          "precip_6h_mean_mm": 0.015,
+          "wind_10m_max_m_s": 8.033
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T22:34:25Z",
+      "valid_from": "2026-09-21T12:00:00Z",
+      "valid_to": "2026-09-21T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:fbb0984a43795532d729601bc3b788ecfe99a07c12addd29996b080e0776bf22",
+      "index_sha256": "sha256:e5381b4172e6af1eac25ae63cffd06aae67956f6b9acd6e92591b64c5bdf3093",
+      "member": "c00",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.685,
+          "air_temp_max_c": 1.515,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.128
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.385,
+          "air_temp_max_c": 2.315,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.955
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T21:50:15Z",
+      "valid_from": "2026-09-16T18:00:00Z",
+      "valid_to": "2026-09-17T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:b51b0916b159e8bfb1ebe97b1bf08faba0f872fb78edf4ecea234e3baed2ba66",
+      "index_sha256": "sha256:68d14a36b4a1986e78951b234ebcfac3455415243013559db34a0308aa95e5da",
+      "member": "p01",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 1.343,
+          "air_temp_max_c": 3.743,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.73
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": 0.443,
+          "air_temp_max_c": 6.043,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.535
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T21:58:21Z",
+      "valid_from": "2026-09-17T12:00:00Z",
+      "valid_to": "2026-09-17T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:0af94e6586a2dee56e5da5682a034f464c1e042d68920a69f013c556ba2d98bd",
+      "index_sha256": "sha256:80552b7023176a4d6d1b2121091d1bf8f80bf9c56a33492b44e661284c06a539",
+      "member": "p01",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.55,
+          "air_temp_max_c": 1.45,
+          "precip_6h_mean_mm": 0.633,
+          "wind_10m_max_m_s": 6.017
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.05,
+          "air_temp_max_c": 1.45,
+          "precip_6h_mean_mm": 0.19,
+          "wind_10m_max_m_s": 6.394
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T22:10:10Z",
+      "valid_from": "2026-09-18T12:00:00Z",
+      "valid_to": "2026-09-18T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:11f2542db9637507e6f507476f0cd4c30ea054bea7e26a00735754b4d8173ea6",
+      "index_sha256": "sha256:af7e656ec80a51f6fdcebc7269a88161f1e1a843dc6f5b6c308678e867e50050",
+      "member": "p01",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -6.598,
+          "air_temp_max_c": -2.398,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 1.666
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.498,
+          "air_temp_max_c": 0.202,
+          "precip_6h_mean_mm": 0.04,
+          "wind_10m_max_m_s": 3.319
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T22:21:53Z",
+      "valid_from": "2026-09-19T12:00:00Z",
+      "valid_to": "2026-09-19T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:9ad01be5a426926dbd24c8b44b08f02f6016e93376b670012fa752a6370ddb33",
+      "index_sha256": "sha256:cc8e5658348269865ed8ed1a98ba3821a11af94cec181b82d7a6239cb48723e2",
+      "member": "p01",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -3.05,
+          "air_temp_max_c": 1.05,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.354
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.45,
+          "air_temp_max_c": 1.95,
+          "precip_6h_mean_mm": 0.014,
+          "wind_10m_max_m_s": 7.368
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T22:42:02Z",
+      "valid_from": "2026-09-21T12:00:00Z",
+      "valid_to": "2026-09-21T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:bc7ad19c51a4c5a67dd25a464ab0a726ddd3d3f700cf6b554479c980805f37b7",
+      "index_sha256": "sha256:b15732714eedf5170bae6a5e815a4e07c38ee2fdf6e0618967ad43af3b346cbf",
+      "member": "p01",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.05,
+          "air_temp_max_c": 1.25,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.613
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.75,
+          "air_temp_max_c": 3.25,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.388
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T21:50:12Z",
+      "valid_from": "2026-09-16T18:00:00Z",
+      "valid_to": "2026-09-17T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:f63f3e51d019be2a99b8881937c68469250e437330228761414dafaa342937a9",
+      "index_sha256": "sha256:945910c0775d084142896f0437088c2071b32bf97d9bad92f66877d5886f98e8",
+      "member": "p02",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 1.45,
+          "air_temp_max_c": 3.45,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.787
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": 0.35,
+          "air_temp_max_c": 5.75,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.84
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T21:58:21Z",
+      "valid_from": "2026-09-17T12:00:00Z",
+      "valid_to": "2026-09-17T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:ae9709a535b8d78141abefd304c9cbe81218433017264c4ee0c7e3fdeba05858",
+      "index_sha256": "sha256:8a762dce7a19de62b097bc3a21bdff62f362702da1d134fc54fa9c3a59479140",
+      "member": "p02",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.866,
+          "air_temp_max_c": 1.234,
+          "precip_6h_mean_mm": 0.408,
+          "wind_10m_max_m_s": 5.519
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.166,
+          "air_temp_max_c": 1.534,
+          "precip_6h_mean_mm": 0.09,
+          "wind_10m_max_m_s": 5.278
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T22:10:09Z",
+      "valid_from": "2026-09-18T12:00:00Z",
+      "valid_to": "2026-09-18T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:5802ce4bfb03bf2f3e751013be139e1a1b00d9232a3ff6b96c0ebfbae150dd4f",
+      "index_sha256": "sha256:517fe0471f74bc1c2be6cd1cfafd9c54d7458471b51bac64e4af1785652aa6e2",
+      "member": "p02",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -6.812,
+          "air_temp_max_c": -3.612,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.909
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.512,
+          "air_temp_max_c": -0.012,
+          "precip_6h_mean_mm": 0.012,
+          "wind_10m_max_m_s": 3.512
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T22:21:56Z",
+      "valid_from": "2026-09-19T12:00:00Z",
+      "valid_to": "2026-09-19T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:d3a553dbc9600914172acdcddd0e867d8db85329070bcb72603d950ace1c8c71",
+      "index_sha256": "sha256:dc12384832ec023b5d63411aecde6080d033d035f670d51d3283a09c89bd0b9b",
+      "member": "p02",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.891,
+          "air_temp_max_c": 0.409,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.997
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.291,
+          "air_temp_max_c": 1.709,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 7.534
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091618",
+      "issued_at": "2026-09-16T18:00:00Z",
+      "known_at": "2026-09-16T22:42:11Z",
+      "valid_from": "2026-09-21T12:00:00Z",
+      "valid_to": "2026-09-21T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260916/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:c8a333b8541598e89f9214d6c6bdfe45f4ee48229f64330e92e8d6cf5bf714b9",
+      "index_sha256": "sha256:26ff5f6f4b920ac93127a4efb24c663db2279dc9c5e713cfa9cbd9121ed829ab",
+      "member": "p02",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -0.712,
+          "air_temp_max_c": 1.288,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.777
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.112,
+          "air_temp_max_c": 4.088,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.618
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T21:48:21Z",
+      "valid_from": "2026-09-17T18:00:00Z",
+      "valid_to": "2026-09-18T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:ea2085668d963b39920797705d7cefe51ef348dffc0a02a42b3477d3ecda2222",
+      "index_sha256": "sha256:209b43d3e3821d4fc96efbc9891733cff14d71d61109ce90558dd90d589ba16a",
+      "member": "c00",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.662,
+          "air_temp_max_c": 0.038,
+          "precip_6h_mean_mm": 0.159,
+          "wind_10m_max_m_s": 6.036
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.862,
+          "air_temp_max_c": 5.938,
+          "precip_6h_mean_mm": 0.036,
+          "wind_10m_max_m_s": 5.097
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T21:55:58Z",
+      "valid_from": "2026-09-18T12:00:00Z",
+      "valid_to": "2026-09-18T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:304eb4985e741e3a6ca3f952576dec65bd6d7d5d3e2c7dc7dd5ec11fb8e17ca4",
+      "index_sha256": "sha256:f6068e2fcaef3d86e086d1cdc6bb45a435b2598eaf4de41d256b26c6bbe2938b",
+      "member": "c00",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -7.988,
+          "air_temp_max_c": -4.588,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.13
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -7.188,
+          "air_temp_max_c": 0.212,
+          "precip_6h_mean_mm": 0.022,
+          "wind_10m_max_m_s": 3.622
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T22:04:41Z",
+      "valid_from": "2026-09-19T12:00:00Z",
+      "valid_to": "2026-09-19T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:843a0b70adb736236fe5445a856da496eb9e06fc66e8928fdc674ac48ad2d08d",
+      "index_sha256": "sha256:6c056068d584d147fce459277a3d565d942fa877b604eb0056a9028b0f44e08b",
+      "member": "c00",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.35,
+          "air_temp_max_c": 0.45,
+          "precip_6h_mean_mm": 0.067,
+          "wind_10m_max_m_s": 6.486
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.95,
+          "air_temp_max_c": 1.75,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 7.697
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T22:11:59Z",
+      "valid_from": "2026-09-20T12:00:00Z",
+      "valid_to": "2026-09-20T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:304a1fc4dc4edbee2886690ac4eb9d74a28f3d5153dcd4b9dac1cb4507fefe55",
+      "index_sha256": "sha256:5bb236f26ecb8c8fd0d782f6c0307079c0b9770c6cebe6450e7653f7ed011ae5",
+      "member": "c00",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.502,
+          "air_temp_max_c": 1.698,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.197
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.702,
+          "air_temp_max_c": 3.598,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 7.161
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T22:31:45Z",
+      "valid_from": "2026-09-22T12:00:00Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:c2105f618a30b92a76ebc737c551896996db24374804a64032a1de01f9ab7edf",
+      "index_sha256": "sha256:90cdeb98219f9ec8d5ba3b124b87f3a756ad2f67eaf001bd2f2c547aee9fde01",
+      "member": "c00",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.794,
+          "air_temp_max_c": 1.506,
+          "precip_6h_mean_mm": 0.25,
+          "wind_10m_max_m_s": 2.82
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.194,
+          "air_temp_max_c": 1.906,
+          "precip_6h_mean_mm": 0.043,
+          "wind_10m_max_m_s": 5.076
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T21:48:40Z",
+      "valid_from": "2026-09-17T18:00:00Z",
+      "valid_to": "2026-09-18T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:01f6a569d9563553dc322ff7b4cf230cfc1875c05848f21d2f9957b94fc8bf70",
+      "index_sha256": "sha256:825af3ae136fa2c0aa2917d6a474f0b68e8873db75080599bd50f4e2227785ce",
+      "member": "p01",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.895,
+          "air_temp_max_c": -0.195,
+          "precip_6h_mean_mm": 0.15,
+          "wind_10m_max_m_s": 6.243
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.495,
+          "air_temp_max_c": 6.005,
+          "precip_6h_mean_mm": 0.051,
+          "wind_10m_max_m_s": 5.048
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T21:57:58Z",
+      "valid_from": "2026-09-18T12:00:00Z",
+      "valid_to": "2026-09-18T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:9dc6622a2952ee3b30163236a3d5406d460326d5353133cb72c84cf64353b83a",
+      "index_sha256": "sha256:d99a1dd935a9f204293428c8536d930139b36c341b319b79c6eec4897ce82614",
+      "member": "p01",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -7.25,
+          "air_temp_max_c": -4.75,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.287
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -7.35,
+          "air_temp_max_c": 0.35,
+          "precip_6h_mean_mm": 0.043,
+          "wind_10m_max_m_s": 3.474
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T22:08:49Z",
+      "valid_from": "2026-09-19T12:00:00Z",
+      "valid_to": "2026-09-19T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:291dc3aead34a3a67a97a4f2776720da579a1ebdbc33081916f508f3441d6af1",
+      "index_sha256": "sha256:9f7ae6d934c692cf442812bbed89c6f42fabf86d61a3ab02814e631daeb09695",
+      "member": "p01",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.75,
+          "air_temp_max_c": 0.15,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.214
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.45,
+          "air_temp_max_c": 0.95,
+          "precip_6h_mean_mm": 0.012,
+          "wind_10m_max_m_s": 7.255
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T22:17:08Z",
+      "valid_from": "2026-09-20T12:00:00Z",
+      "valid_to": "2026-09-20T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:31ee676c5429f187057123d81bb34c0f213f06bf3ece5c3ea2176a6576d41674",
+      "index_sha256": "sha256:3f8a0121bb16571e88bce4a78f0458e8289a43ac89c23759a817500f86b752ea",
+      "member": "p01",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.926,
+          "air_temp_max_c": 1.474,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.632
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.226,
+          "air_temp_max_c": 3.274,
+          "precip_6h_mean_mm": 0.01,
+          "wind_10m_max_m_s": 6.929
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T22:41:04Z",
+      "valid_from": "2026-09-22T12:00:00Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:ff9b2ec02efd4e4b63e1d252821afdded7b94bc7c2d70e4d25fbd7b76a3074d0",
+      "index_sha256": "sha256:892f05541ca19b4992873cd5bc8dbdb5d6bbcce459faffe09da530f00599865d",
+      "member": "p01",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.838,
+          "air_temp_max_c": 3.262,
+          "precip_6h_mean_mm": 0.108,
+          "wind_10m_max_m_s": 4.546
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.738,
+          "air_temp_max_c": 3.362,
+          "precip_6h_mean_mm": 0.031,
+          "wind_10m_max_m_s": 5.794
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T21:48:37Z",
+      "valid_from": "2026-09-17T18:00:00Z",
+      "valid_to": "2026-09-18T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:c299e154709691a726da1cfb694ef5bb3a50721ba24d1fb91a4d1e8b3f7195d2",
+      "index_sha256": "sha256:cb15e48f2e62e9e631df766086983ffa25d31900b75eba15e8901bf9a9234241",
+      "member": "p02",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.804,
+          "air_temp_max_c": -0.504,
+          "precip_6h_mean_mm": 0.079,
+          "wind_10m_max_m_s": 6.292
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.704,
+          "air_temp_max_c": 6.096,
+          "precip_6h_mean_mm": 0.031,
+          "wind_10m_max_m_s": 5.184
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T21:57:58Z",
+      "valid_from": "2026-09-18T12:00:00Z",
+      "valid_to": "2026-09-18T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:17d184098aeb136936d882e7856c02a0a7093646c8a5c0bf5a9f7e3e11bec1a8",
+      "index_sha256": "sha256:553986f6240cee99b253949edca21d15b2eb10f360545be4eb78b9a3ed4f8207",
+      "member": "p02",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -7.464,
+          "air_temp_max_c": -3.964,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.304
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.564,
+          "air_temp_max_c": 0.536,
+          "precip_6h_mean_mm": 0.012,
+          "wind_10m_max_m_s": 3.047
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T22:08:41Z",
+      "valid_from": "2026-09-19T12:00:00Z",
+      "valid_to": "2026-09-19T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:afd1a4b24736b2923e44ea4e397c73c67ed53d855537759b3677b538a24581ed",
+      "index_sha256": "sha256:03483d03b20156ab9a6480228ade719bf5f151fa8acc656753ffdffcd6e7aecb",
+      "member": "p02",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -3.423,
+          "air_temp_max_c": 0.277,
+          "precip_6h_mean_mm": 0.025,
+          "wind_10m_max_m_s": 6.325
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.523,
+          "air_temp_max_c": 2.677,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 8.165
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T22:17:02Z",
+      "valid_from": "2026-09-20T12:00:00Z",
+      "valid_to": "2026-09-20T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:8e176aef577a667f7e763d1777f2f61b2866781d1e4d27e3df6dfb0ae14740a1",
+      "index_sha256": "sha256:eb434c2f40b510cde10ea174e620dbe6da8b192121b4951422ef8ee55632622d",
+      "member": "p02",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.55,
+          "air_temp_max_c": 2.25,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.977
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.75,
+          "air_temp_max_c": 3.95,
+          "precip_6h_mean_mm": 0.129,
+          "wind_10m_max_m_s": 9.025
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091718",
+      "issued_at": "2026-09-17T18:00:00Z",
+      "known_at": "2026-09-17T22:41:03Z",
+      "valid_from": "2026-09-22T12:00:00Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260917/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:3b0f5a1258b9580b64073d9d9716c61d84d6931d969a979d8a2fe2f7f8a71d08",
+      "index_sha256": "sha256:0d86cfc5fd4c3a7ac76943affddca84d575986fb0533088c4beae88ef525b678",
+      "member": "p02",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.242,
+          "air_temp_max_c": 1.458,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.804
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.542,
+          "air_temp_max_c": 3.958,
+          "precip_6h_mean_mm": 0.168,
+          "wind_10m_max_m_s": 7.119
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T21:49:29Z",
+      "valid_from": "2026-09-18T18:00:00Z",
+      "valid_to": "2026-09-19T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:ce8425fa06fcd14d4b192b888c7b1bdbf92f45926b35d00aadf5ab896c5860ae",
+      "index_sha256": "sha256:d36c93ae0f5e8683738ca1434b5a46cfb83a50d60dfc563f6ad8671196e2cbcd",
+      "member": "c00",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.913,
+          "air_temp_max_c": -0.413,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.314
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.913,
+          "air_temp_max_c": 2.087,
+          "precip_6h_mean_mm": 0.003,
+          "wind_10m_max_m_s": 5.403
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T21:55:59Z",
+      "valid_from": "2026-09-19T12:00:00Z",
+      "valid_to": "2026-09-19T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:b4b31986cfca762004ae8a7e2e7c3d37d975cc660f835d50457f1928ee8547a0",
+      "index_sha256": "sha256:4798fbb2690d3abda5a75d93c6bc46957d95029314be53a662209f2cdffd6189",
+      "member": "c00",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.477,
+          "air_temp_max_c": 0.323,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.33
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.377,
+          "air_temp_max_c": 0.523,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.845
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T22:05:01Z",
+      "valid_from": "2026-09-20T12:00:00Z",
+      "valid_to": "2026-09-20T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:e64e46a3792233df3e5a82fdbf1c7dd238923a0f3b93c9cc868f81e74be5d239",
+      "index_sha256": "sha256:3539280ff27a77bb1fd676e30be5e9f6e02f603b09ea58269e80555c157aa2d6",
+      "member": "c00",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.098,
+          "air_temp_max_c": 2.502,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.203
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.498,
+          "air_temp_max_c": 2.802,
+          "precip_6h_mean_mm": 0.004,
+          "wind_10m_max_m_s": 6.486
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T22:14:37Z",
+      "valid_from": "2026-09-21T12:00:00Z",
+      "valid_to": "2026-09-21T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:d762aaaf2f8f6aa6645632a1a13fe2fcafb097031b517e299fe777018b4278e9",
+      "index_sha256": "sha256:14c76def9dedf3df36c375282792a5eb2fe8630be41d8be5e495bff0b5baf411",
+      "member": "c00",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.88,
+          "air_temp_max_c": 1.62,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.798
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.58,
+          "air_temp_max_c": 1.42,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.417
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T22:32:53Z",
+      "valid_from": "2026-09-23T12:00:00Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:7105e72769fcc3a3a1a4b4c77f2ec901a879cfc0e9a5cc67cc4cadb4a4cc91f6",
+      "index_sha256": "sha256:2f5c1ec61a9c6a5a1a671f8100b053505a4bff064efb094ab798d2ae4691030b",
+      "member": "c00",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.15,
+          "air_temp_max_c": 1.45,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.722
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.45,
+          "air_temp_max_c": 3.75,
+          "precip_6h_mean_mm": 0.162,
+          "wind_10m_max_m_s": 4.858
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T21:49:38Z",
+      "valid_from": "2026-09-18T18:00:00Z",
+      "valid_to": "2026-09-19T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:fd285b9374403f239adbac5c897a326ebb3ee44e0109e68ccc3d59c578933586",
+      "index_sha256": "sha256:1408b409c948cab866d3d1a9f0d028f419f631e552a26d305d425ee95e48217a",
+      "member": "p01",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -3.115,
+          "air_temp_max_c": -0.315,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.247
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.815,
+          "air_temp_max_c": 1.585,
+          "precip_6h_mean_mm": 0.009,
+          "wind_10m_max_m_s": 5.273
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T21:59:28Z",
+      "valid_from": "2026-09-19T12:00:00Z",
+      "valid_to": "2026-09-19T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:277a47fa488e30f219f73cad1940898519a24bd9b6ecd3503352acbb0d480c86",
+      "index_sha256": "sha256:2bb327e41ff9876538bfc4dbab0db1ba79d8a73abf5df37a816a88b358e1a10f",
+      "member": "p01",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -3.209,
+          "air_temp_max_c": 0.091,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.993
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.309,
+          "air_temp_max_c": 0.291,
+          "precip_6h_mean_mm": 0.005,
+          "wind_10m_max_m_s": 8.519
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T22:08:33Z",
+      "valid_from": "2026-09-20T12:00:00Z",
+      "valid_to": "2026-09-20T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:c02d372b0d88786a6ddf8967fdb9126e27442c655b13613b1b3887795b0115cc",
+      "index_sha256": "sha256:db6513773f1efa047ce06ec7da9f0d74ebd7a4c933f8035e8d3ab573827b5131",
+      "member": "p01",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.429,
+          "air_temp_max_c": 2.371,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.467
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.129,
+          "air_temp_max_c": 2.971,
+          "precip_6h_mean_mm": 0.003,
+          "wind_10m_max_m_s": 6.099
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T22:20:11Z",
+      "valid_from": "2026-09-21T12:00:00Z",
+      "valid_to": "2026-09-21T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:d0e14018836cfe68dbbbb29aaf0bafb81d77a1589c918f898e849c9524a1d0dd",
+      "index_sha256": "sha256:e24666749c1c30a522bff79d095efe0f19aad555284df4ea8906df686f4d5b46",
+      "member": "p01",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.65,
+          "air_temp_max_c": -0.05,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.305
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.75,
+          "air_temp_max_c": 2.55,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.624
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T22:39:48Z",
+      "valid_from": "2026-09-23T12:00:00Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:fe6d455e9ad846003df5162bfe8b99c88a520c5aa8e8c260a8bb0615a1575d77",
+      "index_sha256": "sha256:af1f8f847b6dd11b13bcdc03a68789016aeb31575ca09cdc466fab67bb59e462",
+      "member": "p01",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.878,
+          "air_temp_max_c": -0.078,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.262
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.278,
+          "air_temp_max_c": 2.022,
+          "precip_6h_mean_mm": 0.01,
+          "wind_10m_max_m_s": 3.707
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T21:49:36Z",
+      "valid_from": "2026-09-18T18:00:00Z",
+      "valid_to": "2026-09-19T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:6ec4747e9a8d45329b9b45b494c80c442d6acd5189d6244481073924869dc6f6",
+      "index_sha256": "sha256:9ac384d752345ee00b4719f6aa4aaa7d15e29621a0de4b262c9a1bf994cc18e6",
+      "member": "p02",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.55,
+          "air_temp_max_c": -0.35,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.791
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.25,
+          "air_temp_max_c": 2.35,
+          "precip_6h_mean_mm": 0.018,
+          "wind_10m_max_m_s": 5.694
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T21:59:29Z",
+      "valid_from": "2026-09-19T12:00:00Z",
+      "valid_to": "2026-09-19T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:543efd465ebb6c71c2049cceeba57d90429ce3faafb62f0321d0e64ca5120d5d",
+      "index_sha256": "sha256:baa6d17550cd976c7d9deccf3d8e60d5b9f78412e710e415234f6ee9121bb3e3",
+      "member": "p02",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.45,
+          "air_temp_max_c": -0.05,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.447
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.45,
+          "air_temp_max_c": 0.85,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.846
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T22:08:37Z",
+      "valid_from": "2026-09-20T12:00:00Z",
+      "valid_to": "2026-09-20T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:6462af6f7b02e84b4ea4e3d7201efb8c45e11b9ff16e5276ec2906c630a937d9",
+      "index_sha256": "sha256:f42a14c96bfa538ca82895f61a8d737d44e40e65e1622703924c7e29eb10c452",
+      "member": "p02",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.123,
+          "air_temp_max_c": 2.177,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.343
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.923,
+          "air_temp_max_c": 5.677,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 7.217
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T22:20:10Z",
+      "valid_from": "2026-09-21T12:00:00Z",
+      "valid_to": "2026-09-21T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:27223f3148f607f9538ec9ca35797638c8190603e2f6ee219fa2fb7fba4668c7",
+      "index_sha256": "sha256:8007adb2a7a0395ea8a4f6a4239eec4b046952af4ab2777409c99034908c344d",
+      "member": "p02",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.35,
+          "air_temp_max_c": 1.65,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.429
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.85,
+          "air_temp_max_c": 2.15,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.25
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091818",
+      "issued_at": "2026-09-18T18:00:00Z",
+      "known_at": "2026-09-18T22:39:48Z",
+      "valid_from": "2026-09-23T12:00:00Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260918/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:7b05fe40f38291a70ec12fe6828b6e4859488a2fd19b9ceaadf3a5f334a6b2e9",
+      "index_sha256": "sha256:7185748a2709bc2d270f4941373d8970f4d29dafa3f414543bcad6b1af5a65e6",
+      "member": "p02",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -0.617,
+          "air_temp_max_c": 4.583,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 7.364
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.317,
+          "air_temp_max_c": 3.083,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.843
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T21:47:42Z",
+      "valid_from": "2026-09-19T18:00:00Z",
+      "valid_to": "2026-09-20T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:f3278ecb834b346f04ea18a9fb4e118ff49ef232033132c5809673e60e6918ce",
+      "index_sha256": "sha256:c87976ba469bf3376e30d0a12a43dc6f360fb506c6abf4fa2f70a0bf477434ff",
+      "member": "c00",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 1.323,
+          "air_temp_max_c": 3.823,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.867
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.077,
+          "air_temp_max_c": 4.423,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 7.825
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T21:54:18Z",
+      "valid_from": "2026-09-20T12:00:00Z",
+      "valid_to": "2026-09-20T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:70cc553002ae037a01263772a81af527bc2072a6a374fe7dc98ea88e04e24dd9",
+      "index_sha256": "sha256:5d9970adf0215e0fd583369963fe4b5ac8305d15daca8fe211233549d1b1f110",
+      "member": "c00",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.023,
+          "air_temp_max_c": 2.177,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.077
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.523,
+          "air_temp_max_c": 2.077,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.665
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T22:06:17Z",
+      "valid_from": "2026-09-21T12:00:00Z",
+      "valid_to": "2026-09-21T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:59b3c3c7d18d5fb9eea2010c0b4f1546016a5f0ea59d3ae4bac771f766bb8c6c",
+      "index_sha256": "sha256:f7638f4cfb5dfa14abb0b481c14d291c65b760e8c235d6279bc0b831f146ebcc",
+      "member": "c00",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.844,
+          "air_temp_max_c": 1.456,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.9
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.844,
+          "air_temp_max_c": 1.556,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.478
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T22:15:20Z",
+      "valid_from": "2026-09-22T12:00:00Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:99f3bb812896ed956708c4f7c5fa8f0dfd38e2db5fc88e42b676401aa0788c2e",
+      "index_sha256": "sha256:3d63225948d927183b1bdea70eead266290acf822db1793dfa7695125e3e175c",
+      "member": "c00",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.631,
+          "air_temp_max_c": 3.269,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.262
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.631,
+          "air_temp_max_c": 3.069,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.702
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T22:30:10Z",
+      "valid_from": "2026-09-24T12:00:00Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:ee4f29f31bff54e624a2324268bc37722fb1c709f072a3049003a1cf9acafd5f",
+      "index_sha256": "sha256:ea13d5f44dd08f383081f0c951dcbdc5b3a19007e0f3e12bf77f4e9ea401bb4c",
+      "member": "c00",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.467,
+          "air_temp_max_c": 1.433,
+          "precip_6h_mean_mm": 2.775,
+          "wind_10m_max_m_s": 10.352
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.667,
+          "air_temp_max_c": 3.833,
+          "precip_6h_mean_mm": 0.434,
+          "wind_10m_max_m_s": 9.244
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T21:50:48Z",
+      "valid_from": "2026-09-19T18:00:00Z",
+      "valid_to": "2026-09-20T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:5e64d941e7ce3a5175cbafeab81aadab3feafbceb80597450e7a3dddb3cb2972",
+      "index_sha256": "sha256:ca122c2f05685097eb3c3c2f9bd3d6a23b0c11d6978bab48d62df5cc62521efe",
+      "member": "p01",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 1.215,
+          "air_temp_max_c": 3.515,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.42
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.985,
+          "air_temp_max_c": 4.515,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 7.791
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T21:56:40Z",
+      "valid_from": "2026-09-20T12:00:00Z",
+      "valid_to": "2026-09-20T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:e9b15a6373a13a38f0caa133fa4044bdfa1828e8fe32dba7e9d62714757563e2",
+      "index_sha256": "sha256:9ef7ecda04d5d937923b32888a616e429ca4101bf5084227af8c9d26d21b3f25",
+      "member": "p01",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.95,
+          "air_temp_max_c": 1.55,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.066
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.15,
+          "air_temp_max_c": 0.95,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.633
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T22:09:30Z",
+      "valid_from": "2026-09-21T12:00:00Z",
+      "valid_to": "2026-09-21T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:365e2c02bd748660605cfcf8602ec9ffc3f1d0f78d802d8bb7f3d5cb02a402b0",
+      "index_sha256": "sha256:812c9e9ba2c323ff04bbe40382244f5f06ccc9b5bcc9940c86ffb36411d95a44",
+      "member": "p01",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.75,
+          "air_temp_max_c": 0.05,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.308
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.75,
+          "air_temp_max_c": 0.95,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.193
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T22:18:23Z",
+      "valid_from": "2026-09-22T12:00:00Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:b9e5959839fa0f54bfab5e67479dd394c0f9939e50f9c3db72c1dcf3dc21dfd6",
+      "index_sha256": "sha256:945050fbacce5e500374f77e5f7c4b0106327cf81a08592d80a3fdf1b622865e",
+      "member": "p01",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.821,
+          "air_temp_max_c": 3.379,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 2.279
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.521,
+          "air_temp_max_c": 2.879,
+          "precip_6h_mean_mm": 0.049,
+          "wind_10m_max_m_s": 3.218
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T22:39:47Z",
+      "valid_from": "2026-09-24T12:00:00Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:772aaf16e09f248b9df1453f1ba582cd410492078c9fff1d673062fe7d93fb75",
+      "index_sha256": "sha256:072e2a55f092a82024248fb3c2ee2822d6431b085d26ebedc93215bd442f7eb8",
+      "member": "p01",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 0.631,
+          "air_temp_max_c": 2.731,
+          "precip_6h_mean_mm": 0.238,
+          "wind_10m_max_m_s": 5.321
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.069,
+          "air_temp_max_c": 2.131,
+          "precip_6h_mean_mm": 0.007,
+          "wind_10m_max_m_s": 4.656
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T21:50:49Z",
+      "valid_from": "2026-09-19T18:00:00Z",
+      "valid_to": "2026-09-20T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:5b09c61fa39a89dafe996a444caf98061a5ce495e6ebc8aa07dc0602427c728e",
+      "index_sha256": "sha256:431d0bb2c4ccf1e7f1b73f0e5e4d0993dcc1bdde3998643ed1c03ac49c508a2f",
+      "member": "p02",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 1.207,
+          "air_temp_max_c": 3.707,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 7.122
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.193,
+          "air_temp_max_c": 4.507,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 7.961
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T21:56:40Z",
+      "valid_from": "2026-09-20T12:00:00Z",
+      "valid_to": "2026-09-20T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:cf5df01b72546f31c452cc862697b3db33e603b1c9f1118ac22524f1f69f13e8",
+      "index_sha256": "sha256:67b41aaa28a6f2c3f80689a008daa96a0167fecd343262d4ac0233e999ebd5cd",
+      "member": "p02",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -0.95,
+          "air_temp_max_c": 1.95,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.416
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.15,
+          "air_temp_max_c": 1.85,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.225
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T22:09:38Z",
+      "valid_from": "2026-09-21T12:00:00Z",
+      "valid_to": "2026-09-21T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:775a1fecaf0b87ade837065cbfe19b7ff9ef4d5ff603f6886e94c2d038d638b6",
+      "index_sha256": "sha256:b873c482962f2f90ae0d46d8f9918e3b1531d1457c66f33a7aeb141f738b33ea",
+      "member": "p02",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.164,
+          "air_temp_max_c": 1.636,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.068
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.464,
+          "air_temp_max_c": 1.536,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.641
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T22:20:51Z",
+      "valid_from": "2026-09-22T12:00:00Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:797adee6fd169b12b6048e6dcffc43cdd2406536199870f4efe0ea815096456e",
+      "index_sha256": "sha256:45047e30e75956a3bb06657cce222fab491e8f18e147c47f23bf04fe4d2ffc97",
+      "member": "p02",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 0.271,
+          "air_temp_max_c": 4.371,
+          "precip_6h_mean_mm": 0.067,
+          "wind_10m_max_m_s": 8.885
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.229,
+          "air_temp_max_c": 3.471,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.614
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026091918",
+      "issued_at": "2026-09-19T18:00:00Z",
+      "known_at": "2026-09-19T22:39:47Z",
+      "valid_from": "2026-09-24T12:00:00Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260919/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:35fd4a97f521e89acf248900bc3a6bc58c9b7a206440f03c3055d785cb792b2c",
+      "index_sha256": "sha256:4e2afb07acc2338ab7baba11a337b46616a6c06f640609293bd2f71d897b0405",
+      "member": "p02",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -5.75,
+          "air_temp_max_c": -0.95,
+          "precip_6h_mean_mm": 1.304,
+          "wind_10m_max_m_s": 6.199
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.55,
+          "air_temp_max_c": 0.35,
+          "precip_6h_mean_mm": 0.133,
+          "wind_10m_max_m_s": 5.302
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T21:49:51Z",
+      "valid_from": "2026-09-20T18:00:00Z",
+      "valid_to": "2026-09-21T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:4ff38de2e83e548c58c97c04406e2a96e90ad1e3c392f6773c8fe62530605ce3",
+      "index_sha256": "sha256:2b6e3e9f201d1a54306c5fdfe542f6f19a89db3f69626406775170e2b907d6f3",
+      "member": "c00",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 1.887,
+          "air_temp_max_c": 4.587,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.231
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": 0.487,
+          "air_temp_max_c": 6.487,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.745
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T21:55:28Z",
+      "valid_from": "2026-09-21T12:00:00Z",
+      "valid_to": "2026-09-21T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:aeeeab675be7ba82c026d7c141745f3c2a07fc9826b06234f931f148dcf27ef8",
+      "index_sha256": "sha256:606d518990ff72b60f382267904705dd1a39c32d8d5bc909d84255fff4bb1674",
+      "member": "c00",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.809,
+          "air_temp_max_c": 0.991,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.851
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.909,
+          "air_temp_max_c": 1.791,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.249
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T22:06:44Z",
+      "valid_from": "2026-09-22T12:00:00Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:414b89e6ed538b953b2815157352cba4c30df87d150538aba79d6c93de08ddf1",
+      "index_sha256": "sha256:a7b18f5a1da2f8674c8d5400da0ed3491a18f807a0b5a378954bf3469e205ce0",
+      "member": "c00",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.769,
+          "air_temp_max_c": 4.731,
+          "precip_6h_mean_mm": 0.013,
+          "wind_10m_max_m_s": 5.525
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.269,
+          "air_temp_max_c": 3.731,
+          "precip_6h_mean_mm": 0.024,
+          "wind_10m_max_m_s": 3.966
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T22:13:32Z",
+      "valid_from": "2026-09-23T12:00:00Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:e30eb22175cfed830e25ea15bb8b613e0655b3a38f4d6220b20eb7319d6aebdb",
+      "index_sha256": "sha256:b9322fffbe18140e94f82bd87ee58f4c0e91fd1ac7113cb6831fbfe6b89c99d3",
+      "member": "c00",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -0.25,
+          "air_temp_max_c": 4.55,
+          "precip_6h_mean_mm": 0.7,
+          "wind_10m_max_m_s": 5.627
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.25,
+          "air_temp_max_c": 4.85,
+          "precip_6h_mean_mm": 0.083,
+          "wind_10m_max_m_s": 5.35
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T22:29:37Z",
+      "valid_from": "2026-09-25T12:00:00Z",
+      "valid_to": "2026-09-25T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:0f9ecc24861b185df0f645a0d8ef70adc88db3fea1a68b465f549875ae153b4f",
+      "index_sha256": "sha256:beb1262e8321f931655d1508e549df40c9cbea1246edfd51abf1dd745d811770",
+      "member": "c00",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -5.089,
+          "air_temp_max_c": -0.889,
+          "precip_6h_mean_mm": 1.296,
+          "wind_10m_max_m_s": 9.015
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.489,
+          "air_temp_max_c": 4.511,
+          "precip_6h_mean_mm": 0.545,
+          "wind_10m_max_m_s": 8.266
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T21:50:05Z",
+      "valid_from": "2026-09-20T18:00:00Z",
+      "valid_to": "2026-09-21T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:93d5a8e63fc864120bcfd5050ecca42511fd58d09851f59b49ae0e96846ef073",
+      "index_sha256": "sha256:e1dd1f559b4f107f84b6a7ee1c8fceaea0305e332670a19a0ed1f688229564fc",
+      "member": "p01",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.015,
+          "air_temp_max_c": 4.815,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.008
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": 0.315,
+          "air_temp_max_c": 6.115,
+          "precip_6h_mean_mm": 0.006,
+          "wind_10m_max_m_s": 6.041
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T21:55:34Z",
+      "valid_from": "2026-09-21T12:00:00Z",
+      "valid_to": "2026-09-21T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:31dafefd51d0276da01729b9dd93a3c501d26f1fd2fb01e511ec55696c13090e",
+      "index_sha256": "sha256:0eec6e8ea8876e69afb9d5bd8c1b1a6fda80ffd73fd0bbb47066d431f73fa223",
+      "member": "p01",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.623,
+          "air_temp_max_c": 0.677,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.487
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.023,
+          "air_temp_max_c": 2.177,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.808
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T22:10:12Z",
+      "valid_from": "2026-09-22T12:00:00Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:3db4d8228237fcd53cd1a984141632bf08b73d76bcad922ec51025e667f2d578",
+      "index_sha256": "sha256:4612152d2e8506b84d2d258f6b7f4e42e5d43be3501e7a350934fec6aea05f42",
+      "member": "p01",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -3.25,
+          "air_temp_max_c": 4.05,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.056
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.65,
+          "air_temp_max_c": 3.95,
+          "precip_6h_mean_mm": 0.034,
+          "wind_10m_max_m_s": 2.956
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T22:19:16Z",
+      "valid_from": "2026-09-23T12:00:00Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:926e8c86249d24c1a5aeecbdb3a398078966077ef21df5afd01a459aff5b5f69",
+      "index_sha256": "sha256:06a62e485eba823e1e42b110314495e4d7c02ff7fecb13114f29312d259038a5",
+      "member": "p01",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -0.89,
+          "air_temp_max_c": 4.91,
+          "precip_6h_mean_mm": 0.342,
+          "wind_10m_max_m_s": 5.509
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.99,
+          "air_temp_max_c": 3.31,
+          "precip_6h_mean_mm": 0.001,
+          "wind_10m_max_m_s": 4.184
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T22:39:25Z",
+      "valid_from": "2026-09-25T12:00:00Z",
+      "valid_to": "2026-09-25T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:14657557dd4fd1810c8c371c31424bd50013d46ba3ae03ab3b2963e4f921340d",
+      "index_sha256": "sha256:485a8e89586944ab980e04b0efb5a080956a3e14efb8c80fe8a21ac6df36d8a2",
+      "member": "p01",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -6.85,
+          "air_temp_max_c": -2.35,
+          "precip_6h_mean_mm": 0.658,
+          "wind_10m_max_m_s": 5.94
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.95,
+          "air_temp_max_c": 4.15,
+          "precip_6h_mean_mm": 0.735,
+          "wind_10m_max_m_s": 10.223
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T21:50:02Z",
+      "valid_from": "2026-09-20T18:00:00Z",
+      "valid_to": "2026-09-21T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:6c92674777284af4819194ebe6daa81162e3495076eace367d92a1bb54e2a358",
+      "index_sha256": "sha256:153b42f16d96092d2093ce8ff2364fef59c0b243626d21aa3939db4976add82a",
+      "member": "p02",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 1.772,
+          "air_temp_max_c": 4.672,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.56
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": 0.772,
+          "air_temp_max_c": 6.672,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 7.073
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T21:59:02Z",
+      "valid_from": "2026-09-21T12:00:00Z",
+      "valid_to": "2026-09-21T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:b53d3319313632cacef2aaed4637c500f358eab9c50881ad7bdbc96d411ad567",
+      "index_sha256": "sha256:8b04d57c4e7cdc55a20630df324d3091edb2536e3175c2a9d3637d076262a32a",
+      "member": "p02",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.609,
+          "air_temp_max_c": 1.191,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.585
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.709,
+          "air_temp_max_c": 1.691,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.714
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T22:10:22Z",
+      "valid_from": "2026-09-22T12:00:00Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:8ecaaab1a3fb4a364a810e4bc63200c5605a05d5a7779a56d7ef41e636b71dae",
+      "index_sha256": "sha256:61cd9c0d7cfbaf2a796f662811ea11d87f53fa1e58629defad0e9caac85a9bf2",
+      "member": "p02",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.35,
+          "air_temp_max_c": 4.25,
+          "precip_6h_mean_mm": 0.046,
+          "wind_10m_max_m_s": 6.612
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.05,
+          "air_temp_max_c": 3.55,
+          "precip_6h_mean_mm": 0.014,
+          "wind_10m_max_m_s": 4.837
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T22:19:18Z",
+      "valid_from": "2026-09-23T12:00:00Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:af67b1cc576a7b034b74f019b0d22744151b5fd05b227c1eb194d35331c66d9f",
+      "index_sha256": "sha256:f3f9195c7784d3c00645dfab58660c1cca2f15ddc08f63f32799ffa453098fc6",
+      "member": "p02",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.16,
+          "air_temp_max_c": 4.64,
+          "precip_6h_mean_mm": 0.104,
+          "wind_10m_max_m_s": 5.324
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.76,
+          "air_temp_max_c": 3.54,
+          "precip_6h_mean_mm": 0.003,
+          "wind_10m_max_m_s": 5.084
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092018",
+      "issued_at": "2026-09-20T18:00:00Z",
+      "known_at": "2026-09-20T22:39:30Z",
+      "valid_from": "2026-09-25T12:00:00Z",
+      "valid_to": "2026-09-25T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260920/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:379f102ffb09e3a813cee4206f70c9f18aaf99d7a748572cfe128f3273dce824",
+      "index_sha256": "sha256:328e59b7f37e9c4ae35bf4d5c6d42f8081a2fee5e251e24a93bb600dec4190eb",
+      "member": "p02",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -7.246,
+          "air_temp_max_c": -3.946,
+          "precip_6h_mean_mm": 0.546,
+          "wind_10m_max_m_s": 4.458
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -5.646,
+          "air_temp_max_c": 2.554,
+          "precip_6h_mean_mm": 0.474,
+          "wind_10m_max_m_s": 5.965
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T21:48:20Z",
+      "valid_from": "2026-09-21T18:00:00Z",
+      "valid_to": "2026-09-22T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:e0fd5ad372c9245601eb2b80080335dbe4b52a7a806a0ee691f8bff785528bdc",
+      "index_sha256": "sha256:f986fc980d53ca00816900c74263c57590f6afde30f575be8c969036c986a4c0",
+      "member": "c00",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 3.804,
+          "air_temp_max_c": 5.004,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.047
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.296,
+          "air_temp_max_c": 5.904,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.453
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T21:54:47Z",
+      "valid_from": "2026-09-22T12:00:00Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:2141c453594e4b27ab9acf0a0bc04fd0fac0df390d04949ee623bf6b2376b5c1",
+      "index_sha256": "sha256:0522981dd4e99661a9ee562a52523476cf24bc843e5fc6faf935efa9e78d9cc8",
+      "member": "c00",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.246,
+          "air_temp_max_c": 5.054,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.814
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.446,
+          "air_temp_max_c": 3.754,
+          "precip_6h_mean_mm": 0.067,
+          "wind_10m_max_m_s": 3.949
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T22:02:25Z",
+      "valid_from": "2026-09-23T12:00:00Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:9d5ef02f5f4a907f4698c2a69eaeee3b4da2bdf3a45928102d64e5f4191d7b22",
+      "index_sha256": "sha256:741af46e74f48364f26eb648f05fea684907e080b1ae0ec00836a93c7b1103da",
+      "member": "c00",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.298,
+          "air_temp_max_c": 5.602,
+          "precip_6h_mean_mm": 0.017,
+          "wind_10m_max_m_s": 7.092
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.798,
+          "air_temp_max_c": 3.602,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.393
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T22:12:51Z",
+      "valid_from": "2026-09-24T12:00:00Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:a0b469fe545c0fb599074473ee1216fe96d8ea4d260bdccfbad93dbada32f307",
+      "index_sha256": "sha256:b4b0f1e15873e7a8eb353746cbba3f20a114b790bf398d5f79d4bd9ed43dd4af",
+      "member": "c00",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 1.954,
+          "air_temp_max_c": 5.654,
+          "precip_6h_mean_mm": 1.533,
+          "wind_10m_max_m_s": 6.122
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.746,
+          "air_temp_max_c": 6.454,
+          "precip_6h_mean_mm": 0.133,
+          "wind_10m_max_m_s": 6.565
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T22:28:29Z",
+      "valid_from": "2026-09-26T12:00:00Z",
+      "valid_to": "2026-09-26T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:48ea99db8767cf83fbeca186ede45e3f1d08819e37f0099b882b312fed9aa55d",
+      "index_sha256": "sha256:e0ccab14b200eb2976a5689eab6cce38a8548fda26774df48801512472385506",
+      "member": "c00",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -7.883,
+          "air_temp_max_c": -2.983,
+          "precip_6h_mean_mm": 0.075,
+          "wind_10m_max_m_s": 2.281
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -8.783,
+          "air_temp_max_c": 1.117,
+          "precip_6h_mean_mm": 0.188,
+          "wind_10m_max_m_s": 11.042
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T21:48:16Z",
+      "valid_from": "2026-09-21T18:00:00Z",
+      "valid_to": "2026-09-22T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:88c6f09af438cfc1919f902b93f53540daf0c77da3e122d30211edeed4d24b78",
+      "index_sha256": "sha256:378fc3e743cc133c6c90a95811be709477508abcf78b5cbc8bd1d8abc3584a22",
+      "member": "p01",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 3.477,
+          "air_temp_max_c": 5.077,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.823
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.523,
+          "air_temp_max_c": 5.977,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.855
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T21:57:42Z",
+      "valid_from": "2026-09-22T12:00:00Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:feaf5a0a762776e360ec58f433b9573e608477c792798cef8a49db1b4fe952df",
+      "index_sha256": "sha256:f1bc30e5e6d60aa6c12378ebb251a54103ee72ab323668073cef6ff6483b1c60",
+      "member": "p01",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.247,
+          "air_temp_max_c": 4.953,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.621
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.347,
+          "air_temp_max_c": 3.853,
+          "precip_6h_mean_mm": 0.201,
+          "wind_10m_max_m_s": 4.657
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T22:07:56Z",
+      "valid_from": "2026-09-23T12:00:00Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:6fd004b5794e666270c14d5fb310c7135010e77319d4b5d58efc5bd37dc21e77",
+      "index_sha256": "sha256:31091334f5e066be06313fceb4f8038e39efc1039b42c1332e10ed07ff0de5ec",
+      "member": "p01",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.369,
+          "air_temp_max_c": 6.631,
+          "precip_6h_mean_mm": 0.325,
+          "wind_10m_max_m_s": 7.417
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.169,
+          "air_temp_max_c": 4.931,
+          "precip_6h_mean_mm": 0.017,
+          "wind_10m_max_m_s": 5.554
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T22:18:17Z",
+      "valid_from": "2026-09-24T12:00:00Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:be00ee8af5c9830b52b5117fbfe6bdfe20f1f4eedf1b193e046ac640a99b10b6",
+      "index_sha256": "sha256:28dcafba14027dcfad5f038ca7c3ba582acc8c5675c4e175f7c690f5786aec0a",
+      "member": "p01",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 1.308,
+          "air_temp_max_c": 4.608,
+          "precip_6h_mean_mm": 0.767,
+          "wind_10m_max_m_s": 6.481
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.592,
+          "air_temp_max_c": 3.908,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.571
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T22:38:54Z",
+      "valid_from": "2026-09-26T12:00:00Z",
+      "valid_to": "2026-09-26T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:bfe58a2b03dd9b1c96217af46654216717eaec7fbc14f115a3e326762e0f21b0",
+      "index_sha256": "sha256:3389a1bcdf9ad9bd2470efa4edca64b3dd08a502fd8c2e60530f62e46cbff2d0",
+      "member": "p01",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -6.462,
+          "air_temp_max_c": 0.338,
+          "precip_6h_mean_mm": 0.333,
+          "wind_10m_max_m_s": 5.53
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.962,
+          "air_temp_max_c": 3.238,
+          "precip_6h_mean_mm": 1.191,
+          "wind_10m_max_m_s": 7.041
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T21:48:17Z",
+      "valid_from": "2026-09-21T18:00:00Z",
+      "valid_to": "2026-09-22T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:fb7da5a1a82ce488feff2c309bd7f5bdb18ce4050948b3f8d9862f1d9f771c32",
+      "index_sha256": "sha256:d59782ed0aee8ee2e144d8009bd19d34ec368588bd5c091c70af10eadcfda8f4",
+      "member": "p02",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 3.609,
+          "air_temp_max_c": 4.909,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.727
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.091,
+          "air_temp_max_c": 5.909,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.287
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T21:57:42Z",
+      "valid_from": "2026-09-22T12:00:00Z",
+      "valid_to": "2026-09-22T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:b550bd3a2dfb14ff736b3140237e0e473fac8c91c45aedd686ec3eabb4b6218d",
+      "index_sha256": "sha256:9a6a56e4400a21a47032710c6625fca0511c91575d65b3fd80adc9418f5e5c90",
+      "member": "p02",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.946,
+          "air_temp_max_c": 4.154,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.66
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.246,
+          "air_temp_max_c": 3.354,
+          "precip_6h_mean_mm": 0.042,
+          "wind_10m_max_m_s": 3.331
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T22:07:56Z",
+      "valid_from": "2026-09-23T12:00:00Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:32188db56a3770aead08eee5a498cac746888214b78ee996b9888d4205285396",
+      "index_sha256": "sha256:bc32a9e823a86c22870bebd7edfb34cbf65a137db3558088c07b9e3d9d12c97d",
+      "member": "p02",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.913,
+          "air_temp_max_c": 2.487,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.342
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.513,
+          "air_temp_max_c": 1.687,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.521
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T22:18:17Z",
+      "valid_from": "2026-09-24T12:00:00Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:4f305044b81d08897cf9df4e7577b4da64e56c1151259684e7cee331aedf5076",
+      "index_sha256": "sha256:daa09f0bc52c161372e129d6b06062f367044776edd31af3efd4faf1da2a9f0b",
+      "member": "p02",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 1.55,
+          "air_temp_max_c": 4.05,
+          "precip_6h_mean_mm": 1.271,
+          "wind_10m_max_m_s": 2.913
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.05,
+          "air_temp_max_c": 4.75,
+          "precip_6h_mean_mm": 0.001,
+          "wind_10m_max_m_s": 6.402
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092118",
+      "issued_at": "2026-09-21T18:00:00Z",
+      "known_at": "2026-09-21T22:38:54Z",
+      "valid_from": "2026-09-26T12:00:00Z",
+      "valid_to": "2026-09-26T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:e6ebc4a91b727edb2be235633b7b44ebdeca20da33c11b031a8917a1220fd774",
+      "index_sha256": "sha256:34a8b571c96ae08ac12e8da973502509cdff6f9e2d04fd65abcd6327d98fe45b",
+      "member": "p02",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -8.566,
+          "air_temp_max_c": -3.466,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.85
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.666,
+          "air_temp_max_c": 2.234,
+          "precip_6h_mean_mm": 1.034,
+          "wind_10m_max_m_s": 7.24
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T03:47:26Z",
+      "valid_from": "2026-09-22T00:00:00Z",
+      "valid_to": "2026-09-22T06:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gec00.t00z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:dc66f13a382d22f7cc938169abf510c1e28c8353d0adc43efee0466fd4712628",
+      "index_sha256": "sha256:00f8869786c0ebcad922e2c1e851938a39b11186c49f1cb9a54825c2b4414f9f",
+      "member": "c00",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 5.169,
+          "air_temp_max_c": 8.369,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.255
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.131,
+          "air_temp_max_c": 8.669,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.024
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T03:53:50Z",
+      "valid_from": "2026-09-22T18:00:00Z",
+      "valid_to": "2026-09-23T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gec00.t00z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:40cddee5ed9d1422152a2a87e78c60a04b5e7cd581586e8b5ce8cdeb468f17f5",
+      "index_sha256": "sha256:6e199673582e5807e73379957bfa782a0f8876aefb516e8c9eb451ac060fe10e",
+      "member": "c00",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.103,
+          "air_temp_max_c": 6.233,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.874
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.077,
+          "air_temp_max_c": 6.233,
+          "precip_6h_mean_mm": 0.068,
+          "wind_10m_max_m_s": 3.931
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T04:02:38Z",
+      "valid_from": "2026-09-23T18:00:00Z",
+      "valid_to": "2026-09-24T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gec00.t00z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:a1b88d564eaab305b94cd7dc5470349edc3738882356bcd30c8c4413c37a2dd0",
+      "index_sha256": "sha256:b8678dae0456ee65d19c5a83169b60ae5d5af03932d6f97263401e98f4d5d31e",
+      "member": "c00",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 0.45,
+          "air_temp_max_c": 5.88,
+          "precip_6h_mean_mm": 0.388,
+          "wind_10m_max_m_s": 10.136
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.22,
+          "air_temp_max_c": 6.8,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.348
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T04:11:30Z",
+      "valid_from": "2026-09-24T18:00:00Z",
+      "valid_to": "2026-09-25T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gec00.t00z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:c646e7e6ab8b2656c45d22d2d3b1613f9106d5dde1dec935215dc3c910d9d296",
+      "index_sha256": "sha256:bf9d5de228ba60830613962772abaa1aafd563ae0ebe00f281ed27950cb3c2d5",
+      "member": "c00",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.203,
+          "air_temp_max_c": 3.097,
+          "precip_6h_mean_mm": 4.008,
+          "wind_10m_max_m_s": 9.836
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.833,
+          "air_temp_max_c": 9.807,
+          "precip_6h_mean_mm": 0.513,
+          "wind_10m_max_m_s": 7.435
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T04:29:08Z",
+      "valid_from": "2026-09-26T18:00:00Z",
+      "valid_to": "2026-09-27T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gec00.t00z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:120f8fc1afdd8606a1ad3b705d4925d01b4853f9ff0383845eee48c1818b00b5",
+      "index_sha256": "sha256:998f43d35d35ec87b67eeda78d4866cdca46c8bf7576e55c9246de37fc312920",
+      "member": "c00",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -6.391,
+          "air_temp_max_c": -2.361,
+          "precip_6h_mean_mm": 0.017,
+          "wind_10m_max_m_s": 2.596
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.861,
+          "air_temp_max_c": -0.001,
+          "precip_6h_mean_mm": 0.097,
+          "wind_10m_max_m_s": 6.704
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T03:48:29Z",
+      "valid_from": "2026-09-22T00:00:00Z",
+      "valid_to": "2026-09-22T06:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gep01.t00z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:3d69e5a0a35a5fd8cca0d93f52e5d7fc98bbc36250b9104a24d7f49da6cee930",
+      "index_sha256": "sha256:f7d169d5ba36662ec29c0169004c5638fb29f3477650fa42520dccbde21b53fe",
+      "member": "p01",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 5.469,
+          "air_temp_max_c": 8.669,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.261
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.031,
+          "air_temp_max_c": 8.969,
+          "precip_6h_mean_mm": 0.009,
+          "wind_10m_max_m_s": 5.946
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T04:06:03Z",
+      "valid_from": "2026-09-22T18:00:00Z",
+      "valid_to": "2026-09-23T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gep01.t00z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:b7d20939f0f57fca632125b8b06aa23c445923c68df00c349665fc4a765cfa8a",
+      "index_sha256": "sha256:e52744851e6751d8d8d1472661883a518ec672f0e9b9fe68e5e24afaaa494e25",
+      "member": "p01",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.229,
+          "air_temp_max_c": 5.669,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.951
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.421,
+          "air_temp_max_c": 6.059,
+          "precip_6h_mean_mm": 0.099,
+          "wind_10m_max_m_s": 4.407
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T04:05:56Z",
+      "valid_from": "2026-09-23T18:00:00Z",
+      "valid_to": "2026-09-24T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gep01.t00z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:015117e95f45d3137b76f964a2afccfbb757ab2498af6c1e1588bf6b754f7100",
+      "index_sha256": "sha256:f83be3e228b5716c0d9585738cb783d3620291f82cc87d3aeb5a6a72ccac87bb",
+      "member": "p01",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 0.233,
+          "air_temp_max_c": 5.173,
+          "precip_6h_mean_mm": 0.454,
+          "wind_10m_max_m_s": 6.803
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.717,
+          "air_temp_max_c": 6.573,
+          "precip_6h_mean_mm": 0.02,
+          "wind_10m_max_m_s": 4.935
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T04:17:16Z",
+      "valid_from": "2026-09-24T18:00:00Z",
+      "valid_to": "2026-09-25T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gep01.t00z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:fc651c665f4b599884d36c7211d753fbdebdc3f54a2655aadbc8996a1af032e7",
+      "index_sha256": "sha256:9f921abfcc342dbdd0bf9c01086caa4c826713ad5e3819abaafe2640a696ae80",
+      "member": "p01",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.813,
+          "air_temp_max_c": -0.663,
+          "precip_6h_mean_mm": 0.483,
+          "wind_10m_max_m_s": 9.131
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.263,
+          "air_temp_max_c": 6.637,
+          "precip_6h_mean_mm": 0.173,
+          "wind_10m_max_m_s": 7.016
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T04:37:38Z",
+      "valid_from": "2026-09-26T18:00:00Z",
+      "valid_to": "2026-09-27T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gep01.t00z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:a44780d378f4f707ac3a8e8ab855729ea91dc022a2de40c485b1da8e4a0182c0",
+      "index_sha256": "sha256:d693cdec6969e4e51cebacfdceeb64b9a1e5814f8c61a90f988ef8bff783db4d",
+      "member": "p01",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -7.631,
+          "air_temp_max_c": -4.131,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 3.45
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -9.331,
+          "air_temp_max_c": 0.569,
+          "precip_6h_mean_mm": 0.22,
+          "wind_10m_max_m_s": 8.192
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T03:48:29Z",
+      "valid_from": "2026-09-22T00:00:00Z",
+      "valid_to": "2026-09-22T06:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gep02.t00z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:cca215031d5fa4969be9d9c8d77b113487dde271f9741f0c32de5ebd20e0dc52",
+      "index_sha256": "sha256:2f4c379e77df883e972d41f7985828675efedf903b6147ffd1963e8e973185b5",
+      "member": "p02",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 4.75,
+          "air_temp_max_c": 8.25,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.136
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": 0.95,
+          "air_temp_max_c": 8.65,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.424
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T03:56:02Z",
+      "valid_from": "2026-09-22T18:00:00Z",
+      "valid_to": "2026-09-23T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gep02.t00z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:b5fc61bfa85c9b5698e6b964cb5539e73189f657d5cbbfd0fd3c091200a91f49",
+      "index_sha256": "sha256:93625c1b6e8054ed2702f15b66c103958c125e8ef0e3a883d54372e7c975b2a9",
+      "member": "p02",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 1.81,
+          "air_temp_max_c": 5.97,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.173
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.75,
+          "air_temp_max_c": 6.48,
+          "precip_6h_mean_mm": 0.064,
+          "wind_10m_max_m_s": 3.901
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T04:05:57Z",
+      "valid_from": "2026-09-23T18:00:00Z",
+      "valid_to": "2026-09-24T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gep02.t00z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:60bc0767292c0bac49b86d3a970605736e859f03d65d24da825135ee61b6389c",
+      "index_sha256": "sha256:b233716636fa9838d79c0ec183efb92da138dc70b281df26f849cba6ec3dbfcf",
+      "member": "p02",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 0.855,
+          "air_temp_max_c": 5.275,
+          "precip_6h_mean_mm": 0.175,
+          "wind_10m_max_m_s": 8.914
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": 0.065,
+          "air_temp_max_c": 6.725,
+          "precip_6h_mean_mm": 0.02,
+          "wind_10m_max_m_s": 5.426
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T04:17:16Z",
+      "valid_from": "2026-09-24T18:00:00Z",
+      "valid_to": "2026-09-25T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gep02.t00z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:157173417cda274db87b1efcb90c803de3c07cd085c79abcff3f60bf3b68a4ce",
+      "index_sha256": "sha256:c9e391f3c299c824c37174405b5747870191e9fa06bbba145668c160be66e603",
+      "member": "p02",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -0.716,
+          "air_temp_max_c": 2.984,
+          "precip_6h_mean_mm": 2.917,
+          "wind_10m_max_m_s": 9.462
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": 0.274,
+          "air_temp_max_c": 8.244,
+          "precip_6h_mean_mm": 0.364,
+          "wind_10m_max_m_s": 5.243
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092200",
+      "issued_at": "2026-09-22T00:00:00Z",
+      "known_at": "2026-09-22T04:37:38Z",
+      "valid_from": "2026-09-26T18:00:00Z",
+      "valid_to": "2026-09-27T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gep02.t00z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:63295eb9629cec65acf702d48413ade4ba07a01b578ded44717624081c3eb9f8",
+      "index_sha256": "sha256:f559ee18ffa82ca76ca69afcff5853d9375862b3d150f4aa2a0765fe37bed9e4",
+      "member": "p02",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -5.622,
+          "air_temp_max_c": -3.312,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.128
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.692,
+          "air_temp_max_c": -0.072,
+          "precip_6h_mean_mm": 0.109,
+          "wind_10m_max_m_s": 3.713
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T21:50:51Z",
+      "valid_from": "2026-09-22T18:00:00Z",
+      "valid_to": "2026-09-23T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:015074227366def5e261f2dc0683d6787db35e919758242e97369268db4ca860",
+      "index_sha256": "sha256:15ef7b456918fa5bcf08e09270a4f63de0ea5bfd17ccced6e679e04f81dff2b7",
+      "member": "c00",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.554,
+          "air_temp_max_c": 6.284,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.343
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.536,
+          "air_temp_max_c": 6.094,
+          "precip_6h_mean_mm": 0.038,
+          "wind_10m_max_m_s": 3.669
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T21:54:34Z",
+      "valid_from": "2026-09-23T12:00:00Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:bfe631f61708880ff3244b039b27f4a30a220a45a4ff26343b231295cee06adb",
+      "index_sha256": "sha256:ce3595e2bb5eb60028d26dbcd89d4c3aae08ff3d4f60311d4c3d00b0d78791c4",
+      "member": "c00",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.298,
+          "air_temp_max_c": 2.302,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.619
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.998,
+          "air_temp_max_c": 4.502,
+          "precip_6h_mean_mm": 0.027,
+          "wind_10m_max_m_s": 3.952
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T22:03:23Z",
+      "valid_from": "2026-09-24T12:00:00Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:9d4c40d0f3de242b7450568b08e96cae471a441993a12288d3c9efa764ffdf63",
+      "index_sha256": "sha256:4603f6a4f04c28ea6d18067961be9dcf6446341420b0cd540f2e3f12b303c7cf",
+      "member": "c00",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.15,
+          "air_temp_max_c": 3.95,
+          "precip_6h_mean_mm": 2.779,
+          "wind_10m_max_m_s": 2.973
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.65,
+          "air_temp_max_c": 6.95,
+          "precip_6h_mean_mm": 0.093,
+          "wind_10m_max_m_s": 8.109
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T22:13:29Z",
+      "valid_from": "2026-09-25T12:00:00Z",
+      "valid_to": "2026-09-25T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:f9388c6d4b9ffcb36e6b2ce77e7db0876093c82854aa6006f9d2f457269a20ab",
+      "index_sha256": "sha256:c289260d1fcd8e4f4834883abd78b3083ba9e52e8464d66b0ff8a3119f063916",
+      "member": "c00",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -3.491,
+          "air_temp_max_c": -0.591,
+          "precip_6h_mean_mm": 1.35,
+          "wind_10m_max_m_s": 8.351
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.991,
+          "air_temp_max_c": 3.709,
+          "precip_6h_mean_mm": 0.929,
+          "wind_10m_max_m_s": 9.377
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T22:31:14Z",
+      "valid_from": "2026-09-27T12:00:00Z",
+      "valid_to": "2026-09-27T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:cd7404aaf2ac3d0074c15e1b722d18279d5e0950776ba84f805d886acf65df2d",
+      "index_sha256": "sha256:f30c2597bde74d4685f6663544a66ff4d2b5de2b9d57e88867478d1e0000550a",
+      "member": "c00",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -8.742,
+          "air_temp_max_c": -2.242,
+          "precip_6h_mean_mm": 0.013,
+          "wind_10m_max_m_s": 3.827
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -9.842,
+          "air_temp_max_c": -2.042,
+          "precip_6h_mean_mm": 0.29,
+          "wind_10m_max_m_s": 5.073
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T21:50:53Z",
+      "valid_from": "2026-09-22T18:00:00Z",
+      "valid_to": "2026-09-23T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:cf02942d6ff16ec0b3384e48b8145df13d641c44af265eedfb0b49bee032ac91",
+      "index_sha256": "sha256:b231781163acad0b50f3baecc19e11c24afe303d66ed7db2bf492267e708bb90",
+      "member": "p01",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.576,
+          "air_temp_max_c": 5.976,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.226
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.894,
+          "air_temp_max_c": 6.476,
+          "precip_6h_mean_mm": 0.102,
+          "wind_10m_max_m_s": 3.574
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T21:57:45Z",
+      "valid_from": "2026-09-23T12:00:00Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:21cbdb785b85cd9c7ec7970d0c536493869a03196a75131131e682325dff5ce0",
+      "index_sha256": "sha256:abb987c5542e1b70f8003d67c2210fe53f7468ff740d5af002aee503721732ff",
+      "member": "p01",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -1.35,
+          "air_temp_max_c": 2.75,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.692
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.25,
+          "air_temp_max_c": 4.35,
+          "precip_6h_mean_mm": 0.014,
+          "wind_10m_max_m_s": 3.761
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T22:07:04Z",
+      "valid_from": "2026-09-24T12:00:00Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:82ac3de0f0a26ccd960b674de670a422679c74e9a6ed9fb80b06b947c9ac631c",
+      "index_sha256": "sha256:094123c091ce05f450212ffe789538fc636fa42c57af9569f6604e1d2dadb720",
+      "member": "p01",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.621,
+          "air_temp_max_c": 5.321,
+          "precip_6h_mean_mm": 2.525,
+          "wind_10m_max_m_s": 5.189
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.779,
+          "air_temp_max_c": 5.921,
+          "precip_6h_mean_mm": 0.056,
+          "wind_10m_max_m_s": 8.413
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T22:16:13Z",
+      "valid_from": "2026-09-25T12:00:00Z",
+      "valid_to": "2026-09-25T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:69f01535912edbec2eae3ab5d1deb367002ae1d55c18efe02ba0304e26d9dd7b",
+      "index_sha256": "sha256:e15d1194e265ee11fbb68acceb80bc10373fbb395ad22c70eb0b7315724dd956",
+      "member": "p01",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -2.223,
+          "air_temp_max_c": 0.177,
+          "precip_6h_mean_mm": 1.108,
+          "wind_10m_max_m_s": 7.871
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.323,
+          "air_temp_max_c": 4.477,
+          "precip_6h_mean_mm": 0.327,
+          "wind_10m_max_m_s": 9.368
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T22:38:04Z",
+      "valid_from": "2026-09-27T12:00:00Z",
+      "valid_to": "2026-09-27T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:59ec5b79e47e02a370d4f571c32bbc7b3e418b49cca6478ecd897c28d476d844",
+      "index_sha256": "sha256:032d37616aef666c19e1b70d4beaf6391dd0a5d0cf0b677026050bb741dbd641",
+      "member": "p01",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -7.83,
+          "air_temp_max_c": -2.73,
+          "precip_6h_mean_mm": 0.038,
+          "wind_10m_max_m_s": 2.779
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -8.53,
+          "air_temp_max_c": -0.33,
+          "precip_6h_mean_mm": 0.738,
+          "wind_10m_max_m_s": 7.388
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T21:50:51Z",
+      "valid_from": "2026-09-22T18:00:00Z",
+      "valid_to": "2026-09-23T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:e76ddc244dc63d44cb8d4af6c2c3f2a4767d97bbf91b8abb9ad47255fa2a68ef",
+      "index_sha256": "sha256:2c805fedd3d34116b5e0f5ab95618c41f9c2e2e6acc0236c7dffa5625ec450ee",
+      "member": "p02",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.411,
+          "air_temp_max_c": 5.651,
+          "precip_6h_mean_mm": 0.013,
+          "wind_10m_max_m_s": 3.932
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -0.549,
+          "air_temp_max_c": 6.641,
+          "precip_6h_mean_mm": 0.103,
+          "wind_10m_max_m_s": 3.836
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T21:57:54Z",
+      "valid_from": "2026-09-23T12:00:00Z",
+      "valid_to": "2026-09-23T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:0ddfb94543b18ffe8ea2befca0c8088cdf535c8e85b82e45b1f9dd30453d479c",
+      "index_sha256": "sha256:9448f4f6082c900c2b2479a8b5fca037be4c62e82dc7320642775d1c5d7a6e40",
+      "member": "p02",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -0.712,
+          "air_temp_max_c": 2.488,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.719
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -4.012,
+          "air_temp_max_c": 4.188,
+          "precip_6h_mean_mm": 0.036,
+          "wind_10m_max_m_s": 3.812
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T22:07:03Z",
+      "valid_from": "2026-09-24T12:00:00Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:3fe281dfb69f187ba3f67d302a9397ec326d928430918f9bdf140a7d300debcf",
+      "index_sha256": "sha256:98b818fdc6ff9f1cadd5b7bc25659cf00750fdcb8b88393772daa4d4ad5bcb9d",
+      "member": "p02",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 0.45,
+          "air_temp_max_c": 3.65,
+          "precip_6h_mean_mm": 0.221,
+          "wind_10m_max_m_s": 2.791
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.05,
+          "air_temp_max_c": 5.35,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 7.295
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T22:16:15Z",
+      "valid_from": "2026-09-25T12:00:00Z",
+      "valid_to": "2026-09-25T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:a888f649ac08afd91a53b8e63c990ea8204096477dd3038302ad9b1a8a009921",
+      "index_sha256": "sha256:96e9f55e43a503475e845c6182d34e6755c37208a32b5273f7cb09a0689d0735",
+      "member": "p02",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -3.458,
+          "air_temp_max_c": 2.642,
+          "precip_6h_mean_mm": 1.821,
+          "wind_10m_max_m_s": 9.602
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.258,
+          "air_temp_max_c": 3.942,
+          "precip_6h_mean_mm": 1.217,
+          "wind_10m_max_m_s": 5.413
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092218",
+      "issued_at": "2026-09-22T18:00:00Z",
+      "known_at": "2026-09-22T22:38:01Z",
+      "valid_from": "2026-09-27T12:00:00Z",
+      "valid_to": "2026-09-27T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:3a50d1af56973efbb42b37d4f088ccf8f78309417b15e636222bb0ac979145ee",
+      "index_sha256": "sha256:aa1cce730b3c8749cea51f906b87c108002044f3188a339d35caa6d897c872b6",
+      "member": "p02",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -5.5,
+          "air_temp_max_c": -0.5,
+          "precip_6h_mean_mm": 0.129,
+          "wind_10m_max_m_s": 3.502
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -7.0,
+          "air_temp_max_c": 0.5,
+          "precip_6h_mean_mm": 0.298,
+          "wind_10m_max_m_s": 2.797
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:03:35Z",
+      "valid_from": "2026-09-23T18:00:00Z",
+      "valid_to": "2026-09-24T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:b94d48de5b28c8c66d085406b9bf1232a24a010aceca7bd965043340ef13da37",
+      "index_sha256": "sha256:c97afe09b9f2f489e7176b757e3547f306effac743fef5fa2b164f4a9643700f",
+      "member": "c00",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.36,
+          "air_temp_max_c": 5.47,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 7.199
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": 0.31,
+          "air_temp_max_c": 6.66,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.726
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:03:43Z",
+      "valid_from": "2026-09-24T12:00:00Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:6fac6f0dd5d77968b9c02071baff3a637b3946d47dc9f63b28e892a682e91df6",
+      "index_sha256": "sha256:b61037d5e2f8d3fadf7eb02e73e03a217c5a29e7136db10f6ab9fb4831979036",
+      "member": "c00",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.521,
+          "air_temp_max_c": 5.621,
+          "precip_6h_mean_mm": 0.492,
+          "wind_10m_max_m_s": 8.939
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.279,
+          "air_temp_max_c": 8.221,
+          "precip_6h_mean_mm": 0.059,
+          "wind_10m_max_m_s": 8.858
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:07:55Z",
+      "valid_from": "2026-09-25T12:00:00Z",
+      "valid_to": "2026-09-25T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:022aecdd8340838e5ba245f4aa72d9425862438a1dfa52ff83ee02888de9ab67",
+      "index_sha256": "sha256:fd7bed1eb044a4eaf61f22237fc13ee5dcef96c61ab23e3c4363a99f97af8881",
+      "member": "c00",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -3.523,
+          "air_temp_max_c": 2.377,
+          "precip_6h_mean_mm": 1.55,
+          "wind_10m_max_m_s": 7.183
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.123,
+          "air_temp_max_c": 4.777,
+          "precip_6h_mean_mm": 0.09,
+          "wind_10m_max_m_s": 8.782
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:15:43Z",
+      "valid_from": "2026-09-26T12:00:00Z",
+      "valid_to": "2026-09-26T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:5e0eb6e3c5858153a6718c546ca4734cc77fab48f64395dcccf2662105e947f0",
+      "index_sha256": "sha256:4298005a3601fb4a198c36073e9bbce1acbe186e56b35d2cd03d515bce6e3e38",
+      "member": "c00",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -5.766,
+          "air_temp_max_c": -0.766,
+          "precip_6h_mean_mm": 0.604,
+          "wind_10m_max_m_s": 2.739
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.666,
+          "air_temp_max_c": 1.134,
+          "precip_6h_mean_mm": 1.486,
+          "wind_10m_max_m_s": 9.637
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:28:54Z",
+      "valid_from": "2026-09-28T12:00:00Z",
+      "valid_to": "2026-09-28T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:5ae5bf31956735277780d3b9af238d7eac2445e3bc9333ca12a660070905262f",
+      "index_sha256": "sha256:0a9fd48f9cbeb0452ddaa5e49c8fd97ea29153ff1bb209e326f732a727da8dd2",
+      "member": "c00",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -7.763,
+          "air_temp_max_c": -4.763,
+          "precip_6h_mean_mm": 0.125,
+          "wind_10m_max_m_s": 2.28
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -11.763,
+          "air_temp_max_c": -5.863,
+          "precip_6h_mean_mm": 0.006,
+          "wind_10m_max_m_s": 2.705
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:03:43Z",
+      "valid_from": "2026-09-23T18:00:00Z",
+      "valid_to": "2026-09-24T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:e2e47bbbfa78745099ce693a2adf7cf8c71766e1f599d106a1ffff645eae61fa",
+      "index_sha256": "sha256:8f6908c692d8fe8853122010c8621be91902c407ada87fb0f4a340311932a033",
+      "member": "p01",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.273,
+          "air_temp_max_c": 5.553,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.869
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": 0.343,
+          "air_temp_max_c": 6.753,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.554
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:04:08Z",
+      "valid_from": "2026-09-24T12:00:00Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:c93d1becbac97d45a5633b7341597a31f540fc02a745abca180a815ccaa78f14",
+      "index_sha256": "sha256:0e6a9b293aaf71121ca9550ba79c764ddc40fc7ac7c165f4edabc45d4f4fdc69",
+      "member": "p01",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 0.55,
+          "air_temp_max_c": 5.75,
+          "precip_6h_mean_mm": 0.55,
+          "wind_10m_max_m_s": 10.227
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -1.25,
+          "air_temp_max_c": 8.25,
+          "precip_6h_mean_mm": 0.025,
+          "wind_10m_max_m_s": 8.786
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:07:56Z",
+      "valid_from": "2026-09-25T12:00:00Z",
+      "valid_to": "2026-09-25T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:73c76689c8033a5c11556940ea4eb11e9ddf9187e385d803a9bc49588bd10254",
+      "index_sha256": "sha256:ff0ac9218aaf57047ddf87807dcd6cd615b30f252c37833c3b8ce108fdead673",
+      "member": "p01",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -5.023,
+          "air_temp_max_c": 1.677,
+          "precip_6h_mean_mm": 2.258,
+          "wind_10m_max_m_s": 9.074
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.823,
+          "air_temp_max_c": 3.477,
+          "precip_6h_mean_mm": 0.081,
+          "wind_10m_max_m_s": 9.357
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:19:05Z",
+      "valid_from": "2026-09-26T12:00:00Z",
+      "valid_to": "2026-09-26T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:5eadff7b88edea5fbc1a6c55e4d3cf590052c3fa0ac05da62ae8df05bf22d979",
+      "index_sha256": "sha256:0753dd9c1900d0d50452cbcc391dab99bec847dadbd6bbe355cf684c401a79fe",
+      "member": "p01",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -6.447,
+          "air_temp_max_c": -1.247,
+          "precip_6h_mean_mm": 0.721,
+          "wind_10m_max_m_s": 3.374
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -11.147,
+          "air_temp_max_c": 1.753,
+          "precip_6h_mean_mm": 0.998,
+          "wind_10m_max_m_s": 8.859
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:38:32Z",
+      "valid_from": "2026-09-28T12:00:00Z",
+      "valid_to": "2026-09-28T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gep01.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:4e1da651933e72e89b39f305040acb4716b500a7fcd1609c6654ec8db8a5dac9",
+      "index_sha256": "sha256:6267522b359d78373d1ef729b6b7dbe2685b5ad448d5f453151c5dd6e7049964",
+      "member": "p01",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -14.036,
+          "air_temp_max_c": -8.436,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 1.987
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -11.636,
+          "air_temp_max_c": -5.036,
+          "precip_6h_mean_mm": 0.001,
+          "wind_10m_max_m_s": 2.829
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:03:43Z",
+      "valid_from": "2026-09-23T18:00:00Z",
+      "valid_to": "2026-09-24T00:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f006",
+      "range_sha256": "sha256:094a5ad9f2d1f1fc511b6eafae664c14febff8eb01cdab1f425407e2fa673daf",
+      "index_sha256": "sha256:e3c327b71a4b1aa0bd5d27659f290d0a170c47034007ff03a786bee6da9bb847",
+      "member": "p02",
+      "lead_hours": 6,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.108,
+          "air_temp_max_c": 5.068,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 5.555
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": 0.198,
+          "air_temp_max_c": 6.728,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 4.542
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:03:44Z",
+      "valid_from": "2026-09-24T12:00:00Z",
+      "valid_to": "2026-09-24T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f024",
+      "range_sha256": "sha256:708679bbb2e1ea0a21eb3b100cce9f1b26adcb4b90a857884da87dedd75e09d8",
+      "index_sha256": "sha256:d40d9cb1f62b0e38fdfad342b6e653e0e2abb8dbc98ab1d19f6dc14e36ade597",
+      "member": "p02",
+      "lead_hours": 24,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": 2.786,
+          "air_temp_max_c": 5.486,
+          "precip_6h_mean_mm": 2.404,
+          "wind_10m_max_m_s": 6.047
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -2.414,
+          "air_temp_max_c": 3.486,
+          "precip_6h_mean_mm": 0.0,
+          "wind_10m_max_m_s": 6.108
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:07:57Z",
+      "valid_from": "2026-09-25T12:00:00Z",
+      "valid_to": "2026-09-25T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f048",
+      "range_sha256": "sha256:5668bee4b6d521de469eccf6beb583dab61c46efcb080bea2d5406d171b49ed4",
+      "index_sha256": "sha256:aaa5929069a4123e56c77c3ec19b42a029fa4f0e51b53741ce2a0cf63e76ad34",
+      "member": "p02",
+      "lead_hours": 48,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -3.104,
+          "air_temp_max_c": -0.704,
+          "precip_6h_mean_mm": 0.367,
+          "wind_10m_max_m_s": 9.86
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -3.104,
+          "air_temp_max_c": 4.896,
+          "precip_6h_mean_mm": 0.141,
+          "wind_10m_max_m_s": 5.257
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:19:07Z",
+      "valid_from": "2026-09-26T12:00:00Z",
+      "valid_to": "2026-09-26T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f072",
+      "range_sha256": "sha256:a3db9b337e644af8365e9f33627e5b2c0b9ed6fb32304eac4d0070b454401220",
+      "index_sha256": "sha256:39212ab95cb918e4227cd9ac6d25d439cb878f0445b813035bab4bd5cc31427c",
+      "member": "p02",
+      "lead_hours": 72,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -4.866,
+          "air_temp_max_c": -0.966,
+          "precip_6h_mean_mm": 0.65,
+          "wind_10m_max_m_s": 10.376
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -6.666,
+          "air_temp_max_c": 0.634,
+          "precip_6h_mean_mm": 1.638,
+          "wind_10m_max_m_s": 11.215
+        }
+      }
+    },
+    {
+      "release_id": "gefs-2026092318",
+      "issued_at": "2026-09-23T18:00:00Z",
+      "known_at": "2026-09-23T22:38:31Z",
+      "valid_from": "2026-09-28T12:00:00Z",
+      "valid_to": "2026-09-28T18:00:00Z",
+      "source_url": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gep02.t18z.pgrb2a.0p50.f120",
+      "range_sha256": "sha256:5239a99616856c552e95cd5295869a27db97838cae15a9f9be87f7966a23b0b8",
+      "index_sha256": "sha256:38d2030bc1466750cc2653628079f2ff4c275f7a74c150f216c6d6077cc196de",
+      "member": "p02",
+      "lead_hours": 120,
+      "regions": {
+        "yana": {
+          "grid_cells": 24,
+          "air_temp_min_c": -9.107,
+          "air_temp_max_c": -4.707,
+          "precip_6h_mean_mm": 0.067,
+          "wind_10m_max_m_s": 1.827
+        },
+        "indigirka": {
+          "grid_cells": 143,
+          "air_temp_min_c": -12.807,
+          "air_temp_max_c": -3.207,
+          "precip_6h_mean_mm": 0.107,
+          "wind_10m_max_m_s": 5.395
+        }
+      }
+    }
+  ]
+}
