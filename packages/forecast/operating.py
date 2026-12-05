@@ -292,15 +292,34 @@ def weather_evidence(
         matches = [
             (scenario, condition)
             for scenario in operating_scenarios if scenario.weather_release_id
+            and scenario.known_at <= as_of
             for condition in scenario.conditions
-            if condition.segment == segment and condition.weather_lead_hours is not None
+            if condition.segment == segment and condition.known_at <= as_of
+            and condition.weather_lead_hours is not None
         ]
         if not matches:
             return None
         lead = matches[0][1]
         issue = lead.validity.end - timedelta(hours=lead.weather_lead_hours)
-        known_at = max(scenario.known_at for scenario, _ in matches)
+        known_at = max(max(scenario.known_at, condition.known_at) for scenario, condition in matches)
         end = max(condition.validity.end for _, condition in matches)
+        scenario = matches[0][0]
+        if not scenario.weather_release_id.startswith("gefs-"):
+            return Evidence(
+                kind="forecast",
+                segment=segment,
+                measure="Учебное погодное условие",
+                unit="выпуск",
+                value=f"{scenario.weather_release_id} · {issue:%d.%m %H:%M} UTC",
+                issued_at=issue,
+                known_at=known_at,
+                period=Period(
+                    start=min(condition.validity.start for _, condition in matches),
+                    end=end,
+                ),
+                source_ref=lead.source_ref,
+                quality=scenario.calibration_status,
+            )
     else:
         region = weather_region or forecast_basin(bundle)
         rows = select_weather(archive, as_of, region) if region and archive is not None else []

@@ -7,6 +7,7 @@ from contracts.decision import Bundle, LotState, Receipt
 
 def shipments(bundle):
     by_lot = {bundle.shipment.lot: bundle.shipment}
+    by_lot.update((d.shipment.lot, d.shipment) for d in bundle.companion_demands)
     if bundle.allocation:
         by_lot.update((d.shipment.lot, d.shipment) for d in bundle.allocation.demands)
     return by_lot
@@ -35,7 +36,7 @@ def with_executions(bundle: Bundle, rows: list[dict], cutoff) -> Bundle:
 
 def lot_states(bundle, as_of, point=None, cargo=None):
     manifest_visible = bundle.allocation and bundle.allocation.known_at <= as_of
-    lots = shipments(bundle).values() if manifest_visible else [bundle.shipment]
+    lots = shipments(bundle).values() if manifest_visible or (bundle.companion_demands and bundle.known_at <= as_of) else [bundle.shipment]
     result = []
     for shipment in lots:
         if point and shipment.point != point:

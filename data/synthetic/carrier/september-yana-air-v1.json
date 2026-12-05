@@ -1,0 +1,54 @@
+{
+  "scenario_id": "september-yana-air-v1",
+  "known_at": "2026-09-23T22:00:00Z",
+  "basin": "yana",
+  "seasonal": true,
+  "unit_kg": 500,
+  "shortfall_rates": {
+    "1": 300
+  },
+  "protected_priorities": [
+    1
+  ],
+  "reserve_rule": "always",
+  "versions": {
+    "case": "september-yana-air-v1",
+    "rates": "yana-air-a-fast-rates-v1",
+    "algorithm": "carrier-seasonal-v5",
+    "flight_conditions": "air-training-wind-v1"
+  },
+  "scenario_weather": [
+    {
+      "scenario_id": "air-training-wind-v1",
+      "weather_release_id": "air-training-wind-v1",
+      "weight": 1,
+      "known_at": "2026-09-23T23:00:00Z",
+      "use_for_dispatch": true,
+      "calibration_status": "Допущение сценария. Ветер задан учебным расчётом.",
+      "conditions": [
+        {
+          "segment": "Северный — Усть-Куйга · учебный коридор",
+          "validity": {
+            "start": "2026-09-24T00:00:00Z",
+            "end": "2026-09-24T14:00:00Z"
+          },
+          "known_at": "2026-09-23T23:00:00Z",
+          "source_ref": "Учебное условие air-training-wind-v1",
+          "status": "scenario",
+          "wind_m_s": 5,
+          "wind_limit_m_s": 8
+        }
+      ]
+    }
+  ],
+  "trips": [
+    {
+      "path_id": "yana-air-a-fast",
+      "reserve_preparation": true,
+      "fixed_cost_rub": 30000,
+      "source_ref": "Допущение сценария. Прежняя учебная ставка борта А составляет 90 ₽/кг, фиксированная подготовка и подача 30 000 ₽ за рейс.",
+      "reserve_preparation": true,
+      "air_clearance_id": "AIR-DEMO-A-20260924"
+    }
+  ]
+}

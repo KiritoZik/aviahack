@@ -161,6 +161,7 @@ class Resource(Record):
 
 
 class Leg(Period):
+    section_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     segment: str
     origin: str
     destination: str
@@ -337,6 +338,9 @@ class Bundle(Record):
     resources: list[Resource]
     shipment: Shipment
     allocation: AllocationCase | None = None
+    ice_window_shift_days: int = Field(default=0, ge=-30, le=30, exclude_if=lambda v: v == 0)
+    companion_demands: list[AllocationDemand] = Field(default_factory=list, exclude_if=lambda v: not v)
+    carrier_template: str | None = Field(default=None, exclude_if=lambda v: v is None)
     contingency: ContingencyCase | None = Field(default=None, exclude_if=lambda value: value is None)
     evidence: list[Evidence]
     hydro: list[ReachSeries] = Field(default_factory=list)
@@ -352,6 +356,15 @@ class Bundle(Record):
                 raise ValueError("Duplicate resource or path identifier")
         if self.allocation and self.allocation.resource_id not in {r.id for r in self.resources}:
             raise ValueError("Shared vessel missing from fleet")
+        if self.companion_demands:
+            if self.allocation is not None:
+                raise ValueError("Choose one manifest for companion shipments")
+            lots = [shipment.lot, *(d.shipment.lot for d in self.companion_demands)]
+            if len(set(lots)) != len(lots):
+                raise ValueError("Each companion shipment requires its own lot")
+            if any(d.shipment.point not in self.points or d.shipment.cargo not in self.cargos
+                   for d in self.companion_demands):
+                raise ValueError("Unknown recipient or cargo in the manifest")
         emergency_ids = {trip.path_id for trip in self.contingency.emergency} if self.contingency else set()
         if emergency_ids != {path.id for path in shipment.contingency_paths}:
             raise ValueError("Each emergency path must have matching contingency metadata")

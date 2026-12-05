@@ -131,6 +131,48 @@ class HydrometeoTests(unittest.TestCase):
 
 
 class ResearchArchiveIsolationTests(unittest.TestCase):
+    def test_october_weather_keeps_scenario_provenance_in_live_and_pinned_views(self):
+        from arcticflow.api import carrier, decisions, hydrometeo, main
+        from arcticflow.monitoring import carrier_ledger, seed
+
+        directory = Path(self.enterContext(TemporaryDirectory()))
+        engine = create_engine(f"sqlite+pysqlite:///{directory / 'seasonal.sqlite3'}")
+        self.addCleanup(engine.dispose)
+        self.enterContext(patch.dict(os.environ, {
+            "ARCTICFLOW_PILOT_TOKEN": "seasonal-weather-test",
+            "ARCTICFLOW_PILOT_ACTOR": "seasonal-weather-dispatcher",
+        }))
+        for module in (carrier, decisions, hydrometeo):
+            self.enterContext(patch.object(module, "engine", engine))
+        carrier_ledger.records.metadata.create_all(engine)
+        seed.load(ROOT / "data/synthetic/catalog.json", engine)
+        scenario_id = "october-indigirka-v1"
+        url = f"/api/v1/scenarios/{scenario_id}/hydrometeo"
+        release_at = "2026-10-03T00:00:00Z"
+        auth = {"Authorization": "Bearer seasonal-weather-test"}
+        with TestClient(main.app) as client:
+            for as_of in ("2026-10-02T23:59:59Z", release_at):
+                request = {"scenario_id": scenario_id, "as_of": as_of}
+                snapshot = self.expect(client.post("/api/v1/carrier/snapshots", json=request, headers=auth))
+                live = self.expect(client.get(url, params={"as_of": as_of}))
+                pinned = self.expect(client.get(url, params={"as_of": as_of, "snapshot_id": snapshot["id"]}))
+                for view in (live, pinned):
+                    if as_of != release_at:
+                        self.assertIsNone(view["weather_forecast"])
+                        self.assertEqual(view["ice_weather_scenarios"], [])
+                        continue
+                    forecast = view["weather_forecast"]
+                    self.assertEqual(forecast["measure"], "Учебное погодное условие")
+                    self.assertEqual(forecast["known_at"], release_at)
+                    self.assertEqual(forecast["period"]["start"], release_at)
+                    self.assertIn("OCT-WX-1", forecast["source_ref"])
+                    self.assertNotIn("GEFS", forecast["value"])
+                    self.assertNotIn("NOAA", forecast["quality"])
+                    conditions = view["ice_weather_scenarios"]
+                    self.assertEqual({row["weather_lead_hours"] for row in conditions}, {24, 48, 72})
+                    self.assertEqual({row["weather_release_id"] for row in conditions}, {"OCT-WX-1"})
+                    self.assertTrue(all(row["air_temp_min_c"] is None for row in conditions))
+
     def test_worker_and_operating_api_do_not_depend_on_research_archive(self):
         directory = Path(self.enterContext(TemporaryDirectory()))
         self.enterContext(patch.dict(os.environ, {
@@ -180,12 +222,43 @@ class ResearchArchiveIsolationTests(unittest.TestCase):
                             self.assertIsNone(operating["research"])
                             self.assertIsNone(operating["discharge_m3s"])
                             self.assertIsNotNone(operating["weather_forecast"])
+                            historical = self.expect(client.get(url, params=params | {"historical": True}))
+                            self.assertIsNone(historical["research"])
+                            self.assertTrue(historical["waterway_outcomes"])
+                            self.assertEqual(operating["waterway_outcomes"], [])
+                            self.assertEqual(
+                                historical | {"waterway_outcomes": []}, operating,
+                            )
+                            if scenario_id == "yana-food-v2":
+                                self.assertTrue(any(
+                                    row["measure"] == "measured_depth" and row["value"] == 135
+                                    for row in historical["waterway_outcomes"]
+                                ))
+                            else:
+                                evaluation_url = f"/api/v1/scenarios/{scenario_id}/evaluation"
+                                filters = {"point": "chokurdakh", "cargo": "coal"}
+                                evaluation = self.expect(client.get(
+                                    evaluation_url, params=params | filters,
+                                ))
+                                self.assertIsNone(evaluation["ice_checks"][0]["report"])
+                                for second in ("50", "51"):
+                                    at = f"2026-10-09T02:31:{second}Z"
+                                    evaluation = self.expect(client.get(
+                                        evaluation_url, params=filters | {"as_of": at},
+                                    ))
+                                    check = evaluation["ice_checks"][0]
+                                    if second == "50":
+                                        self.assertIsNone(check["report"])
+                                    else:
+                                        self.assertEqual(check["report"]["published_at"], at)
+                                        self.assertIsNone(check["report"]["occurred_at"])
+                                        self.assertTrue(check["reported_inside_window"])
                             research = client.get(url, params=params | {"retrospective": True})
                             if archive_path == archive:
                                 self.assertTrue(self.expect(research)["research"]["discharge"]["benchmark"])
                             else:
                                 self.assertEqual(self.expect(research, 503)["detail"], "hydrometeo_archive_unavailable")
-                            results[scenario_id] = (snapshot, run, operating)
+                            results[scenario_id] = (snapshot, run, operating, historical)
                     outputs.append(results)
             self.assertEqual(outputs[0], outputs[1])
 

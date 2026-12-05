@@ -50,6 +50,7 @@ services:
       ARCTICFLOW_WATERWAY_PATH: /app/processed/waterway-evidence-v1.json
       ARCTICFLOW_WATERWAY_OUTCOMES_PATH: /app/processed/waterway-outcomes-v1.json
       ARCTICFLOW_GEFS_PATH: /app/processed/gefs-operating-v1.json
+      ARCTICFLOW_WATER_QUALITY_PATH: /app/processed/water-quality-v1.json
       ARCTICFLOW_HYDROMETEO_PATH: /app/processed/hydrometeo-v1.json
       ARCTICFLOW_PILOT_TOKEN_FILE: /var/lib/arcticflow/pilot/token
     volumes:

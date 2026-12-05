@@ -14,6 +14,7 @@ from arcticflow.monitoring.catalog import active_revisions, release_query
 from arcticflow.monitoring.commitments import mandatory_moves, occupied_intervals
 from arcticflow.monitoring.facts import with_executions
 from arcticflow.monitoring.release_view import current_soundings
+from arcticflow.monitoring.resource_events import disruptions_at
 from arcticflow.monitoring.soundings import before_sounding, observations_at, reaches_at
 
 def load_source(connection, scenario_id=SCENARIO_ID, *, lock=False):
@@ -36,11 +37,12 @@ def required_record(connection, stage: str, identifier: str) -> dict:
 def prepare(
     bundle: Bundle, as_of: datetime, event: ReplayObservation | None, executions: list[dict],
     prior: ReplayObservation | None = None, locked_moves=None, reservations=None, *,
-    earlier_observations=(), later_observations=(),
+    earlier_observations=(), later_observations=(), seasonal_edition=None, disruptions=(),
 ):
     try:
         return input_pair(bundle, as_of, event, executions, prior, locked_moves, reservations,
-                          earlier_observations=earlier_observations, later_observations=later_observations)
+                          earlier_observations=earlier_observations, later_observations=later_observations,
+                          disruptions=disruptions, seasonal_edition=seasonal_edition)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
 
@@ -68,9 +70,14 @@ def freeze(connection, request, actor, *, trigger_sounding=None):
 
     executions = ledger.executions(connection, request.as_of)
     locked = mandatory_moves(connection, bundle, request.as_of, executions)
+    edition = None
+    if bundle.carrier_template:
+        from arcticflow.monitoring.seasonal import evidence_at
+        edition = evidence_at(request.as_of)
     before, after = prepare(
         bundle, request.as_of, event, executions, prior, locked, occupied_intervals(connection, request.as_of),
-        earlier_observations=earlier[:-1],
+        earlier_observations=earlier[:-1], seasonal_edition=edition,
+        disruptions=disruptions_at(connection, bundle.id, request.as_of),
     )
     if not any((not request.point or request.point == d.shipment.point) and
                (not request.cargo or request.cargo == d.shipment.cargo) for d in after.manifest.demands):
@@ -80,11 +87,16 @@ def freeze(connection, request, actor, *, trigger_sounding=None):
     trigger = {"sounding_trigger": trigger_sounding} if trigger_sounding and not any(
         item.id == trigger_sounding for item in observations
     ) else {}
+    if edition is not None:
+        sections = {leg.section_id for trip in after.trips for leg in trip.path.legs}
+        edition = {**edition, "records": [row for row in edition["records"] if row["section_id"] in sections]}
+        trigger["seasonal_edition"] = ledger.digest(edition)
+    algorithm = after.versions.get("algorithm", ALGORITHM_VERSION)
     revision = ledger.digest({
         **trigger, "monitoring_soundings": soundings,
         "source": source["digest"], "policy": POLICY_VERSION,
         "scenario": bundle.id, "point": request.point, "cargo": request.cargo,
-        "algorithm": ALGORITHM_VERSION, "before": before.revision, "after": after.revision,
+        "algorithm": algorithm, "before": before.revision, "after": after.revision,
     })
     snapshot = ReplaySnapshot(
         id=ledger.record_id("snapshot", revision), scenario_id=bundle.id, point=request.point, cargo=request.cargo, event_id=event.id if event else None,
@@ -92,7 +104,7 @@ def freeze(connection, request, actor, *, trigger_sounding=None):
         as_of=request.as_of, revision=revision, source_revision=source["digest"],
         versions={**after.versions, **trigger, "source": source["digest"], "forecast": ledger.digest([s.model_dump(mode="json") for s in after.scenarios]),
                   "rates": ledger.digest([after.shortfall_rates, [(t.path.rate_rub_kg, t.fixed_cost_rub) for t in after.trips]]),
-                  "policy": POLICY_VERSION, "algorithm": ALGORITHM_VERSION},
+                  "policy": POLICY_VERSION, "algorithm": algorithm},
         policy_version=POLICY_VERSION, resource_revision=resource_revision,
     )
     existing = ledger.read_record(connection, "snapshot", snapshot.id)
@@ -105,6 +117,7 @@ def freeze(connection, request, actor, *, trigger_sounding=None):
         "before_input": before.model_dump(mode="json"),
         "after_input": after.model_dump(mode="json"),
         "event": event.model_dump(mode="json") if event else None,
+        **({"seasonal_edition": edition} if edition is not None else {}),
     }, parent_id=snapshot.event_id)
     return snapshot
 

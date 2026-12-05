@@ -73,10 +73,65 @@ class OperatingScenario(Record):
     use_for_dispatch: bool = False
 
 
+class Axle(Record):
+    empty_kg: Mass
+    cargo_percent: int = Field(ge=0, le=100)
+    limit_kg: Positive | None
+
+
+class RoadVehicle(Record):
+    axles: list[Axle] = Field(min_length=1)
+    convoy_spacing_m: Positive | None
+    source_ref: str
+
+    @model_validator(mode="after")
+    def load_distribution(self):
+        if sum(axle.cargo_percent for axle in self.axles) != 100:
+            raise ValueError("Axle shares must account for the entire cargo load")
+        return self
+
+
+class SeasonalNotice(Record):
+    source_sha256: str
+    availability_basis: str
+    publication_as_listed: str | None
+    release_id: str
+    section_id: str
+    measure: str
+    authority: str
+    state: str | None = None
+    known_at: UTC
+    start: UTC
+    end: UTC | None
+    gross_limit_kg: Positive | None = None
+    spacing_m: Positive | None = None
+    source_ref: str
+    restriction: str
+
+
+class IceAdmission(Record):
+    phenomenon: str
+    overlap: Literal["exclude", "requires_confirmation"]
+    source_ref: str
+
+
+class ResourceDisruption(Record):
+    event_id: str
+    resource_id: str
+    validity: Period
+    known_at: UTC
+    source_ref: str
+    availability_basis: Literal["server_receipt", "replay_clock"]
+
+
 class EventTrip(Record):
+    reserve_preparation: bool = Field(default=False, exclude_if=lambda value: not value)
     path: Path
-    empty_draft_cm: Depth
-    full_draft_cm: Depth
+    empty_draft_cm: Depth | None = Field(default=None, exclude_if=lambda v: v is None)
+    full_draft_cm: Depth | None = Field(default=None, exclude_if=lambda v: v is None)
+    road_vehicle: RoadVehicle | None = Field(default=None, exclude_if=lambda v: v is None)
+    ice_admission: IceAdmission | None = Field(default=None, exclude_if=lambda v: v is None)
+    air_clearance_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     fixed_cost_rub: Mass
     source_ref: str
     reserve: bool = False
@@ -87,12 +142,18 @@ class EventTrip(Record):
 
     @model_validator(mode="after")
     def draft_curve(self):
-        if self.empty_draft_cm > self.full_draft_cm:
+        water = any(leg.operation == "sail" for leg in self.path.legs)
+        land_or_air = any(leg.operation == "transport" for leg in self.path.legs)
+        if not (water or land_or_air):
+            raise ValueError("Carrier path requires a scheduled vehicle movement")
+        if water and (self.empty_draft_cm is None or self.full_draft_cm is None):
+            raise ValueError("Vessel draft curve is required")
+        if not water and (self.empty_draft_cm is not None or self.full_draft_cm is not None):
+            raise ValueError("Land and air transport have no draft")
+        if water and self.empty_draft_cm > self.full_draft_cm:
             raise ValueError("Draft must not decrease with the load")
         if any(empty > full for empty, full in self.draft_curves.values()):
             raise ValueError("Resource draft must not decrease with the load")
-        if not any(leg.operation == "sail" for leg in self.path.legs):
-            raise ValueError("Carrier path requires at least one dated sailing leg")
         return self
 
 
@@ -129,7 +190,7 @@ class EventMove(Record):
     resource_id: str
     kg: Mass
     volume_m3: float
-    draft_cm: Depth
+    draft_cm: Depth | None
     latest_start: UTC
     acceptance_at: UTC
     assignments: list[EventAssignment]
@@ -148,6 +209,8 @@ class EventReplanInput(Record):
     events: list[ReachDepthEvent]
     unit_kg: Positive
     shortfall_rates: dict[int, Mass]
+    seasonal_notices: list[SeasonalNotice] = Field(default_factory=list, exclude_if=lambda v: not v)
+    disruptions: list[ResourceDisruption] = Field(default_factory=list, exclude_if=lambda v: not v)
     receipts: list[Receipt] = Field(default_factory=list)
     scenarios: list[OperatingScenario] = Field(default_factory=list)
     reports: list[Evidence] = Field(default_factory=list)
@@ -227,7 +290,9 @@ class EventPlan(Record):
 
 class EventLegLimit(Period):
     segment: str
-    limit_kind: Literal["depth", "ice", "wind", "transfer"]
+    limit_kind: Literal["depth", "ice", "wind", "transfer", "road", "resource", "air"]
+    gross_limit_kg: Positive | None = Field(default=None, exclude_if=lambda v: v is None)
+    empty_mass_kg: Mass | None = Field(default=None, exclude_if=lambda v: v is None)
     leg_start: UTC | None = Field(default=None, exclude_if=lambda value: value is None)
     leg_end: UTC | None = Field(default=None, exclude_if=lambda value: value is None)
     depth_cm: Depth | None = None

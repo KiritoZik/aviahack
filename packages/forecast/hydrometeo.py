@@ -114,12 +114,12 @@ class IceWeatherScenario(Record):
     known_at: UTC
     weather_lead_hours: int
     valid_until: UTC
-    air_temp_min_c: float
-    air_temp_max_c: float
-    wind_m_s: float
+    air_temp_min_c: float | None
+    air_temp_max_c: float | None
+    wind_m_s: float | None
     wind_source_ref: str | None = Field(default=None, exclude_if=lambda value: value is None)
-    precip_6h_mean_mm: float
-    ice_reason: str
+    precip_6h_mean_mm: float | None
+    ice_reason: str | None
     source_ref: str
 
 
@@ -158,6 +158,7 @@ def hydrometeo_view(
     basin: str | None = None,
     weather_region: str | None = None,
     operating_scenarios: list[OperatingScenario] | None = None,
+    historical: bool = False,
 ) -> Hydrometeo:
     if as_of < bundle.known_at:
         raise ValueError("scenario_not_yet_available")
@@ -228,8 +229,13 @@ def hydrometeo_view(
             bundle, as_of, operating_archive, weather_region=region,
         )
         for scenario in source:
+            if not scenario.weather_release_id or scenario.known_at > as_of:
+                continue
             for condition in scenario.conditions:
-                if condition.segment == selected and condition.weather_lead_hours in (24, 48, 72):
+                if (
+                    condition.segment == selected and condition.known_at <= as_of
+                    and condition.weather_lead_hours in (24, 48, 72)
+                ):
                     scenarios.append(IceWeatherScenario(
                         weather_release_id=scenario.weather_release_id,
                         scenario_id=scenario.scenario_id,
@@ -270,5 +276,7 @@ def hydrometeo_view(
         research=research,
         ice_weather_scenarios=scenarios,
         waterway_evidence=waterway_evidence(basin_name, as_of) if basin_name else [],
-        waterway_outcomes=waterway_outcomes(basin_name, as_of) if basin_name and research else [],
+        waterway_outcomes=waterway_outcomes(basin_name, as_of)
+        if basin_name and (historical or research is not None)
+        else [],
     )

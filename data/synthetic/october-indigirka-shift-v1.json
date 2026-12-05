@@ -1,0 +1,129 @@
+{
+  "id": "october-indigirka-shift-v1",
+  "known_at": "2026-09-20T00:00:00Z",
+  "origin_class": "synthetic",
+  "carrier_template": "october-indigirka-v1",
+  "points": {
+    "chokurdakh": "Чокурдах",
+    "belaya-gora": "Белая Гора"
+  },
+  "cargos": {
+    "food": "Продовольствие"
+  },
+  "complete_pairs": [
+    [
+      "chokurdakh",
+      "food"
+    ]
+  ],
+  "plans": [
+    {
+      "version": "dispatch-plan-v1",
+      "point": "chokurdakh",
+      "cargo": "food",
+      "known_at": "2026-09-20T00:00:00Z",
+      "season_kg": 8000,
+      "schedule": {
+        "2026-10-06T00:00:00Z": 8000
+      }
+    }
+  ],
+  "receipts": [],
+  "resources": [
+    {
+      "id": "october-vessel",
+      "carrier": "Учебное судно · октябрь",
+      "node": "belaya-gora",
+      "available": {
+        "start": "2026-09-20T00:00:00Z",
+        "end": "2026-10-06T00:00:00Z"
+      },
+      "approach_to": "belaya-gora",
+      "approach_h": 0,
+      "cargoes": [
+        "food"
+      ],
+      "capacity_kg": 8000,
+      "capacity_m3": 20,
+      "bookings": []
+    }
+  ],
+  "shipment": {
+    "id": "dispatch-01",
+    "lot": "lot-01",
+    "point": "chokurdakh",
+    "origin": "belaya-gora",
+    "cargo": "food",
+    "priority": 1,
+    "mass_kg": 8000,
+    "volume_m3": 16,
+    "deadline": "2026-10-06T00:00:00Z",
+    "reserve_kg": 0,
+    "baseline": {
+      "id": "october-regular",
+      "label": "Обычный рейс · 5 октября",
+      "legs": [
+        {
+          "segment": "Индигирка · Белая Гора — Чокурдах",
+          "section_id": "belaya-gora-chokurdakh",
+          "origin": "belaya-gora",
+          "destination": "chokurdakh",
+          "mode": "river",
+          "operation": "sail",
+          "resources": [
+            "october-vessel"
+          ],
+          "start": "2026-10-05T02:00:00Z",
+          "end": "2026-10-05T20:00:00Z",
+          "window": {
+            "start": "2026-10-05T02:00:00Z",
+            "end": "2026-10-05T20:00:00Z"
+          },
+          "depth_m": 1.6,
+          "draft_m": null,
+          "margin_m": 0.1,
+          "bans": [],
+          "transfer_kg_h": null
+        }
+      ],
+      "mobilize_h": 1,
+      "rate_rub_kg": 0,
+      "exposure": 0
+    },
+    "alternatives": [
+      {
+        "id": "october-early",
+        "label": "Ранний рейс · 3–4 октября",
+        "legs": [
+          {
+            "segment": "Индигирка · Белая Гора — Чокурдах",
+            "section_id": "belaya-gora-chokurdakh",
+            "origin": "belaya-gora",
+            "destination": "chokurdakh",
+            "mode": "river",
+            "operation": "sail",
+            "resources": [
+              "october-vessel"
+            ],
+            "start": "2026-10-03T16:00:00Z",
+            "end": "2026-10-04T10:00:00Z",
+            "window": {
+              "start": "2026-10-03T16:00:00Z",
+              "end": "2026-10-04T10:00:00Z"
+            },
+            "depth_m": 1.6,
+            "draft_m": null,
+            "margin_m": 0.1,
+            "bans": [],
+            "transfer_kg_h": null
+          }
+        ],
+        "mobilize_h": 1,
+        "rate_rub_kg": 0,
+        "exposure": 0
+      }
+    ]
+  },
+  "evidence": [],
+  "ice_window_shift_days": 2
+}

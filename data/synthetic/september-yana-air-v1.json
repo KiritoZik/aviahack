@@ -1,0 +1,91 @@
+{
+  "id": "september-yana-air-v1",
+  "known_at": "2026-09-23T22:00:00Z",
+  "origin_class": "synthetic",
+  "carrier_template": "september-yana-air-v1",
+  "points": {
+    "ust-kuyga": "Усть-Куйга",
+    "severny": "Северный"
+  },
+  "cargos": {
+    "food": "Продовольствие"
+  },
+  "complete_pairs": [
+    ["ust-kuyga", "food"]
+  ],
+  "plans": [
+    {
+      "version": "dispatch-plan-v1",
+      "point": "ust-kuyga",
+      "cargo": "food",
+      "known_at": "2026-09-23T22:00:00Z",
+      "season_kg": 8000,
+      "schedule": {"2026-09-24T14:00:00Z": 8000}
+    }
+  ],
+  "receipts": [],
+  "resources": [
+    {
+      "id": "september-demo-aircraft-a",
+      "carrier": "Учебный грузовой борт А",
+      "node": "severny",
+      "available": {
+        "start": "2026-09-24T00:00:00Z",
+        "end": "2026-09-24T14:00:00Z"
+      },
+      "approach_to": "severny",
+      "approach_h": 0,
+      "cargoes": [
+        "food"
+      ],
+      "capacity_kg": 3000,
+      "capacity_m3": 5,
+      "bookings": []
+    }
+  ],
+  "shipment": {
+    "point": "ust-kuyga",
+    "origin": "severny",
+    "cargo": "food",
+    "priority": 1,
+    "mass_kg": 8000,
+    "volume_m3": 16,
+    "deadline": "2026-09-24T14:00:00Z",
+    "reserve_kg": 0,
+    "id": "september-air-training-shipment",
+    "lot": "september-air-training-food",
+    "baseline": {
+      "id": "yana-air-a-fast",
+      "label": "Грузовой борт А · ранний вылет",
+      "mobilize_h": 3,
+      "rate_rub_kg": 90,
+      "exposure": 1,
+      "legs": [
+        {
+          "segment": "Северный — Усть-Куйга · учебный коридор",
+          "origin": "severny",
+          "destination": "ust-kuyga",
+          "mode": "air",
+          "operation": "transport",
+          "start": "2026-09-24T05:00:00Z",
+          "end": "2026-09-24T09:00:00Z",
+          "resources": [
+            "september-demo-aircraft-a"
+          ],
+          "window": {
+            "start": "2026-09-24T00:00:00Z",
+            "end": "2026-09-24T14:00:00Z"
+          },
+          "depth_m": null,
+          "draft_m": null,
+          "margin_m": 0,
+          "bans": [],
+          "transfer_kg_h": null,
+          "section_id": "severny-ust-kuiga-training-air"
+        }
+      ]
+    },
+    "alternatives": []
+  },
+  "evidence": []
+}

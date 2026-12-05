@@ -1,0 +1,49 @@
+{
+  "unit_kg": 1000,
+  "shortfall_rates": {
+    "1": 100,
+    "2": 70
+  },
+  "protected_priorities": [
+    1,
+    2
+  ],
+  "reserve_rule": "always",
+  "seasonal": true,
+  "scenario_id": "winter-yana-v1",
+  "known_at": "2026-11-25T00:00:00Z",
+  "basin": "yana",
+  "versions": {
+    "case": "winter-yana-v1",
+    "rates": "winter-fixed-trip-v1",
+    "algorithm": "carrier-seasonal-v5"
+  },
+  "indivisible_lots": [
+    "lot-01",
+    "lot-02"
+  ],
+  "trips": [
+    {
+      "path_id": "winter-94",
+      "fixed_cost_rub": 32000,
+      "source_ref": "Допущение сценария. Один рейс 94 км: подготовка 4 000 ₽ и работа автомобиля с водителем 28 000 ₽ за 6 ч. Вместе 32 000 ₽. В учебном договоре хранение до подачи оплачено заранее, переменных расходов хранения и перевалки в этом прямом рейсе нет.",
+      "road_vehicle": {
+        "axles": [
+          {
+            "empty_kg": 3000,
+            "cargo_percent": 50,
+            "limit_kg": 7500
+          },
+          {
+            "empty_kg": 3000,
+            "cargo_percent": 50,
+            "limit_kg": 7500
+          }
+        ],
+        "convoy_spacing_m": 100,
+        "source_ref": "Учебный паспорт: две оси по 3 т порожнем, груз поровну, учебный предел 7,5 т на ось. Дистанция в сценарии 100 м."
+      },
+      "reserve_preparation": true
+    }
+  ]
+}

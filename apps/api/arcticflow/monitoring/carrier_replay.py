@@ -14,6 +14,7 @@ LABEL = "Северный Альянс"
 SCENARIO_ID = "yana-food-v2"
 POLICY_VERSION = "carrier-policy-v2"
 ALGORITHM_VERSION = "carrier-exact-v4"
+SEASONAL_ALGORITHM = "carrier-seasonal-v5"
 
 Identifier = Annotated[str, Field(min_length=1, max_length=80)]
 Source = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
@@ -151,6 +152,7 @@ class ConfirmedCosts(Record):
 
 
 class ExecutionRequest(Record):
+    use_registration_clock: bool = Field(default=False, exclude_if=lambda value: not value)
     kind: Literal["final", "transfer", "arrival"] = "final"
     node: str | None = None
     path_id: str | None = None
@@ -178,7 +180,7 @@ class ReplayExecution(ExecutionRequest):
     scenario_id: str = SCENARIO_ID
     origin_node: str | None = None
     origin_class: Literal["synthetic"] = "synthetic"
-    availability_basis: Literal["replay_clock"] = "replay_clock"
+    availability_basis: Literal["replay_clock", "server_receipt"] = "replay_clock"
     actor: str
     received_at: UTC
 
@@ -223,6 +225,8 @@ def input_pair(
     *,
     earlier_observations: tuple[ReplayObservation, ...] = (),
     later_observations: tuple[ReplayObservation, ...] = (),
+    seasonal_edition=None,
+    disruptions=(),
 ) -> tuple[EventReplanInput, EventReplanInput]:
     from logistics.routing.event_replan_fixture import prepare_carrier_case
     from forecast.operating import build_operating_scenarios
@@ -260,10 +264,16 @@ def input_pair(
     state = with_executions(bundle, prior_executions, as_of)
     receipts = [r for r in state.receipts if r.lot in lots]
     stock = available_stock(state, as_of, locked_moves or [], trips, prior_executions)
-    scenarios = build_operating_scenarios(
-        bundle, as_of, dispatch_wind_limits=case.dispatch_wind_limits, weather_region=case.weather_region,
-        sailing_legs=sailing_legs, depth_legs=depth_legs, depth_known_at=manifest.known_at,
-    )
+    notices = []
+    if case.specification.seasonal:
+        from arcticflow.monitoring.seasonal import notices_at
+        notices = notices_at(case, as_of, bundle.ice_window_shift_days, seasonal_edition)
+        scenarios = [item for item in case.specification.scenario_weather if item.known_at <= as_of]
+    else:
+        scenarios = build_operating_scenarios(
+            bundle, as_of, dispatch_wind_limits=case.dispatch_wind_limits, weather_region=case.weather_region,
+            sailing_legs=sailing_legs, depth_legs=depth_legs, depth_known_at=manifest.known_at,
+        )
     baseline = replay_observation(BASE_OBSERVATION)
     fallback = [sounding(baseline)] if bundle.id == SCENARIO_ID and baseline.known_at <= as_of else []
     def known_soundings(items):
@@ -276,23 +286,33 @@ def input_pair(
     before_events = known_soundings((*before_observations, *later_observations))
     after_events = known_soundings((*before_observations, observation, *later_observations))
 
-    def make_input(events):
+    def make_input(events, documents, outages):
         versioned = case.make_input(
             as_of=as_of, revision=POLICY_VERSION, events=events, receipts=receipts,
-            scenarios=scenarios, locked_moves=locked_moves or [], stock_kg_by_node=stock,
+            seasonal_notices=documents, disruptions=outages, scenarios=scenarios,
+            locked_moves=locked_moves or [], stock_kg_by_node=stock,
             reports=[e for e in bundle.evidence if e.kind != "historical_outcome" and max(e.known_at, e.issued_at) <= as_of],
         )
+        if bundle.ice_window_shift_days:
+            versioned.versions = {**versioned.versions, "ice_experiment": f"window-shift-{bundle.ice_window_shift_days}d-v1"}
         return versioned.model_copy(update={"revision": digest(versioned.model_dump(mode="json"))})
 
-    return make_input(before_events), make_input(after_events)
+    before_notices = notices
+    outages = [item for item in disruptions if case.specification.seasonal and item.known_at <= as_of]
+    before_outages = outages
+    if observation is None and (notices or outages):
+        latest = max(row.known_at for row in [*notices, *outages])
+        before_notices = [row for row in notices if row.known_at < latest]
+        before_outages = [row for row in outages if row.known_at < latest]
+    return make_input(before_events, before_notices, before_outages), make_input(after_events, notices, outages)
 
 
 def calculate_preview(
     before: EventReplanInput, after: EventReplanInput, observation: ReplayObservation | None, *, algorithm=ALGORITHM_VERSION,
 ) -> Preview:
-    if algorithm not in {"carrier-exact-v2", "carrier-exact-v3", ALGORITHM_VERSION}:
+    if algorithm not in {"carrier-exact-v2", "carrier-exact-v3", ALGORITHM_VERSION, SEASONAL_ALGORITHM}:
         raise ValueError(f"Недоступна версия алгоритма {algorithm}")
-    rules = {"legacy_v2": algorithm == "carrier-exact-v2", "legacy_full_leg_depth": algorithm != ALGORITHM_VERSION}
+    rules = {"legacy_v2": algorithm == "carrier-exact-v2", "legacy_full_leg_depth": algorithm in {"carrier-exact-v2", "carrier-exact-v3"}}
     previous = solve_event_replan(before, **rules)
     changed = solve_event_replan(after, **rules) if after.revision != before.revision else previous
     return Preview(as_of=before.as_of, event=observation, before=previous, after=changed)

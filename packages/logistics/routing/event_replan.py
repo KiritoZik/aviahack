@@ -115,6 +115,8 @@ def _passage_status(limits, mass, *, legacy_v2):
 
 def _loaded_leg_limits(trip, resources, mass, limits):
     sailing = [leg for leg in trip.path.legs if leg.operation == "sail"]
+    if not sailing:
+        return None, limits
     drafts = {(leg.segment, leg.start): required_depth_cm(trip, leg, resources, mass) for leg in sailing}
     loaded_limits = []
     for limit in limits:
@@ -374,10 +376,10 @@ def solve_event_replan(
             if not mass:
                 continue
             trip = candidate.trip
-            sailing = next(leg for leg in trip.path.legs if leg.operation == "sail")
+            movement = next(leg for leg in trip.path.legs if leg.operation in {"sail", "transport"})
             draft, move_limits = _loaded_leg_limits(trip, resources, mass, candidate.check.leg_limits)
             moves.append(EventMove(
-                path_id=trip.path.id, label=trip.path.label, resource_id=sailing.resources[0],
+                path_id=trip.path.id, label=trip.path.label, resource_id=movement.resources[0],
                 kg=mass, volume_m3=float(sum(grid[i][j] * density[i] for i in order)),
                 draft_cm=draft,
                 latest_start=candidate.check.latest_start, acceptance_at=candidate.check.acceptance_at,

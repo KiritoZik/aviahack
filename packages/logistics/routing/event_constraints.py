@@ -1,11 +1,12 @@
 """Translate dated reach evidence to joint load limits for a physical path."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from fractions import Fraction
 
 from contracts.decision import Evidence, Leg, Path, Period, Resource
 from contracts.event_replan import DepthCondition, EventLegLimit, EventReplanInput, EventTrip, OperatingScenario, ReachDepthEvent
+from logistics.routing.seasonal_limits import air_admission_limit, ice_admission_limits, road_limits
 from forecast.ice import ice_conflicts
 from logistics.routing.paths import ResourceUse, overlaps, resource_uses
 
@@ -217,12 +218,42 @@ def assess_path(
         row.segment: row for row in (scenario.conditions if scenario else [])
         if row.known_at <= data.as_of and row.wind_limit_m_s is not None
     }
-    blocked = False
+    if trip.reserve_preparation and preparation:
+        for rid, use in uses.items():
+            ready = use.start - preparation
+            resource = resources[rid]
+            if not remaining_only and (ready < resource.available.start or any(
+                overlaps(ready, use.start, booking) for booking in resource.bookings
+            )):
+                limits.append(EventLegLimit(
+                    segment=resource.carrier, start=ready, end=use.start, limit_kind="resource",
+                    status="scenario", max_kg=0, source_ref=trip.source_ref,
+                    reason="Ресурс недоступен в интервал подготовки к рейсу",
+                ))
+            uses[rid] = replace(use, start=ready)
+    for outage in data.disruptions:
+        use = uses.get(outage.resource_id)
+        if use is None or outage.known_at > data.as_of:
+            continue
+        preparation_start = use.start if trip.reserve_preparation else use.start - preparation
+        start = max(preparation_start, outage.validity.start)
+        if remaining_only:
+            start = max(start, data.as_of)
+        end = min(use.end, outage.validity.end)
+        if start < end:
+            name = resources[outage.resource_id].carrier
+            limits.append(EventLegLimit(
+                segment=name, start=start, end=end, limit_kind="resource",
+                status="scenario" if outage.availability_basis == "replay_clock" else "observed",
+                known_at=outage.known_at, source_ref=outage.source_ref, max_kg=0,
+                reason="Отказ ресурса пересекает подготовку, подход или выполнение рейса",
+            ))
+    blocked = bool(limits)
     for original in trip.path.legs:
         if remaining_only and original.end <= data.as_of:
             continue
         leg = (original.model_copy(update={"start": data.as_of})
-               if remaining_only and original.start < data.as_of and original.operation == "sail"
+               if remaining_only and original.start < data.as_of and original.operation in {"sail", "transport"}
                else original)
         common = dict(segment=leg.segment, start=leg.start, end=leg.end)
         if leg.operation == "transfer":
@@ -237,6 +268,23 @@ def assess_path(
                 reason=f"Мощность перевалки за окно {transfer_kg:g} кг" if transfer_kg is not None
                 else "Мощность перевалки не подтверждена",
             ))
+        if leg.operation == "transport" and leg.mode == "road":
+            for limit in road_limits(leg, trip, data, resources):
+                limits.append(limit)
+                if limit.max_kg is not None:
+                    capacities.append(limit.max_kg)
+                    blocked |= limit.max_kg == 0
+        if leg.operation == "transport" and leg.mode == "air":
+            limits.append(air_admission_limit(leg, trip, data))
+            wind = required_winds.get(leg.segment)
+            weather, denied = _environmental_limits(leg, _leg_conditions(scenario, leg, data.as_of), [], wind)
+            if wind is None:
+                weather.append(EventLegLimit(
+                    **common, limit_kind="wind", status="unknown",
+                    reason="Требуется учебный прогноз ветра на весь интервал полёта",
+                ))
+            limits.extend(weather)
+            blocked |= denied
         if leg.operation != "sail":
             assessed_legs.append(leg)
             continue
@@ -285,8 +333,13 @@ def assess_path(
                 reason=reason,
             ))
         environmental, denied = _environmental_limits(leg, conditions, reports, required_winds.get(leg.segment))
-        blocked |= denied
-        limits.extend(environmental)
+        if trip.ice_admission and not required_winds.get(leg.segment):
+            environmental.append(EventLegLimit(segment=leg.segment, start=leg.start, end=leg.end,
+                                                limit_kind="wind", status="unknown",
+                                                reason="Нет доступного погодного сценария для этого перехода"))
+        ice = ice_admission_limits(leg, trip, data)
+        blocked |= denied or any(limit.max_kg == 0 for limit in ice)
+        limits.extend([*environmental, *ice])
         depth = None if None in leg_depths else min(leg_depths)
         assessed_legs.append(leg.model_copy(update={
             "draft_m": float((draft - margin) / 100),

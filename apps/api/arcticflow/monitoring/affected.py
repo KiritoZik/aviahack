@@ -33,6 +33,7 @@ def affected_manifests(connection, cutoff, *, owner=None, resources=(), segments
             case.weather_region,
         )
         for scenario_id, case in active_carrier_cases(connection, cutoff)
+        if owner is None or owner == scenario_id or ("-copy-" not in owner and "-copy-" not in scenario_id)
     }
 
     # A restriction can move one lot onto a vessel used on another reach.

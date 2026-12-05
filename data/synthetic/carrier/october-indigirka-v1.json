@@ -1,0 +1,152 @@
+{
+  "unit_kg": 1000,
+  "shortfall_rates": {
+    "1": 100,
+    "2": 70
+  },
+  "protected_priorities": [
+    1,
+    2
+  ],
+  "reserve_rule": "always",
+  "seasonal": true,
+  "scenario_id": "october-indigirka-v1",
+  "known_at": "2026-09-20T00:00:00Z",
+  "basin": "indigirka",
+  "versions": {
+    "case": "october-indigirka-v1",
+    "rates": "october-study-rates-v1",
+    "weather": "OCT-WX-1",
+    "algorithm": "carrier-seasonal-v5"
+  },
+  "scenario_weather": [
+    {
+      "scenario_id": "основной",
+      "weight": 1,
+      "weather_release_id": "OCT-WX-1",
+      "known_at": "2026-10-03T00:00:00Z",
+      "conditions": [
+        {
+          "segment": "Индигирка · Белая Гора — Чокурдах",
+          "validity": {
+            "start": "2026-10-03T00:00:00Z",
+            "end": "2026-10-04T00:00:00Z"
+          },
+          "known_at": "2026-10-03T00:00:00Z",
+          "source_ref": "Учебное погодное условие OCT-WX-1, один выпуск на 24/48/72 ч",
+          "status": "scenario",
+          "wind_m_s": 3,
+          "wind_limit_m_s": 8,
+          "weather_lead_hours": 24
+        },
+        {
+          "segment": "Индигирка · Белая Гора — Чокурдах",
+          "validity": {
+            "start": "2026-10-04T00:00:00Z",
+            "end": "2026-10-05T00:00:00Z"
+          },
+          "known_at": "2026-10-03T00:00:00Z",
+          "source_ref": "Учебное погодное условие OCT-WX-1, один выпуск на 24/48/72 ч",
+          "status": "scenario",
+          "wind_m_s": 4,
+          "wind_limit_m_s": 8,
+          "weather_lead_hours": 48
+        },
+        {
+          "segment": "Индигирка · Белая Гора — Чокурдах",
+          "validity": {
+            "start": "2026-10-05T00:00:00Z",
+            "end": "2026-10-06T00:00:00Z"
+          },
+          "known_at": "2026-10-03T00:00:00Z",
+          "source_ref": "Учебное погодное условие OCT-WX-1, один выпуск на 24/48/72 ч",
+          "status": "scenario",
+          "wind_m_s": 5,
+          "wind_limit_m_s": 8,
+          "weather_lead_hours": 72
+        }
+      ],
+      "calibration_status": "Равные учебные веса; эксплуатационная калибровка отсутствует",
+      "use_for_dispatch": true
+    },
+    {
+      "scenario_id": "ветреный",
+      "weight": 1,
+      "weather_release_id": "OCT-WX-1",
+      "known_at": "2026-10-03T00:00:00Z",
+      "conditions": [
+        {
+          "segment": "Индигирка · Белая Гора — Чокурдах",
+          "validity": {
+            "start": "2026-10-03T00:00:00Z",
+            "end": "2026-10-04T00:00:00Z"
+          },
+          "known_at": "2026-10-03T00:00:00Z",
+          "source_ref": "Учебное погодное условие OCT-WX-1, один выпуск на 24/48/72 ч",
+          "status": "scenario",
+          "wind_m_s": 4,
+          "wind_limit_m_s": 8,
+          "weather_lead_hours": 24
+        },
+        {
+          "segment": "Индигирка · Белая Гора — Чокурдах",
+          "validity": {
+            "start": "2026-10-04T00:00:00Z",
+            "end": "2026-10-05T00:00:00Z"
+          },
+          "known_at": "2026-10-03T00:00:00Z",
+          "source_ref": "Учебное погодное условие OCT-WX-1, один выпуск на 24/48/72 ч",
+          "status": "scenario",
+          "wind_m_s": 6,
+          "wind_limit_m_s": 8,
+          "weather_lead_hours": 48
+        },
+        {
+          "segment": "Индигирка · Белая Гора — Чокурдах",
+          "validity": {
+            "start": "2026-10-05T00:00:00Z",
+            "end": "2026-10-06T00:00:00Z"
+          },
+          "known_at": "2026-10-03T00:00:00Z",
+          "source_ref": "Учебное погодное условие OCT-WX-1, один выпуск на 24/48/72 ч",
+          "status": "scenario",
+          "wind_m_s": 9,
+          "wind_limit_m_s": 8,
+          "weather_lead_hours": 72
+        }
+      ],
+      "calibration_status": "Равные учебные веса; эксплуатационная калибровка отсутствует",
+      "use_for_dispatch": false
+    }
+  ],
+  "trips": [
+    {
+      "path_id": "october-regular",
+      "empty_draft_cm": 65,
+      "full_draft_cm": 110,
+      "use_scenario_depth": true,
+      "fixed_cost_rub": 48000,
+      "source_ref": "Допущение сценария: глубина по паспорту учебного плеча 160 см, осадка 65–110 см. Полная цена рейса 48,000 ₽, включая подготовку 4 000 ₽; ранняя подача стоит дополнительно 12 000 ₽. В учебном договоре хранение до подачи оплачено заранее, переменных расходов хранения и перевалки в этом прямом рейсе нет.",
+      "ice_admission": {
+        "phenomenon": "stable_ice_onset",
+        "overlap": "exclude",
+        "source_ref": "Учебное правило судна без ледового допуска: рейс исключён при пересечении прогнозного окна устойчивого ледообразования."
+      },
+      "reserve_preparation": true
+    },
+    {
+      "path_id": "october-early",
+      "empty_draft_cm": 65,
+      "full_draft_cm": 110,
+      "use_scenario_depth": true,
+      "fixed_cost_rub": 60000,
+      "source_ref": "Допущение сценария: глубина по паспорту учебного плеча 160 см, осадка 65–110 см. Полная цена рейса 60,000 ₽, включая подготовку 4 000 ₽; ранняя подача стоит дополнительно 12 000 ₽. В учебном договоре хранение до подачи оплачено заранее, переменных расходов хранения и перевалки в этом прямом рейсе нет.",
+      "ice_admission": {
+        "phenomenon": "stable_ice_onset",
+        "overlap": "exclude",
+        "source_ref": "Учебное правило судна без ледового допуска: рейс исключён при пересечении прогнозного окна устойчивого ледообразования."
+      },
+      "reserve_preparation": true
+    }
+  ]
+}

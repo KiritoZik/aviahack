@@ -310,6 +310,42 @@ class OperatingForecastTests(unittest.TestCase):
                     reading.depth_cm = 9999
         self.assertEqual(baseline, build_operating_scenarios(updated, cutoff, self.archive))
 
+    def test_depth_forecast_changes_common_voyage_load_at_fixed_observed_depth(self):
+        from arcticflow.monitoring.carrier_replay import input_pair
+
+        cutoff = utc("03:30:00")
+        altered = self.yana.model_copy(deep=True)
+        current = max(
+            (row for row in altered.hydro[0].readings if row.known_at <= cutoff),
+            key=lambda row: row.day,
+        )
+        self.assertEqual((current.level_cm, current.depth_cm), (463, 160))
+        current.level_cm = 300  # Controlled change to the stage predictor only.
+        _, original = input_pair(self.yana, cutoff, None, [])
+        _, changed = input_pair(altered, cutoff, None, [])
+        compared_fields = {"revision", "scenarios"}
+        self.assertNotEqual(original.revision, changed.revision)
+        self.assertEqual(
+            original.model_dump(exclude=compared_fields),
+            changed.model_dump(exclude=compared_fields),
+        )
+        self.assertTrue(original.events, "the route retains the required observed sounding")
+        self.assertEqual(
+            [{row.weather_release_id for row in data.scenarios} for data in (original, changed)],
+            [{BEFORE}, {BEFORE}],
+        )
+        before, after = (solve_event_replan(data) for data in (original, changed))
+        self.assertEqual((before.plans[0].delivered_kg, after.plans[0].delivered_kg), (9_000, 5_500))
+        self.assertEqual(
+            [(move.path_id, move.kg) for move in after.plans[0].moves],
+            [("yana-shared-voyage", 5_500)],
+        )
+        shared = next(trip for trip in after.trips if trip.path_id == "yana-shared-voyage")
+        self.assertTrue(any(
+            limit.limit_kind == "depth" and limit.status == "forecast" and limit.depth_cm == 108
+            for limit in shared.leg_limits
+        ))
+
     def test_indigirka_keeps_stage_and_training_depth_separate(self):
         bundle = load_bundle("demo-indigirka-coal-v1")
         cutoff = utc("00:00:00")

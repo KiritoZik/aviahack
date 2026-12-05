@@ -14,7 +14,7 @@ from arcticflow.db import engine
 from arcticflow.monitoring import carrier_ledger as ledger
 from arcticflow.monitoring.affected import is_published_reach
 from arcticflow.monitoring.carrier_replay import (
-    ALGORITHM_VERSION, Job, BASE_OBSERVATION, DEMO_OBSERVATION, LABEL, POLICY_VERSION, SCENARIO_ID,
+    ALGORITHM_VERSION, SEASONAL_ALGORITHM, Job, BASE_OBSERVATION, DEMO_OBSERVATION, LABEL, POLICY_VERSION, SCENARIO_ID,
     ConfirmedCosts, DecisionRequest, Demo, ExecutionRequest, ManualSounding, Observation, Preview, ReplayDecision,
     ReplayExecution, ReplayObservation, ReplaySnapshot, Run, RunRequest, SnapshotRequest, SoundingReaches, StoredReplay,
     calculate_preview, replay_observation,
@@ -23,6 +23,7 @@ from arcticflow.monitoring.catalog import outcome_payload
 from arcticflow.monitoring.commitments import mandatory_moves, occupied_intervals, reserve_moves, verify_unassigned_mass
 from arcticflow.monitoring.execution_order import acceptance_limit, unaccepted_assignment, verify_operation, verify_stock
 from arcticflow.monitoring.facts import lot_states, with_executions
+from arcticflow.monitoring.resource_events import disruptions_at
 from arcticflow.monitoring.planning_worker import work_once
 from arcticflow.monitoring.scheduling import (
     enqueue_affected, freeze, job_status, load_source, prepare, public_snapshot, queue_run, required_record,
@@ -73,10 +74,11 @@ def preview_observation(observation: ManualSounding | Observation, as_of: UTC | 
         locked = [] if reference else mandatory_moves(connection, bundle, cutoff, executions)
         reservations = {} if reference else occupied_intervals(connection, cutoff)
         history = () if reference else observations_at(connection, bundle, cutoff)
+        outages = () if reference else disruptions_at(connection, bundle.id, cutoff)
     require_new_observation(bundle, event)
     earlier, later = preview_observations(history, visible)
     before, after = prepare(bundle, cutoff, visible, executions, locked_moves=locked, reservations=reservations,
-                            earlier_observations=earlier, later_observations=later)
+                            earlier_observations=earlier, later_observations=later, disruptions=outages)
     return calculate_preview(before, after, visible)
 
 
@@ -258,7 +260,7 @@ def register_decision(request: DecisionRequest, actor: Actor):
         newest_event_id = event.id if event else None
         if (
             snapshot["policy_version"] != POLICY_VERSION
-            or snapshot.get("versions", {}).get("algorithm") != ALGORITHM_VERSION
+            or snapshot.get("versions", {}).get("algorithm") not in {ALGORITHM_VERSION, SEASONAL_ALGORITHM}
             or snapshot["event_id"] != newest_event_id
         ):
             raise HTTPException(409, "carrier_snapshot_stale")
@@ -267,7 +269,8 @@ def register_decision(request: DecisionRequest, actor: Actor):
         # Rebuild only the dated inputs; the exact search already ran in the worker.
         _, checked = prepare(bundle, run.preview.as_of, event, executions, locked_moves=current_locks,
                              reservations=occupied_intervals(connection, run.preview.as_of),
-                             earlier_observations=observations[:-1])
+                             earlier_observations=observations[:-1],
+                             disruptions=disruptions_at(connection, bundle.id, run.preview.as_of))
         if checked.revision != snapshot["after_input"]["revision"]:
             raise HTTPException(409, "carrier_snapshot_stale")
         result = run.preview.after
@@ -307,11 +310,18 @@ def register_execution(request: ExecutionRequest, actor: Actor):
             same = previous.model_dump(mode="json")
             if request.node is None and existing.get("kind", "final") == "final":
                 same["node"] = None
+            if request.use_registration_clock:
+                submitted["known_at"] = same["known_at"]
             if same != submitted:
                 raise HTTPException(409, "carrier_execution_conflict")
             return existing
         snapshot = required_record(connection, "snapshot", decision.snapshot_id)
         inputs = EventReplanInput.model_validate(snapshot["after_input"])
+        received_at = datetime.now(timezone.utc)
+        if request.use_registration_clock:
+            if request.published_at > received_at:
+                raise HTTPException(422, "Время публикации акта ещё не наступило")
+            request = request.model_copy(update={"known_at": received_at})
         if request.occurred_at < decision.as_of:
             raise HTTPException(422, "carrier_acceptance_precedes_decision")
         row = next((item for item in decision.plan.rows if item.lot == request.lot_id), None)
@@ -338,7 +348,8 @@ def register_execution(request: ExecutionRequest, actor: Actor):
         event = ReplayExecution(
             **request.model_dump(exclude={"node"}), node=node, origin_node=next(iter(debits)) if len(debits) == 1 else None,
             path_allocations_kg=allocations, debits_kg=debits, path_debits_kg=path_debits, scenario_id=decision.scenario_id,
-            id=identifier, actor=actor, point=shipment.point, cargo=shipment.cargo, received_at=datetime.now(timezone.utc),
+            id=identifier, actor=actor, point=shipment.point, cargo=shipment.cargo, received_at=received_at,
+            availability_basis="server_receipt" if request.use_registration_clock else "replay_clock",
         )
         verify_stock(bundle, related, event.model_dump(mode="json"))
         ledger.append_record(connection, "execution", actor, event.model_dump(mode="json"), parent_id=decision.id, known_at=event.known_at)

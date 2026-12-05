@@ -8,7 +8,7 @@ from typing import Literal
 from pydantic import Field
 
 from contracts.decision import UTC, AllocationCase, AllocationDemand, Bundle, Mass, Record, Resource
-from contracts.event_replan import CarrierManifest, Depth, EventReplanInput, EventTrip, Positive
+from contracts.event_replan import CarrierManifest, Depth, EventReplanInput, EventTrip, IceAdmission, OperatingScenario, Positive, RoadVehicle
 
 YANA_CORRIDOR = "Яна · Усть-Куйга — Северный (№ 1399, 126 км)"
 YANA_SHORTFALL_RATES = {1: 300, 2: 90, 3: 20}
@@ -16,9 +16,13 @@ YANA_UNIT_KG = 500
 
 
 class _TripRule(Record):
+    reserve_preparation: bool = False
     path_id: str
-    empty_draft_cm: Depth
-    full_draft_cm: Depth
+    empty_draft_cm: Depth | None = None
+    full_draft_cm: Depth | None = None
+    road_vehicle: RoadVehicle | None = None
+    ice_admission: IceAdmission | None = None
+    air_clearance_id: str | None = None
     fixed_cost_rub: Mass
     source_ref: str
     reserve: bool = False
@@ -33,6 +37,8 @@ class _CaseFile(Record):
     known_at: UTC
     versions: dict[str, str]
     basin: str | None = Field(default=None, min_length=1)
+    seasonal: bool = False
+    scenario_weather: list[OperatingScenario] = Field(default_factory=list)
     weather_region: str | None = Field(default=None, min_length=1)
     unit_kg: Positive
     shortfall_rates: dict[int, Mass]
@@ -75,6 +81,8 @@ class CarrierCase:
 
     @property
     def weather_region(self) -> str | None:
+        if self.specification.seasonal:
+            return None
         return self.specification.weather_region or self.basin
 
     @property
@@ -109,12 +117,15 @@ class CarrierCaseUnavailable(ValueError):
 def prepare_carrier_case(bundle: Bundle, data_dir: Path | None = None) -> CarrierCase:
     if not bundle.id or Path(bundle.id).name != bundle.id or bundle.id in {".", ".."}:
         raise ValueError(f"Нет версии параметров общего расчёта для {bundle.id}")
-    file = (data_dir or _data_dir()) / "carrier" / f"{bundle.id}.json"
+    template = bundle.carrier_template or bundle.id
+    if Path(template).name != template or template in {".", ".."}:
+        raise ValueError("Invalid carrier profile")
+    file = (data_dir or _data_dir()) / "carrier" / f"{template}.json"
     try:
         specification = _CaseFile.model_validate_json(file.read_text())
     except FileNotFoundError as error:
         raise CarrierCaseUnavailable(f"Отсутствует версия параметров перевозчика {file.name}") from error
-    if specification.scenario_id != bundle.id:
+    if specification.scenario_id != template:
         raise ValueError("Конфигурация перевозчика относится к другому сценарию")
     shipment = bundle.shipment
     allocation = bundle.allocation
@@ -128,8 +139,10 @@ def prepare_carrier_case(bundle: Bundle, data_dir: Path | None = None) -> Carrie
             source_ref=f"Учебные утверждённые назначения из версии {bundle.id}",
             demands=[AllocationDemand(
                 shipment=shipment, cargo_label=bundle.cargos[shipment.cargo], planned_kg=amounts,
-            )],
-            approved_paths={shipment.lot: shipment.baseline.id},
+            ), *bundle.companion_demands],
+            approved_paths={shipment.lot: shipment.baseline.id, **{
+                d.shipment.lot: d.shipment.baseline.id for d in bundle.companion_demands
+            }},
         )
     if specification.approved_paths is not None:
         if set(specification.approved_paths) != {demand.shipment.lot for demand in manifest.demands}:

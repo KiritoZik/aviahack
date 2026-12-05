@@ -1,0 +1,146 @@
+{
+  "id": "winter-yana-v1",
+  "known_at": "2026-11-25T00:00:00Z",
+  "origin_class": "synthetic",
+  "carrier_template": "winter-yana-v1",
+  "points": {
+    "kazachye": "Казачье",
+    "ust-kuiga": "Усть-Куйга"
+  },
+  "cargos": {
+    "food": "Продовольствие"
+  },
+  "complete_pairs": [
+    [
+      "kazachye",
+      "food"
+    ]
+  ],
+  "plans": [
+    {
+      "version": "dispatch-plan-v1",
+      "point": "kazachye",
+      "cargo": "food",
+      "known_at": "2026-11-25T00:00:00Z",
+      "season_kg": 8000,
+      "schedule": {
+        "2026-12-05T12:00:00Z": 8000
+      }
+    }
+  ],
+  "receipts": [],
+  "resources": [
+    {
+      "id": "winter-truck-01",
+      "carrier": "Учебный автомобиль · зимник",
+      "node": "ust-kuiga",
+      "available": {
+        "start": "2026-11-25T00:00:00Z",
+        "end": "2026-12-05T12:00:00Z"
+      },
+      "approach_to": "ust-kuiga",
+      "approach_h": 0,
+      "cargoes": [
+        "food"
+      ],
+      "capacity_kg": 8000,
+      "capacity_m3": 24,
+      "bookings": []
+    }
+  ],
+  "shipment": {
+    "id": "dispatch-01",
+    "lot": "lot-01",
+    "point": "kazachye",
+    "origin": "ust-kuiga",
+    "cargo": "food",
+    "priority": 1,
+    "mass_kg": 4000,
+    "volume_m3": 10,
+    "deadline": "2026-12-05T12:00:00Z",
+    "reserve_kg": 0,
+    "baseline": {
+      "id": "winter-94",
+      "label": "Усть-Куйга — Казачье · 94 км",
+      "legs": [
+        {
+          "segment": "Усть-Куйга — Казачье, км 0+000–94+000",
+          "section_id": "ust-kuiga-kazachye-km-0-94",
+          "origin": "ust-kuiga",
+          "destination": "kazachye",
+          "mode": "road",
+          "operation": "transport",
+          "resources": [
+            "winter-truck-01"
+          ],
+          "start": "2026-12-05T03:00:00Z",
+          "end": "2026-12-05T09:00:00Z",
+          "window": {
+            "start": "2026-12-05T03:00:00Z",
+            "end": "2026-12-05T09:00:00Z"
+          },
+          "depth_m": null,
+          "draft_m": null,
+          "margin_m": 0,
+          "bans": [],
+          "transfer_kg_h": null
+        }
+      ],
+      "mobilize_h": 1,
+      "rate_rub_kg": 0,
+      "exposure": 0
+    },
+    "alternatives": []
+  },
+  "evidence": [],
+  "companion_demands": [
+    {
+      "shipment": {
+        "id": "dispatch-02",
+        "lot": "lot-02",
+        "point": "kazachye",
+        "origin": "ust-kuiga",
+        "cargo": "food",
+        "priority": 2,
+        "mass_kg": 4000,
+        "volume_m3": 10,
+        "deadline": "2026-12-05T12:00:00Z",
+        "reserve_kg": 0,
+        "baseline": {
+          "id": "winter-94",
+          "label": "Усть-Куйга — Казачье · 94 км",
+          "legs": [
+            {
+              "segment": "Усть-Куйга — Казачье, км 0+000–94+000",
+              "section_id": "ust-kuiga-kazachye-km-0-94",
+              "origin": "ust-kuiga",
+              "destination": "kazachye",
+              "mode": "road",
+              "operation": "transport",
+              "resources": [
+                "winter-truck-01"
+              ],
+              "start": "2026-12-05T03:00:00Z",
+              "end": "2026-12-05T09:00:00Z",
+              "window": {
+                "start": "2026-12-05T03:00:00Z",
+                "end": "2026-12-05T09:00:00Z"
+              },
+              "depth_m": null,
+              "draft_m": null,
+              "margin_m": 0,
+              "bans": [],
+              "transfer_kg_h": null
+            }
+          ],
+          "mobilize_h": 1,
+          "rate_rub_kg": 0,
+          "exposure": 0
+        },
+        "alternatives": []
+      },
+      "cargo_label": "Продовольствие · вторая партия",
+      "planned_kg": 4000
+    }
+  ]
+}

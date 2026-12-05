@@ -25,5 +25,39 @@
       "2026-09-24T00:00:00Z",
       "2026-10-20T00:00:00Z"
     ]
+  },
+  {
+    "id": "winter-yana-v1",
+    "label": "Зимник · Усть-Куйга — Казачье",
+    "origin_class": "historically_anchored",
+    "reference_cutoffs": [
+      "2026-12-02T00:00:00Z",
+      "2026-12-05T00:00:00Z"
+    ]
+  },
+  {
+    "id": "october-indigirka-v1",
+    "label": "Индигирка · октябрьское ледообразование",
+    "origin_class": "historically_anchored",
+    "reference_cutoffs": [
+      "2026-10-03T00:00:00Z"
+    ]
+  },
+  {
+    "id": "october-indigirka-shift-v1",
+    "label": "Индигирка · контрольный сдвиг окна",
+    "origin_class": "historically_anchored",
+    "reference_cutoffs": [
+      "2026-10-03T00:00:00Z"
+    ]
+  },
+  {
+    "id": "september-yana-air-v1",
+    "label": "Яна · учебный авиарейс",
+    "origin_class": "synthetic",
+    "reference_cutoffs": [
+      "2026-09-23T23:59:59Z",
+      "2026-09-24T00:00:00Z"
+    ]
   }
 ]

@@ -59,6 +59,7 @@ def get_hydrometeo(
     revision: Revision = None,
     retrospective: bool = False,
     snapshot_id: str | None = None,
+    historical: bool = False,
 ) -> Hydrometeo:
     pinned = _decision_snapshot(snapshot_id, scenario_id, as_of, revision) if snapshot_id else None
     if pinned is not None:
@@ -82,14 +83,18 @@ def get_hydrometeo(
             return hydrometeo_view(
                 bundle, release["digest"], as_of, segment, archive, basin=versions.get("basin"),
                 weather_region=versions.get("weather_region"), operating_scenarios=scenarios,
+                historical=historical,
             )
         try:
             case = prepare_carrier_case(bundle)
         except CarrierCaseUnavailable:
             case = None
+        scenarios = case.specification.scenario_weather if case and case.specification.seasonal else None
         return hydrometeo_view(
-            bundle, release["digest"], as_of, segment, archive, get_operating_archive(),
+            bundle, release["digest"], as_of, segment, archive,
+            get_operating_archive() if scenarios is None else None,
             basin=case.basin if case else None, weather_region=case.weather_region if case else None,
+            historical=historical, operating_scenarios=scenarios,
         )
     except ValueError as error:
         raise HTTPException(422, str(error)) from error

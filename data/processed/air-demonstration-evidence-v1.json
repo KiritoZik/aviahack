@@ -1,0 +1,37 @@
+{
+  "schema": "air-demonstration-evidence-v1",
+  "records": [
+    {
+      "record_id": "AIR-DEMO-A-20260924",
+      "release_id": "Учебное полётное задание А",
+      "document_date": "2026-09-24",
+      "source_url": "data/processed/air-demonstration-evidence-v1.json",
+      "publication_as_listed": null,
+      "availability_basis": "Момент доступности задан часами учебного сценария.",
+      "issued_at": "2026-09-24T00:00:00Z",
+      "known_at": "2026-09-24T00:00:00Z",
+      "artifact_kind": "synthetic_fixture",
+      "license": "Учебная запись проекта ArcticFlow.",
+      "basin": "yana",
+      "section_id": "severny-ust-kuiga-training-air",
+      "segment": "Северный — Усть-Куйга · учебный коридор",
+      "kind": "notice",
+      "measure": "air_dispatch_confirmation",
+      "authority": "scenario_confirmation",
+      "state": "open",
+      "unit": "подтверждение",
+      "value": "Борт А и площадки подтверждены в сценарии",
+      "validity": {
+        "start": "2026-09-24T00:00:00Z",
+        "end": "2026-09-24T14:00:00Z"
+      },
+      "validity_end_known": true,
+      "restriction": "Учебный борт А допускается к перевозке сухого груза. Площадки «Северный» и «Усть-Куйга» доступны по учебному календарю. Вылет в 05:00, прибытие в 09:00 UTC. Погодный допуск проверяется отдельно.",
+      "coverage": {
+        "scope": "air_route",
+        "origin": "Северный",
+        "destination": "Усть-Куйга"
+      }
+    }
+  ]
+}

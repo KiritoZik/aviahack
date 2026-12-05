@@ -52,7 +52,7 @@ def snapshot(bundle: Bundle, as_of, point: str, cargo: str, revision: str | None
         reports.extend(result.reports)
     risk = None
     contingency = None
-    if complete and selected:
+    if complete and selected and bundle.carrier_template is None:
         lot_receipts = [r for r in final if r.lot == s.lot]
         lot_accepted = sum(r.kg for r in lot_receipts)
         timely_accepted = sum(r.kg for r in lot_receipts if r.occurred_at <= s.deadline)
