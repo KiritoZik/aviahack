@@ -1,0 +1,63 @@
+name: arcticflow
+
+x-python: &python
+  build:
+    context: ./apps/api
+    additional_contexts:
+      models: ./packages
+  environment:
+    DB_HOST: db
+    DB_NAME: ${POSTGRES_DB:-arcticflow}
+    DB_USER: ${POSTGRES_USER:-arcticflow}
+    DB_PASSWORD: ${POSTGRES_PASSWORD:-arcticflow-local}
+  volumes:
+    - ./data/synthetic:/app/data:ro
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-arcticflow}
+      POSTGRES_USER: ${POSTGRES_USER:-arcticflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-arcticflow-local}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *python
+    command: ["sh", "-ec", "alembic upgrade head && python -m arcticflow.monitoring.seed"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    <<: *python
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  frontend:
+    build: ./apps/web
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ARCTICFLOW_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/api/v1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
