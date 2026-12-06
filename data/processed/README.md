@@ -59,12 +59,12 @@ diff -u data/processed/hydrometeo-v1.json /tmp/hydrometeo-v1.json
 
 ### Воспроизведение
 
-Локальные дополнения лежат в `/Users/kirito/Desktop/ArcticFlow/additions/`. `gefs-manifest.json` описывает 270 файлов NOAA, `waterway-manifest.json` — пять страниц официальных ведомств. Импорт сверяет контрольные суммы перед расчётом. Исходный манифест из 402 файлов имеет SHA-256 `e8414274057fd3861c69ba167e3c8219a73dd1996a671faf8adddcd3fa808635`. Для сборки GEFS использованы Python 3.12, eccodes 2.50.1 и NumPy 2.5.5.
+Только для повторного импорта поместите дополнения в `additions/` внутри [локальной копии архива](../README.md#локальная-копия-архива). `gefs-manifest.json` описывает 270 файлов NOAA, `waterway-manifest.json` — пять страниц официальных ведомств. Импорт сверяет контрольные суммы перед расчётом. Исходный манифест из 402 файлов имеет SHA-256 `e8414274057fd3861c69ba167e3c8219a73dd1996a671faf8adddcd3fa808635`. Для сборки GEFS использованы Python 3.12, eccodes 2.50.1 и NumPy 2.5.5.
 
 ```sh
-python3.12 scripts/import_gefs.py /Users/kirito/Desktop/ArcticFlow/additions --output /tmp/gefs-operating-v1.json
+python3.12 scripts/import_gefs.py data/raw/ArcticFlow/additions --output /tmp/gefs-operating-v1.json
 cmp data/processed/gefs-operating-v1.json /tmp/gefs-operating-v1.json
-python3.12 scripts/import_waterway_evidence.py /Users/kirito/Desktop/ArcticFlow \
+python3.12 scripts/import_waterway_evidence.py data/raw/ArcticFlow \
   --output /tmp/waterway-evidence-v1.json --outcomes-output /tmp/waterway-outcomes-v1.json
 cmp data/processed/waterway-evidence-v1.json /tmp/waterway-evidence-v1.json
 cmp data/processed/waterway-outcomes-v1.json /tmp/waterway-outcomes-v1.json

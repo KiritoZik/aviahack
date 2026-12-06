@@ -2,6 +2,17 @@
 
 Исторический аудит выполнен на исходниках `db9249ed12d4a6150072d28b9f890e21edc412b7`. Входы и артефакты расчёта для текущей версии `develop` хранятся в репозитории. [Текущий комплект](evidence/) · [Исторический комплект оптимизации](evidence/plans-db9249e/)
 
+## Проверка в Docker
+
+После [запуска стенда](../../README.md#быстрый-запуск) выполните из корня репозитория в том же терминале (sh или bash). Образ API содержит Python 3.12 и нужные зависимости. Команда подключает репозиторий только для чтения и сверяет входы, результаты и контрольные матрицы текущей версии. При совпадении она выводит размеры трёх файлов и завершается с кодом 0.
+
+```sh
+docker run --rm -v "$PWD:/repo:ro" -w /repo -e PYTHONPATH=apps/api:packages \
+  "$(docker compose images -q backend)" python scripts/verify_defense_plans.py --check
+```
+
+Для этой проверки достаточно Docker и файлов репозитория. Ниже отдельно приведены полный аудит на Python и повтор исторического расчёта `db9249e`.
+
 ## Где проверить числа
 
 | Вопрос | Источник доказательства | Признак успешной проверки |
@@ -69,10 +80,10 @@ git show 1685fff:scripts/verify_defense_plans.py > "$audit_history/scripts/verif
 )
 ```
 
-Отдельный эксперимент по расходу можно пересобрать, если доступен исходный архив. Вместо приведённого пути укажите корень своей копии, содержащий `03_hydro`. Для рабочего прогноза воды и всех девяти опытов с поставками достаточно файлов в Git.
+Отдельный эксперимент по расходу можно пересобрать, если доступен исходный архив. Используйте [локальную копию](../../data/README.md#локальная-копия-архива) с каталогом `03_hydro`. Для рабочего прогноза воды и всех девяти опытов с поставками достаточно файлов в Git.
 
 ```sh
-python scripts/check_water_discharge.py /Users/kirito/Desktop/ArcticFlow --output "$audit_work/discharge.json"
+python scripts/check_water_discharge.py data/raw/ArcticFlow --output "$audit_work/discharge.json"
 cmp "$audit_work/discharge.json" docs/defense/evidence/water-discharge-benchmark.json
 ```
 
@@ -93,6 +104,7 @@ npm --prefix apps/web run build
 npm install --prefix "$audit_work/browser" playwright@1.58.2
 "$audit_work/browser/node_modules/.bin/playwright" install chromium
 NODE_PATH="$audit_work/browser/node_modules" node tests/browser_replanning.cjs
+NODE_PATH="$audit_work/browser/node_modules" node tests/browser_seasonal.cjs
 ```
 
 На чистом Linux установите Chromium с системными библиотеками командой `"$audit_work/browser/node_modules/.bin/playwright" install --with-deps chromium`, как в CI. В проверенном локальном прогоне Playwright запускал установленный Chrome через `CHROMIUM_CHANNEL=chrome`. Путь к данным браузера не участвует в расчёте. Для воспроизведения решения скопируйте `run_id` из адреса открытого сохранённого решения в том же экземпляре базы. Команда сравнивает вычисление текущего обработчика версии с сохранённым результатом и завершится ошибкой при расхождении. Значение переменной ниже получено из записи решения браузерного сценария Яны. При другом идентификаторе подставьте значение своего `run_id`.

@@ -43,7 +43,7 @@
 | Документация репозитория | Содержание |
 |---|---|
 | [README.md](../../README.md), [AGENTS.md](../../AGENTS.md) | Запуск, проверка и правила для агентов |
-| [START_HERE.md](../../START_HERE.md), [CONTRIBUTING.md](../../CONTRIBUTING.md) | Задачи и зоны команды, ветки, PR и порядок интеграции |
+| [Состояние разработки](../DEVELOPMENT_READINESS.md), [CONTRIBUTING.md](../../CONTRIBUTING.md) | Задачи и зоны команды, ветки, PR и порядок интеграции |
 | PRODUCT_SPEC.md либо PDF v0.4, AUDIT_REPORT.md | Продукт, требования, acceptance matrix, сценарии, бизнес и пилот |
 | ARCHITECTURE.md и machine-readable contracts | Компоненты, ER/данные, формулы, прогноз, оптимизация, API, сценарии и валидация. Отдельные модели выделяются только с ростом |
 | DATA_AUDIT.md, SOURCE_REGISTRY.md, DESIGN_REVIEW.md | Датасеты, лицензии, происхождение, проверка интерфейса |

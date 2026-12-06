@@ -4,10 +4,10 @@
 
 ## Как воспроизвести импорт
 
-Файлы источников взяты из [подборки зимников и льда](https://drive.google.com/file/d/1hTaaMP906BXkBHOpu3RaQjRzBSArg_MA/view). На рабочей машине подборка распакована в каталог `/Users/kirito/Desktop/ArcticFlow/additions/seasonal/ArcticFlow_winter_ice_review_2026-12-06`. Для запуска укажите путь к распакованному каталогу с `SHA256SUMS.txt`.
+Файлы источников взяты из [подборки зимников и льда](https://drive.google.com/file/d/1hTaaMP906BXkBHOpu3RaQjRzBSArg_MA/view). Только для повторного импорта укажите в `bundle` путь к распакованному каталогу с `SHA256SUMS.txt`. Для показа достаточно выпуска из Git.
 
 ```bash
-bundle="$HOME/Desktop/ArcticFlow/additions/seasonal/ArcticFlow_winter_ice_review_2026-12-06"
+bundle="/путь/к/ArcticFlow_winter_ice_review_2026-12-06"
 (cd "$bundle" && shasum -c SHA256SUMS.txt)
 seasonal_check=$(mktemp -d)
 python3 scripts/import_seasonal_evidence.py "$bundle" --output "$seasonal_check/seasonal-evidence-v1.json"

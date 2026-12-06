@@ -128,10 +128,10 @@ cmp "$water_check_dir/water-metrics.json" docs/defense/evidence/water-metrics.js
 cmp "$water_check_dir/water-walk-forward.csv" docs/defense/evidence/water-walk-forward.csv
 ```
 
-Для экспериментального расхода дополнительно понадобятся NumPy и локальный открытый архив. В эксперименте использован NumPy 2.5.5.
+Для экспериментального расхода дополнительно понадобятся NumPy и [локальная копия архива](../../data/README.md#локальная-копия-архива). В эксперименте использован NumPy 2.5.5.
 
 ```sh
-python scripts/check_water_discharge.py /Users/kirito/Desktop/ArcticFlow
+python scripts/check_water_discharge.py data/raw/ArcticFlow
 ```
 
 <a id="chokurdakh"></a>
