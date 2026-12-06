@@ -1,16 +1,19 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode, type KeyboardEvent, type PointerEvent } from "react";
 import { basinData, type BasinData, type BasinPlace, type Position } from "./basin-data";
+import type { Action } from "./contracts";
 import { Icon } from "./icons";
 
 const kmPerDegree = 111.195;
 const coordinateFormat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 3 });
 const maxZoom = 8;
+const relief = { west: 119, east: 157, south: 58, north: 78 };
 
 export type AtlasReach = {
   id: string;
   nodes: [origin: string, destination: string];
   coordinates: Position[];
   layer: "baseline" | "alternative";
+  mode?: Action["mode"];
   risk?: boolean;
   label?: string;
 };
@@ -28,7 +31,9 @@ function fitProjection(points: Position[], width: number, height: number, region
   const longitudeKm = kmPerDegree * Math.cos(latitude * Math.PI / 180);
   const scale = Math.min(
     (width - (region ? Math.min(width * .17, 106) : Math.min(width * .36, 200))) / Math.max((east - west) * longitudeKm, 1),
-    Math.max(height - (compact ? 260 : 110), height * .45) / Math.max((north - south) * kmPerDegree, 1),
+    // Leave both terminals between the mobile search card and the bottom tools.
+    Math.max(height - (compact ? (region ? 260 : 410) : 110), height * (compact && !region ? .32 : .45))
+      / Math.max((north - south) * kmPerDegree, 1),
   );
 
   return { longitude, latitude, longitudeKm, scale };
@@ -119,10 +124,16 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
   const fit: Position[] = regional ? [[133.9, 65.85], [148.9, 72.05]] : route && reaches.length
     ? [...reaches.flatMap(reach => reach.coordinates), ...anchors.map(place => place.position)]
     : [...data.lines.flat(), ...data.places.map(place => place.position)];
-  const { longitude, latitude, longitudeKm, scale: baseScale } = fitProjection(fit, width, height, !!regional, !!dashboard && width <= 830);
+  const { longitude, latitude, longitudeKm, scale: fitScale } = fitProjection(fit, width, height, !!regional, !!dashboard && width <= 830);
+  // Constrain both the initial fit and subsequent pans to the georeferenced raster.
+  const reliefWidth = (relief.east - relief.west) * longitudeKm;
+  const reliefHeight = (relief.north - relief.south) * kmPerDegree;
+  const baseScale = dashboard ? Math.max(fitScale, (width + 2) / reliefWidth, (height + 2) / reliefHeight) : fitScale;
   const scale = baseScale * zoom;
-  const centerX = width / 2 + pan[0] * scale;
-  const centerY = height / 2 + pan[1] * scale;
+  const [west, south, east, north] = bounds(data.places.map(place => place.position));
+  const offset = constrainPan(pan[0], pan[1]);
+  const centerX = width / 2 + offset[0] * scale;
+  const centerY = height / 2 + offset[1] * scale;
   const project = ([lon, lat]: Position): Position => [
     centerX + (lon - longitude) * longitudeKm * scale,
     centerY - (lat - latitude) * kmPerDegree * scale,
@@ -144,8 +155,15 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
     return `translate(${x} ${y}) rotate(${bearing})`;
   }
 
-  const [west, south, east, north] = bounds(data.places.map(place => place.position));
-  function constrainPan(x: number, y: number): Position {
+  function constrainPan(x: number, y: number, atScale = scale): Position {
+    if (dashboard) {
+      const halfWidth = (width / 2 + 1) / atScale;
+      const halfHeight = (height / 2 + 1) / atScale;
+      return [
+        Math.max(halfWidth - (relief.east - longitude) * longitudeKm, Math.min((longitude - relief.west) * longitudeKm - halfWidth, x)),
+        Math.max(halfHeight - (latitude - relief.south) * kmPerDegree, Math.min((relief.north - latitude) * kmPerDegree - halfHeight, y)),
+      ];
+    }
     const maxX = Math.max(width * .38 / baseScale, (east - longitude) * longitudeKm, (longitude - west) * longitudeKm);
     const maxY = Math.max(height * .38 / baseScale, (north - latitude) * kmPerDegree, (latitude - south) * kmPerDegree);
     return [Math.max(-maxX, Math.min(maxX, x)), Math.max(-maxY, Math.min(maxY, y))];
@@ -154,13 +172,14 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
   function adjustZoom(step: number, x = 0, y = 0) {
     const next = Math.max(1, Math.min(maxZoom, zoom * 1.25 ** step));
     const delta = (1 / next - 1 / zoom) / baseScale;
-    setPan(([px, py]) => constrainPan(px + x * delta, py + y * delta));
+    setPan(constrainPan(offset[0] + x * delta, offset[1] + y * delta, next * baseScale));
     setZoom(next);
   }
 
   function focus([lon, lat]: Position) {
-    setPan(constrainPan((longitude - lon) * longitudeKm, (lat - latitude) * kmPerDegree));
-    setZoom(value => Math.max(1.25 ** 2, value));
+    const next = Math.max(1.25 ** 2, zoom);
+    setPan(constrainPan((longitude - lon) * longitudeKm, (lat - latitude) * kmPerDegree, next * baseScale));
+    setZoom(next);
   }
 
   function reset() {
@@ -185,7 +204,7 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
     if (event.target !== event.currentTarget) return;
     const arrows: Record<string, Position> = { ArrowLeft: [.12, 0], ArrowRight: [-.12, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] };
     const delta = arrows[event.key];
-    if (delta) setPan(([x, y]) => constrainPan(x + delta[0] * width / scale, y + delta[1] * height / scale));
+    if (delta) setPan(constrainPan(offset[0] + delta[0] * width / scale, offset[1] + delta[1] * height / scale));
     else if (event.key === "+" || event.key === "=") adjustZoom(1);
     else if (event.key === "-") adjustZoom(-1);
     else if (event.key === "Home" || event.key === "0") reset();
@@ -196,7 +215,7 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
   function beginDrag(event: PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button, input, form")) return;
     suppressClick.current = false;
-    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: pan, moved: false };
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin: offset, moved: false };
   }
 
   function moveDrag(event: PointerEvent<HTMLDivElement>) {
@@ -224,7 +243,7 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
     className={`atlas-canvas${dragging ? " is-dragging" : ""}${zoom > 1 ? " is-zoomed" : ""}`}
     role="group"
     tabIndex={0}
-    aria-label={regional ? "Яна и Индигирка" : route ? `Маршрут на карте, река ${basin}` : `Обзор реки ${basin}`}
+    aria-label={regional ? "Яна и Индигирка" : dashboard && route ? "Маршрут рейса" : route ? `Маршрут на карте, река ${basin}` : `Обзор реки ${basin}`}
     aria-describedby={instructions}
     onKeyDown={useKeys}
     onWheel={event => {
@@ -241,8 +260,8 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
     <span id={instructions} className="atlas-visually-hidden">Стрелки перемещают карту, плюс и минус меняют масштаб, Home восстанавливает вид.</span>
     <svg viewBox={`0 0 ${width} ${height}`} className="atlas-svg" aria-hidden={!dashboard}>
       {dashboard && <image className="atlas-relief" href="/northeast-relief.png"
-        x={project([119, 78])[0]} y={project([119, 78])[1]}
-        width={38 * longitudeKm * scale} height={20 * kmPerDegree * scale} preserveAspectRatio="none"/>}
+        x={project([relief.west, relief.north])[0]} y={project([relief.west, relief.north])[1]}
+        width={reliefWidth * scale} height={reliefHeight * scale} preserveAspectRatio="none"/>}
       <g className="atlas-graticule">
         {longitudes.map(value => {
           const [x] = project([value, latitude]);
@@ -263,7 +282,7 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
       </g>
       <g fill="none">
         {reaches.map(reach => <polyline key={reach.id} className="atlas-reach-outline" points={coordinates(reach.coordinates)}/>)}
-        {reaches.map(reach => <polyline key={reach.id} className={`atlas-reach atlas-reach--${reach.layer} ${reach.id === selected ? "is-selected" : ""}`} points={coordinates(reach.coordinates)}/>)}
+        {reaches.map(reach => <polyline key={reach.id} className={`atlas-reach atlas-reach--${reach.layer} ${reach.mode ? "atlas-reach--" + reach.mode : ""} ${reach.id === selected ? "is-selected" : ""}`} points={coordinates(reach.coordinates)}/>)}
         {reaches.filter(reach => reach.risk).map(reach => <polyline key={reach.id} className="atlas-risk-line" points={coordinates(reach.coordinates)}/>)}
         {!dashboard && reaches.map(reach => <path key={reach.id} className="atlas-course-marker" transform={courseMarker(reach.coordinates)} d="M -5 -5 L 6 0 L -5 5 Z"/>)}
         {reaches.map(reach => <polyline key={reach.id} className="atlas-reach-target" points={coordinates(reach.coordinates)} onClick={() => {
@@ -279,11 +298,16 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
         const [x, y] = project(place.position);
         if (x < 7 || x > width - 7 || y < 28 || y > height - 25) return null;
         const isAnchor = anchors.includes(place);
-        const align = x > width * .54 ? -1 : 1;
+        const roadStart = place.node === "ust-kuyga" && reaches.some(reach => reach.mode === "road");
+        const preferLeft = (regional && place.node === "severny") || roadStart;
+        const align = (preferLeft && x > 104) || x > width * .54 ? -1 : 1;
+        const compact = regional && width < 620 && zoom < 1.6;
+        const labelY = compact && place.node === "kazachye" ? -9 : roadStart && align === 1 ? 9 : 0;
         if (dashboard) return <g key={place.id} {...interactive("place:" + place.id, "Населённый пункт " + place.label)}
           className={`atlas-map-object atlas-map-place${isAnchor ? " is-anchor" : ""}`} transform={`translate(${x} ${y})`}>
           <circle className="atlas-hit" r={16}/><circle className="atlas-dot" r={isAnchor ? 6 : 4}/>
-          <text x={align * 11} textAnchor={align === 1 ? "start" : "end"} dominantBaseline="central">{place.label}</text>
+          {!(compact && !isAnchor && place.node === "severny") &&
+            <text x={align * 11} y={labelY} textAnchor={align === 1 ? "start" : "end"} dominantBaseline="central">{place.label}</text>}
         </g>;
         return <g key={place.id} className={`atlas-place${isAnchor ? " atlas-place--anchor" : ""}`}>
           <circle cx={x} cy={y} r={isAnchor ? 6 : 3.5}/>
@@ -292,7 +316,7 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
       })}
       {dashboard && reaches.map(reach => <g key={reach.id}
         {...interactive(reach.id, (reach.risk ? "Участок риска " : "Участок ") + reach.label)}
-        className={`atlas-map-object atlas-map-reach${reach.risk ? " is-risk" : ""}`}
+        className={`atlas-map-object atlas-map-reach${reach.mode === "road" ? " is-road" : ""}${reach.risk ? " is-risk" : ""}`}
         transform={reach.risk ? courseMarker(reach.coordinates).split(" rotate")[0] : courseMarker(reach.coordinates)}>
         <circle className="atlas-hit" r={17}/><circle className="atlas-dot" r={reach.risk ? 10 : 9}/>
         <path className="atlas-marker-symbol" d={reach.risk ? "M0 -4v5m0 3v.2" : "M-3 -4l5 4-5 4"}/>

@@ -6,7 +6,7 @@ import { EvidenceDetails, SourceLink } from "./Forecast";
 import { selectedLotState } from "./LotExecution";
 import { DispatchMap } from "./DispatchMap";
 import { SeasonalEvidence } from "./SeasonalEvidence";
-import { Indicators, Risks, Routes, Summary, type Destination, type PanelProps } from "./VoyagePanels";
+import { Indicators, Risks, routeRisk, Routes, Summary, type Destination, type PanelProps } from "./VoyagePanels";
 import { planVoyage, riverChoices, useMapCalculation, voyageDetail, type MapView, type Voyage } from "./voyages";
 import { number, stamp } from "./presentation";
 
@@ -54,9 +54,7 @@ export default function DispatchBoard({ snapshot, basin, lot, onLot, link, go, v
   const useSelected = !!focused?.length && (current?.lot_id === snapshot.risk?.lot || !!episode || !!preview || !!assigned?.length);
   const actions = useSelected ? focused : original?.actions ?? [];
   const routeTitle = useSelected ? selected?.option?.label ?? selected?.label : original?.label;
-  const riskSegment = snapshot.risk?.status !== "fulfilled" && snapshot.risk?.shortfall_kg
-    ? snapshot.risk.segment : calculation?.trips.flatMap(trip => trip.leg_limits ?? [])
-      .find(limit => limit.status === "unknown" || limit.max_kg === 0)?.segment;
+  const risk = routeRisk(snapshot, calculation);
   function close() {
     toolbar.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus({ preventScroll: true });
     change({ ...view, panel: undefined });
@@ -105,7 +103,7 @@ export default function DispatchBoard({ snapshot, basin, lot, onLot, link, go, v
   const river = episode === "autumn" || basin === "Индигирка" ? "Индигирка" : "Яна";
   return <div className="dispatch-board" ref={board}>
     <DispatchMap key={[selected?.id, view.path, current?.lot_id].join("/")} actions={actions} basin={river}
-      preview={!!preview} title={routeTitle} riskSegment={riskSegment}
+      preview={!!preview} title={routeTitle} risk={risk}
       alternative={!!preview && preview.id !== voyages[0]?.id}
       detail={selected && useSelected ? voyageDetail(selected) : undefined} onRisk={() => change({ ...view, panel: "risks" })}
       onPick={() => { if (active && matchMedia("(max-width: 830px)").matches) change({ ...view, panel: undefined }); }}/>

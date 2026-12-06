@@ -113,6 +113,17 @@ async function mapOverview(page) {
   const panel = page.locator(".map-dashboard-panel");
   await page.locator(".atlas-canvas").waitFor();
   assert.equal(await panel.isVisible(), false);
+  const terrainFits = () => page.locator(".atlas-relief").evaluate(image => {
+    const frame = image.ownerSVGElement.getBoundingClientRect();
+    const rect = image.getBoundingClientRect();
+    return rect.left <= frame.left && rect.right >= frame.right && rect.top <= frame.top && rect.bottom >= frame.bottom;
+  });
+  assert.ok(await terrainFits(), "Рельеф закрывает весь обзор");
+  await page.locator(".atlas-canvas").press("ArrowLeft");
+  assert.ok(await terrainFits(), "Перемещение не открывает границу рельефа");
+  await page.locator(".atlas-canvas").press("Home");
+  assert.ok(await page.locator(".atlas-reach").first().evaluate(line => line.points.length > 10));
+  await page.locator(".atlas-risk-summary").getByText(/Мелководье/).waitFor();
   await named(page, "Сводка").click();
   await panel.getByText("Продовольствие", { exact: true }).first().waitFor();
   await named(page, "Риски").click();
@@ -137,8 +148,16 @@ async function mapOverview(page) {
   await page.locator(".route-panel .panel-title").getByText(/резервное судно/).waitFor();
   assert.equal(new URL(page.url()).searchParams.get("voyage"), "yana-reserve");
   assert.equal(new URL(page.url()).searchParams.has("decision_id"), false);
-  await page.locator(".dashboard-context-button").click();
-  await page.getByRole("combobox", { name: "Сценарий", exact: true }).selectOption("demo-indigirka-coal-v1");
+  const settings = page.getByRole("button", { name: /Сменить поставку и дату/ });
+  const scenario = page.getByRole("combobox", { name: "Сценарий", exact: true });
+  await settings.click();
+  await scenario.selectOption("demo-indigirka-coal-v1");
+  await page.keyboard.press("Escape");
+  assert.equal(new URL(page.url()).searchParams.get("voyage"), "yana-reserve");
+  await settings.click();
+  assert.equal(await scenario.inputValue(), "yana-food-v2");
+  await scenario.selectOption("demo-indigirka-coal-v1");
+  await named(page, "Применить").click();
   await page.getByText("Чокурдах → Белая Гора", { exact: true }).first().waitFor();
   const search = page.getByLabel("Найти пункт или участок");
   await search.fill("Чок");
@@ -150,7 +169,13 @@ async function mapOverview(page) {
 
 async function winter(page, chromium, errors) {
   await page.goto(selector("winter-yana-v1", "dispatch", earlyWinter));
-  await named(page, "Риски").click();
+  const road = page.locator(".atlas-reach--road").first();
+  await road.waitFor();
+  assert.ok(await road.evaluate(line => line.points.length > 100), "Зимник проходит по трассе");
+  await page.locator(".atlas-map-reach.is-risk").first().waitFor();
+  const notice = page.locator(".atlas-risk-summary");
+  assert.match(await notice.innerText(), /полной массы.*4 т/i);
+  await notice.click();
   const risks = page.locator(".voyage-risks");
   await risks.getByText(/вторая партия · 4 т остатка/).waitFor();
   const cause = await risks.locator(".voyage-navigation-risks").innerText();
@@ -162,6 +187,8 @@ async function winter(page, chromium, errors) {
   await named(page, "Риски").click();
   await risks.getByRole("link", { name: /приказ № 04\/1259/ }).first().waitFor();
   assert.equal(await risks.locator(".voyage-navigation-risks").count(), 0);
+  assert.equal(await notice.count(), 0);
+  assert.equal(await page.locator(".atlas-map-reach.is-risk").count(), 0);
   assert.equal(await risks.getByText("Затронутые партии").count(), 0);
 
   await page.goto(selector("yana-food-v2", "dispatch", "2026-09-22T00:00:00Z"));
@@ -259,6 +286,13 @@ async function winter(page, chromium, errors) {
   await page.reload();
   await verifyWinterOverview(page, "lot-02", first.known_at);
   await named(page, "История и экспорт CSV").click();
+  const historyDialog = page.getByRole("dialog", { name: "История и экспорт CSV" });
+  await historyDialog.waitFor();
+  assert.equal(await historyDialog.getByText("Весь манифест").count(), 0);
+  await historyDialog.getByText(/По этой партии пока нет актов/).waitFor();
+  await historyDialog.getByRole("combobox", { name: "Партия" }).selectOption("lot-01");
+  await historyDialog.getByText("Принято получателем").waitFor();
+  await historyDialog.getByRole("combobox", { name: "Партия" }).selectOption("lot-02");
   await verifyLot(page, 0, 4);
   const csvDownload = page.waitForEvent("download");
   await named(page, "Скачать историю CSV").click();

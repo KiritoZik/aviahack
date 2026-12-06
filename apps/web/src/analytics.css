@@ -138,10 +138,6 @@
   .allocation-reasons { grid-column: auto; }
 }
 
-.pilot-economics { display: grid; gap: 16px; min-width: 0; }
-.pilot-inputs { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
-.pilot-inputs .field { display: grid; gap: 5px; }
-.pilot-inputs :is(select,input) { max-width: 100%; padding: 8px; border: 1px solid var(--control-line); border-radius: 6px; background: white; }
 .pilot-table-scroll { max-width: 100%; overflow-x: auto; }
 .pilot-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .pilot-table :is(td,th) { text-align: right; padding: 9px; border-bottom: 1px solid var(--line); }

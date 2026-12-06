@@ -1,3 +1,5 @@
+import { Package } from "lucide-react";
+import { ChoiceField } from "./ChoiceField";
 import { useId } from "react";
 import type { LotState, Snapshot } from "./contracts";
 import { nodeLabel, stamp, tonnes } from "./presentation";
@@ -39,11 +41,11 @@ export function LotExecution({ snapshot, selectedLot, onLot, showManifest = fals
   <section className="panel lot-execution" aria-labelledby={titleId}>
     <div className="lot-execution-head">
       <h2 id={titleId}>Исполнение партии</h2>
-      {lots.length > 1 && <label className="carrier-replan-field">Партия
-        <select value={selected.lot_id} onChange={event => onLot(event.target.value)}>{lots.map((lot, index) => <option value={lot.lot_id} key={lot.lot_id}>
-          {cargoLabels.get(lot.lot_id) ?? `${snapshot.cargos[lot.cargo] ?? lot.cargo} · партия ${index + 1}`} · {nodeLabel(lot.point, snapshot.points)} · {tonnes(lot.obligation_kg)}
-        </option>)}</select>
-      </label>}
+      {lots.length > 1 && <ChoiceField label="Партия" icon={Package} value={selected.lot_id} onChange={onLot}
+        options={lots.map((lot, index) => {
+          const label = cargoLabels.get(lot.lot_id) ?? `${snapshot.cargos[lot.cargo] ?? lot.cargo} · партия ${index + 1}`;
+          return [lot.lot_id, `${label} · ${nodeLabel(lot.point, snapshot.points)} · ${tonnes(lot.obligation_kg)}`];
+        })}/>}
     </div>
     <Balance values={selected}/>
     {Object.keys(selected.locations_kg).length > 0 && <details className="carrier-replan-disclosure">

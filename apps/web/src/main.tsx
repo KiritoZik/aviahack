@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { CalendarDays, ChevronDown, Waves, X } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { CalendarDays, ChevronDown, Download, History as HistoryIcon, Waves, X } from "lucide-react";
 import { readMapView, season } from "./voyages";
 import { createRoot } from "react-dom/client";
 import { demoId, fetchEvaluation, fetchSnapshot, listScenarios } from "./api";
@@ -15,24 +15,23 @@ import { Diagnostics } from "./Diagnostics";
 import { DecisionLog } from "./DecisionLog";
 import { HydroMeteo } from "./HydroMeteo";
 import { HydroValidation } from "./HydroValidation";
-import { PilotEconomics } from "./PilotEconomics";
+import { DeliverySettings, parseCutoff, type DeliverySelection } from "./DeliverySettings";
 import { HydroReview } from "./HydroReview";
 import { JointHistory } from "./JointHistory";
-import { Icon, type IconName } from "./icons";
-import { date, nodeLabel, number, riskStatus, rub, stamp, strategyLabel, time, tonnes, yanaId, scenarioContext } from "./presentation";
+import { Icon } from "./icons";
+import { date, nodeLabel, number, riskStatus, rub, stamp, strategyLabel, tonnes, yanaId, scenarioContext } from "./presentation";
 import { RouteMap } from "./RouteMap";
 import "./styles.css";
 import "./analytics.css";
 import "./dispatch-tools.css";
 import "./dispatch-depth.css";
 import "./dashboard.css";
+import "./dispatch-controls.css";
 
 const DispatchBoard = lazy(() => import("./DispatchBoard"));
 
 const initialUrl = new URLSearchParams(location.search);
 const initialScenario = initialUrl.get("scenario") === "yana-food-v1" ? yanaId : initialUrl.get("scenario");
-const cutoffDate = new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" });
-const customCutoff = "custom";
 const navigation = [
   { id: "dispatch", label: "Обзор поставки", short: "Навигация", icon: "waves" },
   { id: "carrier", label: "Перепланирование", short: "Пересчёт", icon: "route" },
@@ -43,7 +42,7 @@ const navigation = [
   { id: "forecast", label: "Прогноз по реке", short: "Прогноз", icon: "chart" },
   { id: "recommendations", label: "Варианты маршрута", short: "Варианты", icon: "route" },
   { id: "history", label: "Исторический исход", short: "Исход", icon: "history" },
-  { id: "economics", label: "Экономика пилота", short: "Эффект", icon: "coin" },
+  { id: "journal", label: "История и экспорт CSV", short: "История", icon: "history" },
   { id: "seasonal", label: "Сезонные сценарии", short: "Сценарии", icon: "calendar" },
 ] as const;
 type Section = typeof navigation[number]["id"];
@@ -56,31 +55,12 @@ const primaryNav = [
 
 const sectionGroups = [
   { title: "Поставка", ids: ["seasonal", "plan", "route-map", "risk", "recommendations"] },
-  { title: "Аналитика", ids: ["forecast", "history", "economics"] },
+  { title: "Аналитика", ids: ["journal", "history", "forecast"] },
 ];
 
 function Brand() {
   return <span className="shell-brand"><span className="shell-mark"><Icon name="waves" size={23}/></span><strong>Северный Альянс</strong></span>;
 }
-
-function Field({ label, icon, value, onChange, children }: { label: string; icon: IconName; value: string; onChange: (value: string) => void; children: ReactNode }) {
-  return <label className="field"><span>{label}</span><span className="select-wrap"><Icon name={icon} size={17}/><select aria-label={label} value={value} onChange={event => onChange(event.target.value)}>{children}</select><Icon name="down" size={14}/></span></label>;
-}
-
-function parseCutoff(value: string) {
-  const parsed = /^(\d{4}-\d{2}-\d{2})[Tt ](\d{2}:\d{2})(?::(\d{2})(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/i.exec(value);
-  if (!parsed) return undefined;
-  const [, day, time, seconds = "00", fraction = "", zone] = parsed;
-  if (day.startsWith("0000")) return undefined;
-  const wallTime = `${day}T${time}:${seconds}`;
-  const date = new Date(`${wallTime}Z`);
-  const normalized = `${wallTime}${fraction}${zone.toUpperCase().replace(/^([+-]\d{2})(\d{2})$/, "$1:$2")}`;
-  const year = new Date(normalized).getUTCFullYear();
-  if (year < 1 || year > 9999 || !Number.isFinite(year) || !date.toISOString().startsWith(wallTime)) return undefined;
-  return normalized;
-}
-
-const cutoffInput = (value: string) => value ? new Date(value).toISOString().slice(0, -1) : "";
 
 function Metrics({ totals }: { totals: Totals }) {
   const { season_kg: season, due_kg: due, accepted_kg: accepted, gap_kg: gap, remaining_kg: remaining } = totals;
@@ -218,14 +198,14 @@ function RiskPanel({ snapshot, go }: { snapshot: Snapshot; go: (section: Section
   </section>;
 }
 
-function Operations({ snapshot }: { snapshot: Snapshot }) {
-  const { receipts } = snapshot;
+function Operations({ snapshot, lot }: { snapshot: Snapshot; lot?: string }) {
+  const receipts = snapshot.receipts.filter(receipt => !lot || receipt.lot === lot);
   return <section className="panel operations-panel" aria-labelledby="operations-title">
-    <div className="panel-header"><div className="panel-title"><span className="heading-icon blue"><Icon name="document"/></span><h2 id="operations-title">Акты по поставке</h2></div></div>
+    <div className="panel-header"><div className="panel-title"><span className="heading-icon blue"><Icon name="document"/></span><h2 id="operations-title">{lot ? "Акты по партии" : "Акты по поставке"}</h2></div></div>
     <div className="panel-body">
       {receipts.length > 0 ? <ol className="receipts">{receipts.slice().sort((a, b) => Date.parse(b.occurred_at) - Date.parse(a.occurred_at)).map(receipt => <li key={`${receipt.act_id}-${receipt.lot}-${receipt.kind}`}>
         <span className={`heading-icon ${receipt.kind === "final" ? "green" : "blue"}`}><Icon name={receipt.kind === "final" ? "check" : "route"} size={17}/></span><div><strong>{receipt.kind === "final" ? "Принято получателем" : "Передано на перевалку"}</strong><span>{nodeLabel(receipt.node, snapshot.points)} · {receipt.source_ref ? <SourceLink source={receipt.source_ref} label="Документ"/> : `акт ${receipt.act_id}`}</span><span>{stamp(receipt.occurred_at)} · известно с {stamp(receipt.known_at)}</span></div><strong>{tonnes(receipt.kg)}</strong>
-      </li>)}</ol> : <p className="muted">Операции по выбранной точке и грузу отсутствуют.</p>}
+      </li>)}</ol> : <p className="muted">{lot ? "По этой партии пока нет актов на выбранную дату." : "Операции по выбранной точке и грузу отсутствуют."}</p>}
     </div>
   </section>;
 }
@@ -334,9 +314,6 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const linkedCutoff = initialCutoff === null ? undefined : parseCutoff(initialCutoff);
   const invalidCutoffLink = initialCutoff !== null && !linkedCutoff;
   const [asOf, setDate] = useState(linkedCutoff ?? scenario.reference_cutoffs[0] ?? "");
-  const [custom, setCustom] = useState(invalidCutoffLink || !scenario.reference_cutoffs.includes(asOf));
-  const [cutoffDraft, setCutoffDraft] = useState(() => cutoffInput(asOf));
-  const [cutoffError, setCutoffError] = useState(invalidCutoffLink ? "Срез в ссылке указан неверно. Выберите дату и время UTC." : "");
   const [point, setPoint] = useState(matchedUrl && entryUrl.get("point") || scenario.default_point || context?.point || "");
   const [cargo, setCargo] = useState(matchedUrl && entryUrl.get("cargo") || scenario.default_cargo || context?.cargo || "");
   const [lot, setLot] = useState(() => matchedUrl ? entryUrl.get("lot") ?? undefined : undefined);
@@ -356,11 +333,12 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   }));
   const { section } = navigationTarget;
   const workflow = useRef<HTMLDialogElement>(null);
-  const mapScreen = section === "dispatch" || section === "carrier";
+  const modalOpen = section === "carrier" || section === "journal";
+  const mapScreen = section === "dispatch" || modalOpen;
   useLayoutEffect(() => {
-    if (section === "carrier" && workflow.current && !workflow.current.open) workflow.current.showModal();
-  }, [section]);
-  const settingsDialog = useRef<HTMLDialogElement>(null);
+    if (modalOpen && workflow.current && !workflow.current.open) workflow.current.showModal();
+  }, [section, modalOpen]);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const sectionsDialog = useRef<HTMLDialogElement>(null);
   const overview = section === "plan" || section === "route-map" || section === "risk";
   const [basinView, setBasinView] = useState(false);
@@ -398,9 +376,6 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       }
       const restoredDate = parseCutoff(url.get("as_of") ?? "") ?? scenario.reference_cutoffs[0] ?? "";
       setDate(restoredDate);
-      setCustom(!scenario.reference_cutoffs.includes(restoredDate));
-      setCutoffDraft(cutoffInput(restoredDate));
-      setCutoffError("");
       setPoint(url.get("point") || scenario.default_point || context?.point || "");
       setCargo(url.get("cargo") || scenario.default_cargo || context?.cargo || "");
       setLot(url.get("lot") || undefined);
@@ -408,7 +383,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       setMapView(readMapView(url));
       setSeasonalView(readSeasonalView(url));
       setOutcomeRevision(url.get("outcome_revision"));
-      settingsDialog.current?.close();
+      setSettingsOpen(false);
       sectionsDialog.current?.close();
       setNavigationTarget({ section: navigation.find(item => item.id === url.get("section"))?.id ?? "dispatch", focus: true });
     }
@@ -437,8 +412,6 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const snapshotError = failed?.query === snapshotQuery ? failed : undefined;
   const points = view?.data.points ?? { [point]: context?.pointLabel ?? point };
   const cargos = view?.data.cargos ?? { [cargo]: context?.cargoLabel ?? cargo };
-  const pointOptions = Object.entries(points);
-  const cargoOptions = Object.entries(cargos);
   const basin = seasonal === "winter" ? "Яна · Усть-Куйга — Казачье" : seasonal === "autumn" ? "Индигирка" : seasonal === "air" ? "Яна · авиационный резерв" : context?.basin ?? scenario.label;
   const selectedPath = mapView.path;
   const alternate = active?.risk?.options.find(option => option.id === selectedPath);
@@ -491,73 +464,54 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     setDate(value);
     setMapView(current => ({ panel: current.panel }));
     setOutcomeRevision(null);
-    setCustom(!scenario.reference_cutoffs.includes(value));
-    setCutoffDraft(cutoffInput(value));
   }
 
   function chooseCutoff(value: string) {
-    setCutoffError("");
-    setCustom(value === customCutoff);
-    if (value !== customCutoff) {
-      if (Date.parse(value) !== Date.parse(asOf)) setCarrierLink(current => current?.decisionId || current?.previousDecision ? { ...current, live: true } : undefined);
+    if (Date.parse(value) !== Date.parse(asOf)) {
+      setCarrierLink(current => current?.decisionId || current?.previousDecision ? { ...current, live: true } : undefined);
       showCutoff(value);
     }
   }
 
-  const filters = <div className="filter-bar" role="group" aria-label="Срез плана">
-    <Field label="Сценарий" icon="layers" value={scenario.id} onChange={id => {
-      const url = new URL(location.href);
-      url.search = new URLSearchParams({ scenario: id, section }).toString();
-      history.pushState(null, "", url);
-      onScenario(id);
-    }}>{catalog.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</Field>
-    <Field label="Срез, UTC" icon="calendar" value={custom ? customCutoff : asOf} onChange={chooseCutoff}>
-      {scenario.reference_cutoffs.map(value => <option key={value} value={value}>{cutoffDate.format(new Date(value))} · {time(value)}</option>)}
-      <option value={customCutoff}>Своё время</option>
-    </Field>
-    {pointOptions.length > 1 && <Field label="Пункт приёмки" icon="pin" value={point} onChange={id => {
-      setPoint(id); setMapView({}); setLot(undefined); setCarrierLink(undefined); setOutcomeRevision(null);
-    }}>{pointOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</Field>}
-    {cargoOptions.length > 1 && <Field label="Груз" icon="box" value={cargo} onChange={id => {
-      setCargo(id); setMapView({}); setLot(undefined); setCarrierLink(undefined); setOutcomeRevision(null);
-    }}>{cargoOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</Field>}
-    {custom && <form className="cutoff-form" noValidate onSubmit={event => {
-      event.preventDefault();
-      const value = parseCutoff(`${cutoffDraft}Z`);
-      if (!value) {
-        setCutoffError("Введите корректную дату и время UTC.");
-        return;
-      }
-      setCutoffError("");
-      chooseCutoff(value);
-    }}>
-      <label className="field" htmlFor="custom-cutoff">Дата и время среза, UTC</label>
-      <div className="cutoff-controls">
-        <input id="custom-cutoff" type="datetime-local" step="0.001" required value={cutoffDraft} aria-invalid={Boolean(cutoffError)} aria-describedby={cutoffError ? "cutoff-error" : undefined} onChange={event => {
-          setCutoffDraft(event.target.value);
-          setCutoffError("");
-        }}/>
-        <button type="submit" className="small-button">Применить</button>
-      </div>
-      {cutoffError && <p id="cutoff-error" className="inline-error" role="alert">{cutoffError}</p>}
-    </form>}
-  </div>;
+  function applyDelivery(next: DeliverySelection) {
+    setSettingsOpen(false);
+    const differentShipment = next.scenario !== scenario.id || next.point !== point || next.cargo !== cargo;
+    if (!differentShipment && Date.parse(asOf) === Date.parse(next.asOf)) return;
+    const params = new URLSearchParams({ scenario: next.scenario, as_of: next.asOf, point: next.point, cargo: next.cargo, section });
+    history.pushState(null, "", "?" + params);
+    if (next.scenario !== scenario.id) {
+      onScenario(next.scenario);
+      return;
+    }
+    chooseCutoff(next.asOf);
+    if (differentShipment) {
+      setPoint(next.point);
+      setCargo(next.cargo);
+      setLot(undefined);
+      setMapView({});
+      setCarrierLink(undefined);
+      setOutcomeRevision(null);
+    }
+  }
+
   const snapshotState = <section className="panel load-panel" aria-busy={!snapshotError && Boolean(asOf && point && cargo)}>
     {!asOf || !point || !cargo ? <p role="status">Для сценария не заданы параметры среза.</p> : snapshotError?.rejected ? <p role="alert">Срез или выбранные фильтры недоступны на это время.</p> : snapshotError ? <><p role="alert">Снимок недоступен.</p><button type="button" className="button primary" onClick={() => setRetry(value => value + 1)}>Повторить</button></> : <p role="status">Загрузка снимка…</p>}
   </section>;
-  const scoped = section !== "economics" && section !== "seasonal";
+  const scoped = section !== "seasonal";
   const currentItem = navigation.find(item => item.id === section)!;
   const moreActive = !primaryNav.some(item => item.id === section);
   return <div className={mapScreen ? "dashboard-shell dashboard-shell--map" : "detail-shell"}>
-    {mapScreen ? <header className="dashboard-topbar" inert={section === "carrier"}>
+    {mapScreen ? <header className="dashboard-topbar" inert={modalOpen}>
       <div className="dashboard-topbar-title">
         <button className="dashboard-brand-mark" type="button" aria-label="Все разделы" title="Все разделы" onClick={() => sectionsDialog.current?.showModal()}><Waves size={21}/></button>
         <div className="dashboard-breadcrumb"><span>Северный Альянс</span><strong>Обзор поставки</strong></div>
-        <button type="button" className="dashboard-history" onClick={() => go("history")}>История и экспорт CSV</button>
+        <button type="button" className="dashboard-history" aria-label="История и экспорт CSV" aria-haspopup="dialog" onClick={() => go("journal")}>
+          <HistoryIcon size={17} aria-hidden/>История<span> и экспорт CSV</span>
+        </button>
       </div>
-      <button type="button" className="dashboard-context-button" aria-haspopup="dialog" onClick={() => settingsDialog.current?.showModal()}>
+      <button type="button" className="dashboard-context-button" aria-label={`Сменить поставку и дату. ${points[point] ?? point} · ${cargos[cargo] ?? cargo} · ${stamp(asOf)}`} aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>
         <CalendarDays size={18} aria-hidden/><span><strong>{points[point] ?? point} · {cargos[cargo] ?? cargo}</strong>
-          <small>{season(asOf)} · {stamp(asOf)}</small></span><ChevronDown size={15} aria-hidden/>
+          <small>{season(asOf)} · {stamp(asOf)}</small></span><b>Сменить <ChevronDown size={15} aria-hidden/></b>
       </button>
     </header> : <header className="shell-head">
       <div className="shell-head-inner">
@@ -568,7 +522,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
             <span>{moreActive ? currentItem.label : "Ещё"}</span><Icon name="down" size={13}/>
           </button>
         </nav>
-        {scoped && <button className="shell-date" type="button" onClick={() => settingsDialog.current?.showModal()} aria-haspopup="dialog" aria-label={`Выбрать поставку и дату. Данные на ${stamp(asOf)}`}>
+        {scoped && <button className="shell-date" type="button" onClick={() => setSettingsOpen(true)} aria-haspopup="dialog" aria-label={`Выбрать поставку и дату. Данные на ${stamp(asOf)}`}>
           <Icon name="calendar" size={16}/><span><span className="shell-date-label">Данные на </span>{stamp(asOf)}</span><Icon name="down" size={12}/>
         </button>}
       </div>
@@ -585,20 +539,14 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
         })}</section>)}
       </nav>
     </dialog>
-    <dialog ref={settingsDialog} className="dispatch-tools-dialog shell-dialog" aria-labelledby="dispatch-settings-title">
-      <header><h2 id="dispatch-settings-title">Поставка и дата</h2><button className="dispatch-tools-close" type="button" aria-label="Закрыть настройки" onClick={() => settingsDialog.current?.close()}>×</button></header>
-      {filters}
-      <p>В расчёт входят сведения, доступные к выбранной дате и времени UTC.</p>
-      <div className="voyage-actions">
-        <button type="button" className="button primary" onClick={() => settingsDialog.current?.close()}>Готово</button>
-        <button className="small-button" onClick={() => { settingsDialog.current?.close(); go("seasonal"); }}>Сезонные сценарии</button>
-      </div>
-    </dialog>
-    {mapScreen ? <main className="dispatch-page" inert={section === "carrier"} aria-hidden={section === "carrier"} id="main-content" tabIndex={-1}>
+    {settingsOpen && <DeliverySettings catalog={catalog} initial={{ scenario: scenario.id, asOf, point, cargo }}
+      current={view?.data} invalidDate={invalidCutoffLink} apply={applyDelivery} close={() => setSettingsOpen(false)}
+      seasonal={() => { setSettingsOpen(false); go("seasonal"); }}/>}
+    {mapScreen ? <main className="dispatch-page" inert={modalOpen} aria-hidden={modalOpen} id="main-content" tabIndex={-1}>
       <div id="dispatch">{active ?
         <Suspense fallback={<p className="dispatch-loading" role="status">Загрузка карты…</p>}>
           <DispatchBoard key={active.snapshot_id} snapshot={active} basin={basin} lot={lot} onLot={id => { setLot(id); setMapView({ panel: "summary" }); }}
-          go={go} link={carrierLink} view={section === "carrier" ? { ...mapView, panel: undefined } : mapView} change={setMapView}/>
+          go={go} link={carrierLink} view={modalOpen ? { ...mapView, panel: undefined } : mapView} change={setMapView}/>
         </Suspense>
         : <div className="dispatch-loading"><h1>Обзор поставки</h1>{snapshotState}</div>}
       </div>
@@ -616,7 +564,6 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
           <Diagnostics scenarioId={scenario.id} query={snapshotQuery} revision={active?.revision} originalCargo={diagnosticScope}
             onCutoff={chooseCutoff} onReplan={() => go("carrier")}/>
         </div>
-        : section === "economics" ? <div className="desk-content"><PilotEconomics/></div>
         : active ? <div className="desk-content" key={query}>
         {overview && <>
           <Metrics totals={active.totals}/>
@@ -661,10 +608,28 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
         </details></footer>
       </div> : snapshotState}
     </main>}
+    {section === "journal" && <dialog ref={workflow} className="dispatch-modal dispatch-journal" aria-labelledby="journal-title"
+      onCancel={event => { event.preventDefault(); go("dispatch"); }}>
+      <header><h2 id="journal-title">История и экспорт CSV</h2>
+        <button type="button" className="dispatch-dismiss" aria-label="Вернуться на карту" onClick={() => go("dispatch")}><X size={19}/></button>
+      </header>
+      {active ? <>
+        <p className="delivery-hint">{points[point]} · {cargos[cargo]} · {stamp(asOf)}</p>
+        <LotExecution snapshot={active} selectedLot={lot} onLot={setLot}/>
+        <Operations snapshot={active} lot={focusedLot?.lot_id}/>
+        {carrierLink?.decisionId ? <button className="dispatch-secondary" type="button" onClick={() => go("carrier")}>Открыть решение и акты</button>
+          : carrierLink?.previousDecision && <a className="dispatch-secondary" href={decisionUrl(carrierLink.previousDecision, scenario.id, asOf, point, cargo, lot)}>Открыть предыдущее решение и акты</a>}
+        <footer>
+          <button type="button" className="dispatch-secondary" onClick={() => go("history")}>Исторический исход</button>
+          <button type="button" className="dispatch-primary" onClick={() => downloadHistory(active)}><Download size={16}/>Скачать историю CSV</button>
+        </footer>
+        <p className="delivery-hint">В CSV войдут все партии поставки и акты на выбранную дату.</p>
+      </> : snapshotState}
+    </dialog>}
     {section === "carrier" && <dialog ref={workflow} className="dispatch-tools-dialog dispatch-workflow-dialog" aria-labelledby="workflow-title"
       onCancel={event => { event.preventDefault(); go("dispatch"); }}>
       <header><h2 id="workflow-title">Перепланирование</h2>
-        <button type="button" className="small-button" aria-label="Поставка и дата" title="Поставка и дата" onClick={() => settingsDialog.current?.showModal()}><CalendarDays size={17}/><span>Поставка и дата</span></button>
+        <button type="button" className="small-button" aria-label="Поставка и дата" title="Поставка и дата" onClick={() => setSettingsOpen(true)}><CalendarDays size={17}/><span>Поставка и дата</span></button>
         <button type="button" className="small-button" aria-label="Закрыть" onClick={() => go("dispatch")}><X size={18}/><span>Закрыть</span></button>
       </header>
       <div id="carrier" className="desk-content"><CarrierReplan
