@@ -77,6 +77,32 @@ class CarrierApiTests(unittest.TestCase):
             ("2026-09-23T01:00:00Z", "2026-09-23T12:00:00Z", 104),
         ])
 
+    def test_limiting_document_is_not_the_latest_sounding_on_the_reach(self):
+        start, split, end = (f"2026-09-23T{hour}:00:00Z" for hour in ("00", "01", "12"))
+        segment = self.demo["preview"]["event"]["segment"]
+
+        def register(name, depth, left, right, minute):
+            return self.post("/events", self.observation | {
+                "schema_version": 2, "segment": segment, "validity": {"start": left, "end": right},
+                "depth_cm": depth, "source_ref": f"{name} · https://example.org/{name}",
+                "known_at": f"2026-09-22T03:{minute}:00Z",
+            })
+
+        first = register("A", 93, start, split, 20)
+        latest = register("B", 130, split, end, 25)
+        register("late", 70, start, end, 35)
+        snapshot = self.snapshot(self.observation["known_at"])
+        self.assertEqual(snapshot["event_id"], latest["id"])
+        preview = self.planning_run(snapshot)["preview"]
+        trip = next(t for t in preview["after"]["trips"] if t["path_id"] == "yana-shared-voyage")
+        self.assertEqual((trip["status"], trip["depth_cm"]), ("excluded", 93))
+        self.assertEqual((trip["event_id"], trip["event_source_ref"]), (first["id"], first["source_ref"]))
+        limit = trip["leg_limits"][trip["limiting_depth_index"]]
+        self.assertEqual((limit["source_ref"], limit["known_at"], limit["segment"], limit["start"], limit["end"]),
+                         (first["source_ref"], first["known_at"], segment, start, split))
+        self.assertEqual([(row["depth_cm"], row["source_ref"]) for row in trip["leg_limits"]
+                          if row["limit_kind"] == "depth"], [(93, first["source_ref"]), (130, latest["source_ref"])])
+
     def test_public_preview_and_unauthenticated_write(self):
         self.assertEqual(self.demo["label"], "Северный Альянс")
         before, after = (self.demo["preview"][name] for name in ("before", "after"))

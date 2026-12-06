@@ -16,7 +16,7 @@
   "versions": {
     "case": "winter-yana-v1",
     "rates": "winter-fixed-trip-v1",
-    "algorithm": "carrier-seasonal-v5"
+    "algorithm": "carrier-seasonal-v6"
   },
   "indivisible_lots": [
     "lot-01",

@@ -53,6 +53,48 @@ async function closeEnough(page, accepted, remaining) {
     .getByText(accepted + " т", {exact:true}).waitFor();
   assert.match(await fact.innerText(), new RegExp("Принято\\s+"+accepted+" т\\s+Осталось\\s+"+remaining+" т"));
 }
+async function checkLimitingDocument(page) {
+  // An earlier cutoff keeps these documents independent of the 03:30 booking.
+  await page.goto(base + "/?scenario=yana-food-v2&section=carrier&as_of=2026-09-22T03:20:00Z");
+  await auth(page);
+  const form = page.locator("form").filter({has:page.getByLabel("Новая глубина, см")});
+  const sourceA = base + "/api/v1/carrier/demo?first_hour_depth_cm=93";
+  for (const [name, depth, start, end, minute, url] of [
+    ["A", "93", "00", "01", "16", sourceA],
+    ["B", "130", "01", "12", "18", base + "/api/v1/carrier/demo"],
+  ]) {
+    await page.getByText("Добавить учебный промер", {exact:true}).click();
+    await form.getByLabel("Новая глубина, см").fill(depth);
+    await form.getByLabel("Время промера, UTC").fill("2026-09-22T03:00");
+    await form.getByLabel("Опубликовано, UTC").fill("2026-09-22T03:15");
+    await form.getByLabel("Доступно с, UTC").fill("2026-09-22T03:" + minute);
+    await form.getByLabel("Действует с, UTC").fill("2026-09-23T" + start + ":00");
+    await form.getByLabel("Действует до, UTC").fill("2026-09-23T" + end + ":00");
+    await form.getByLabel("Источник промера").fill("Документ " + name + " · " + url);
+    const pending = responseFor(page, "/carrier/jobs");
+    await form.getByRole("button", {name:"Записать промер и рассчитать"}).click();
+    const job = await finishRequest(pending, name);
+    await page.waitForURL(location => location.searchParams.get("run_id") === job.id);
+    await page.getByRole("heading", {name:"Подтвердить вариант"}).waitFor();
+  }
+  await page.reload();
+  await page.getByRole("heading", {name:"Подтвердить вариант"}).waitFor();
+  await page.getByText("Источники и ограничения по участкам", {exact:true}).click();
+  const card = page.locator(".carrier-replan-limit").filter({hasText:"Совместный учебный рейс"});
+  const basis = card.getByRole("group", {name:"Ограничение по глубине"});
+  assert.match(await basis.innerText(), /93 см[\s\S]*1399[\s\S]*00:00[\s\S]*01:00[\s\S]*03:16/);
+  const link = basis.getByRole("link", {name:"Документ A"});
+  assert.equal(await link.getAttribute("href"), sourceA);
+  const details = card.locator("li").filter({hasText:"глубина 93 см"});
+  assert.equal(await details.getByRole("link").getAttribute("href"), sourceA);
+  const opened = page.waitForEvent("popup");
+  await link.click();
+  const document = await opened;
+  await document.waitForURL(sourceA);
+  await document.close();
+  console.log("Яна · документ A на 00:00–01:00 совпал в карточке и подробностях после перезагрузки");
+}
+
 (async () => {
   const browser = await chromium.launch({channel: process.env.CHROMIUM_CHANNEL, headless: true});
   try {
@@ -84,6 +126,23 @@ async function closeEnough(page, accepted, remaining) {
     assert.match(await reach.innerText(), /1399[\s\S]*00:00[\s\S]*01:00/);
     await limits.click();
     await page.getByRole("button", {name:"Вернуть 104 см"}).click();
+    await updated.locator(".carrier-replan-outcome-value strong").getByText("8 т", {exact:true}).waitFor();
+    const depth = page.getByLabel("Глубина, см", {exact:true});
+    await depth.fill("165");
+    const forecastRequest = responseFor(page, "/carrier/preview");
+    await page.getByRole("button", {name:"Проверить глубину"}).click();
+    const forecast = (await finishRequest(forecastRequest, "Прогноз")).after.trips.find(t => t.path_id === "yana-shared-voyage");
+    await limits.click();
+    const basis = page.locator(".carrier-replan-limit").filter({hasText:"Совместный учебный рейс"})
+      .getByRole("group", {name:"Ограничение по глубине"});
+    await basis.getByText(/Прогноз глубины · 135,2 см/).waitFor();
+    assert.match(await basis.innerText(), /Опорный промер · 165 см/);
+    const release = forecast.leg_limits[forecast.limiting_depth_index];
+    await basis.getByText(/Выпуск прогноза доступен с/).locator(`time[datetime="${release.known_at}"]`).waitFor();
+    assert.equal(await basis.getByRole("link").getAttribute("href"), release.source_ref);
+    await limits.click();
+    await depth.fill("104");
+    await page.getByRole("button", {name:"Проверить глубину"}).click();
     await updated.locator(".carrier-replan-outcome-value strong").getByText("8 т", {exact:true}).waitFor();
     const execution = page.getByRole("region", {name:"Исполнение партии"});
     const selectedLot = execution.getByRole("combobox", {name:"Партия"});
@@ -373,6 +432,7 @@ async function closeEnough(page, accepted, remaining) {
       }
     }
     console.log("Чокурдах: сентябрьский прогноз, срез за секунду до RSS и появление обзора в 02:31:51 UTC");
+    await checkLimitingDocument(page);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -316,6 +316,8 @@ class EventTripCheck(Record):
     event_id: str | None
     source_ref: str
     event_source_ref: str | None
+    limiting_depth_index: int | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)
+    reference_sounding: ReachDepthEvent | None = Field(default=None, exclude_if=lambda value: value is None)
     latest_start: UTC
     acceptance_at: UTC
     leg_limits: list[EventLegLimit] = Field(default_factory=list)

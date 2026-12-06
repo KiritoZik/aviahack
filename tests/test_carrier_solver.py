@@ -145,6 +145,9 @@ class CarrierSolverTests(unittest.TestCase):
                     ])
                     self.assertEqual(depths[0].source_ref, condition.source_ref)
                     self.assertEqual(depths[0].known_at, data.as_of)
+                    self.assertEqual((check.event_id, check.event_source_ref), (None, None))
+                    self.assertEqual(check.leg_limits[check.limiting_depth_index], depths[0])
+                    self.assertEqual(check.reference_sounding, data.events[-1])
 
     def test_adjacent_soundings_cover_the_leg_and_explain_the_assigned_load(self):
         data = self.yana_input()
@@ -158,6 +161,9 @@ class CarrierSolverTests(unittest.TestCase):
             "depth_cm": 103.5, "source_ref": "Второй промер",
         })
         result = solve_event_replan(data.model_copy(update={"events": [first, second]}))
+        trip = next(t for t in result.trips if t.path_id == "yana-shared-voyage")
+        self.assertEqual((trip.limiting_depth_index, trip.event_id, trip.event_source_ref),
+                         (1, second.event_id, second.source_ref))
         shared = next(move for move in result.plans[0].moves if move.path_id == "yana-shared-voyage")
         self.assertEqual(shared.kg, 4000)
         self.assertEqual([(limit.start, limit.end, limit.source_ref, limit.depth_cm,
@@ -190,6 +196,14 @@ class CarrierSolverTests(unittest.TestCase):
             with self.subTest(algorithm=algorithm):
                 archived = calculate_preview(data, after, None, algorithm=algorithm)
                 self.assertEqual(digest(archived.model_dump(mode="json")), expected)
+        # Capture the old attribution and whole-leg weather intervals on 842c797.
+        weather = condition.model_copy(update={"wind_m_s": 12, "wind_limit_m_s": 8, "ice_status": "limited"})
+        combined = after.model_copy(update={"scenarios": [scenario.model_copy(update={"conditions": [weather]})]})
+        for algorithm in ("carrier-exact-v4", "carrier-seasonal-v5"):
+            with self.subTest(algorithm=algorithm):
+                archived = calculate_preview(data, combined, None, algorithm=algorithm)
+                self.assertEqual(digest(archived.model_dump(mode="json")),
+                                 "cfd65ce113948f2d1a5b73723300f108c87e1560553fdc062f5aef78857c956d")
         current = calculate_preview(data, after, None)
         self.assertEqual(current.after.plans[0].delivered_kg, 4000)
 
@@ -435,6 +449,32 @@ class CarrierSolverTests(unittest.TestCase):
         self.assertEqual(result.trips[0].status, "conditional")
         self.assertEqual(result.trips[0].leg_limits[-1].source_ref, report.source_ref)
 
+    def test_weather_restrictions_use_only_the_intersection_with_the_passage(self):
+        data = self.yana_input()
+        leg = data.trips[0].path.legs[0]
+        four, five = utc(23, "04:00:00"), utc(23, "05:00:00")
+        conditions = []
+        for start, end, speed in ((utc(22), four, 3), (four, five, 12), (five, utc(24), 4)):
+            conditions.append(DepthCondition(
+                segment=leg.segment, validity=Period(start=start, end=end), known_at=data.as_of,
+                source_ref=f"Условия {speed}", wind_source_ref=f"Ветер {speed}", wind_m_s=speed, wind_limit_m_s=8,
+            ))
+        ice = DepthCondition(segment=leg.segment, validity=conditions[1].validity, known_at=data.as_of,
+                             source_ref="Ледовый выпуск", ice_status="limited", status="scenario")
+        for kind, rows, source in (("wind", conditions, "Ветер 12"), ("ice", [ice], ice.source_ref)):
+            with self.subTest(kind=kind):
+                scenario = OperatingScenario(scenario_id=kind, weight=1, known_at=data.as_of,
+                                             calibration_status="synthetic", conditions=rows, use_for_dispatch=True)
+                trip = solve_event_replan(data.model_copy(update={"scenarios": [scenario]})).trips[0]
+                self.assertEqual(trip.status, "excluded")
+                limits = [row for row in trip.leg_limits if row.limit_kind == kind]
+                self.assertEqual([(r.start, r.end, r.source_ref, r.known_at) for r in limits if r.max_kg == 0],
+                                 [(four, five, source, data.as_of)])
+                self.assertTrue(all((r.leg_start, r.leg_end) == (leg.start, leg.end) for r in limits))
+                if kind == "wind":
+                    self.assertEqual([(r.start, r.end) for r in limits],
+                                     [(leg.start, four), (four, five), (five, leg.end)])
+
     def test_wind_dispatch_limit_requires_coverage_of_the_entire_passage(self):
         data = self.yana_input()
         leg = data.trips[0].path.legs[0]
@@ -450,8 +490,9 @@ class CarrierSolverTests(unittest.TestCase):
         )
         result = solve_event_replan(data.model_copy(update={"scenarios": [scenario]}))
         self.assertEqual(result.status, "conditional")
-        self.assertTrue(any(limit.limit_kind == "wind" and limit.status == "unknown"
-                            for limit in result.trips[0].leg_limits))
+        gaps = [limit for limit in result.trips[0].leg_limits
+                if limit.limit_kind == "wind" and limit.status == "unknown"]
+        self.assertEqual([(g.start, g.end, g.source_ref) for g in gaps], [(partial.validity.end, leg.end, None)])
 
     def test_pilot_estimate_has_units_and_sums_to_published_budget(self):
         estimate = project("pilot", 200)

@@ -17,7 +17,7 @@
     "case": "october-indigirka-v1",
     "rates": "october-study-rates-v1",
     "weather": "OCT-WX-1",
-    "algorithm": "carrier-seasonal-v5"
+    "algorithm": "carrier-seasonal-v6"
   },
   "scenario_weather": [
     {

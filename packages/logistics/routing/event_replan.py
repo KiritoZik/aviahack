@@ -40,7 +40,7 @@ class _Candidate:
     lot_reasons: list[list[str]]
 
 
-def _candidate(data, trip, physical, resources, requested, total_remaining, protected, *, legacy):
+def _candidate(data, trip, physical, resources, requested, total_remaining, protected, *, legacy, legacy_explanations):
     capacities, per_lot, statuses = [], [], []
     for demand, kg, outstanding in zip(data.manifest.demands, requested, total_remaining):
         shipment = demand.shipment
@@ -83,13 +83,12 @@ def _candidate(data, trip, physical, resources, requested, total_remaining, prot
         qty and demand.shipment.lot in data.indivisible_lots
     ) for qty, demand in zip(capacities, data.manifest.demands))
               else "conditional" if "conditional" in statuses else "excluded")
-    limits = [limit for limit in physical.limits if limit.limit_kind == "depth"]
-    limiting = min(
-        (limit for limit in limits if limit.max_kg is not None),
-        key=lambda limit: limit.max_kg,
-        default=None,
-    )
+    index = physical.limiting_depth_index
+    limiting = physical.limits[index] if index is not None else None
     event = physical.limiting_event
+    reference = None
+    if not legacy_explanations and limiting and limiting.status != "observed":
+        reference, event = event, None
     reasons = list(dict.fromkeys([*(limit.reason for limit in physical.limits), *(r for lot in per_lot for r in lot)]))
     return _Candidate(trip, physical, EventTripCheck(
         path_id=trip.path.id, label=trip.path.label, status=status, reasons=reasons,
@@ -98,6 +97,7 @@ def _candidate(data, trip, physical, resources, requested, total_remaining, prot
         physical.max_kg // data.unit_kg * data.unit_kg if status == "feasible" else 0,
         event_id=event.event_id if event else None, source_ref=trip.source_ref,
         event_source_ref=event.source_ref if event else None,
+        limiting_depth_index=None if legacy_explanations else index, reference_sounding=reference,
         latest_start=physical.latest_start, acceptance_at=trip.path.legs[-1].end,
         leg_limits=physical.limits,
     ), capacities, per_lot)
@@ -211,8 +211,10 @@ class _Tally:
 
 def solve_event_replan(
     data: EventReplanInput, *, legacy_v2: bool = False, legacy_full_leg_depth: bool = False,
+    legacy_explanations: bool = False,
 ) -> EventReplanResult:
     legacy = legacy_v2 or legacy_full_leg_depth
+    legacy_explanations = legacy_explanations or legacy
     if data.manifest.known_at > data.as_of:
         raise ValueError("Утверждённый манифест ещё не доступен к срезу")
     receipts = sorted(
@@ -249,10 +251,11 @@ def solve_event_replan(
 
     def path_limits(trip, scenario, *, remaining_only=False):
         return assess_path(data, trip, resources, scenario, remaining_only=remaining_only,
-                           legacy_full_leg_depth=legacy)
+                           legacy_full_leg_depth=legacy, legacy_explanations=legacy_explanations)
 
     candidates = [
-        _candidate(data, trip, path_limits(trip, operational), resources, open_kg, requested, protected, legacy=legacy)
+        _candidate(data, trip, path_limits(trip, operational), resources, open_kg, requested, protected,
+                   legacy=legacy, legacy_explanations=legacy_explanations)
         for trip in trips
     ]
     scenario_limits = [[path_limits(trip, scenario) for trip in trips] for scenario in scenarios]

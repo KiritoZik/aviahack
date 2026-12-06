@@ -113,6 +113,9 @@ export interface Calculation {
   trips: {
     status?: "feasible" | "conditional" | "excluded" | "standby";
     path_id: string; label: string; max_kg: number | null; depth_cm: number | null; source_ref?: string; event_source_ref: string | null; reasons: string[];
+    event_id?: string | null;
+    limiting_depth_index?: number;
+    reference_sounding?: { event_id: string; depth_cm: number; source_ref: string; known_at: string };
     leg_limits?: CarrierLimit[];
   }[];
   same_volume_plans?: Plan[];

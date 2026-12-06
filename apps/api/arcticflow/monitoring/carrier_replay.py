@@ -13,8 +13,9 @@ from arcticflow.monitoring.carrier_ledger import digest, record_id
 LABEL = "Северный Альянс"
 SCENARIO_ID = "yana-food-v2"
 POLICY_VERSION = "carrier-policy-v2"
-ALGORITHM_VERSION = "carrier-exact-v4"
-SEASONAL_ALGORITHM = "carrier-seasonal-v5"
+ALGORITHM_VERSION = "carrier-exact-v5"
+SEASONAL_ALGORITHM = "carrier-seasonal-v6"
+PREVIOUS_SEASONAL_ALGORITHM = "carrier-seasonal-v5"
 
 Identifier = Annotated[str, Field(min_length=1, max_length=80)]
 Source = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
@@ -310,9 +311,14 @@ def input_pair(
 def calculate_preview(
     before: EventReplanInput, after: EventReplanInput, observation: ReplayObservation | None, *, algorithm=ALGORITHM_VERSION,
 ) -> Preview:
-    if algorithm not in {"carrier-exact-v2", "carrier-exact-v3", ALGORITHM_VERSION, SEASONAL_ALGORITHM}:
+    historical = {"carrier-exact-v2", "carrier-exact-v3", "carrier-exact-v4", PREVIOUS_SEASONAL_ALGORITHM}
+    if algorithm not in historical | {ALGORITHM_VERSION, SEASONAL_ALGORITHM}:
         raise ValueError(f"Недоступна версия алгоритма {algorithm}")
-    rules = {"legacy_v2": algorithm == "carrier-exact-v2", "legacy_full_leg_depth": algorithm in {"carrier-exact-v2", "carrier-exact-v3"}}
+    rules = {
+        "legacy_v2": algorithm == "carrier-exact-v2",
+        "legacy_full_leg_depth": algorithm in {"carrier-exact-v2", "carrier-exact-v3"},
+        "legacy_explanations": algorithm in historical,
+    }
     previous = solve_event_replan(before, **rules)
     changed = solve_event_replan(after, **rules) if after.revision != before.revision else previous
     return Preview(as_of=before.as_of, event=observation, before=previous, after=changed)
