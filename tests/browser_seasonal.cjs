@@ -472,6 +472,21 @@ async function waterAndHistory(page) {
   await table.getByRole("columnheader", { name: "Покрытие нижней оценки" }).waitFor();
   const horizons = table.getByRole("rowheader");
   assert.deepEqual(await horizons.allTextContents(), ["1", "3", "5"]);
+  await page.getByText("Проверка формулы глубины · архив и синтетика", { exact: true }).click();
+  const real = page.getByRole("region", { name: "Архив РЕЧ-22 · сентябрь" });
+  const synthetic = page.getByRole("region", { name: "Синтетический стресс-тест" });
+  for (const [section, cells, correct] of [
+    [real, ["9", "5", "0", "11"], "20 из 25"], [synthetic, ["43", "5", "3", "48"], "91 из 99"],
+  ]) {
+    await section.getByRole("table").waitFor();
+    assert.deepEqual(await section.locator("tbody td").allTextContents(), cells);
+    assert.ok((await section.innerText()).includes(correct));
+  }
+  assert.match(await real.innerText(), /30,80.+21,66.+28,55/s);
+  assert.match(await real.innerText(), /2,252 см.+7,31/);
+  assert.match(await synthetic.innerText(), /99 из 108.+43 из 46/s);
+  await capture(page, "yana-archive", real);
+  await capture(page, "yana-synthetic", synthetic);
   const depth = page.getByRole("region", { name: /Допуск по глубине · Яна/ });
   await depth.getByText(/Порог 175 см/).waitFor();
   await depth.getByText("Подробности проверки допуска", { exact: true }).click();
@@ -480,11 +495,18 @@ async function waterAndHistory(page) {
   assert.deepEqual(await checks.locator("tbody tr:first-child td:last-child").allTextContents(), ["2 из 8", "5 из 14", "9 из 18"]);
   assert.deepEqual(await checks.locator("tbody tr:first-child td:nth-last-child(2)").allTextContents(), ["1 из 35", "0 из 26", "1 из 13"]);
   await capture(page, "water", checks);
-  let ridgeCall = false;
-  page.on("request", request => { if (new URL(request.url()).searchParams.has("retrospective")) ridgeCall = true; });
+  let archiveRequested = false;
+  page.on("request", request => { if (new URL(request.url()).searchParams.has("retrospective")) archiveRequested = true; });
   await named(page, "Показать поздние сведения").click();
   await page.getByText("Свидетельства, опубликованные после среза", { exact: true }).waitFor();
-  assert.equal(ridgeCall, false);
+  assert.equal(archiveRequested, false);
+  await page.getByText("Гидрометеорологический архив", { exact: true }).click();
+  await page.getByText(/Погода по реанализу ERA5/).waitFor();
+  await page.getByText(/Наблюдения расхода · /).click();
+  await page.getByText(/Среднесуточные наблюдения по бассейну/).waitFor();
+  await page.getByText("Покрытие наблюдений за льдом", { exact: true }).waitFor();
+  assert.equal(await page.getByText(/Ridge|Исследовательский архив расхода/i).count(), 0);
+  assert.equal(archiveRequested, true);
   await page.goto(selector("demo-indigirka-coal-v1", "history", "2026-10-09T02:31:51Z"));
   await page.getByRole("region", { name: "Лёд · Чокурдах" }).getByText(/Время появления льда неизвестно|Точное время появления льда неизвестно/i).waitFor();
 }
@@ -508,7 +530,7 @@ async function waterAndHistory(page) {
     await resourceUnavailable(page);
     console.log("Отказ ресурса: доступность на момент среза исключила автомобиль на всём рейсе.");
     await waterAndHistory(page);
-    console.log("Качество воды: горизонты 1/3/5 и поздние сведения открыты без Ridge.");
+    console.log("Качество воды: горизонты 1/3/5 и поздние сведения открыты отдельно от метеоархива.");
     assert.deepEqual(errors, []);
   } finally {
     await runtime.close();

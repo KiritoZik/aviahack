@@ -10,17 +10,6 @@ interface ArchiveSource {
   available_at: string;
 }
 
-interface Metric {
-  horizon_days: number;
-  train_pairs: number;
-  test_pairs: number;
-  test_seasons: number[];
-  ridge_mae_m3s: number;
-  persistence_mae_m3s: number;
-  ridge_rmse_m3s: number;
-  persistence_rmse_m3s: number;
-}
-
 interface Research {
   archive_id: string;
   coverage: {
@@ -51,12 +40,9 @@ interface Research {
     last_day: string;
     recent_values: Array<{ day: string; value_m3s: number; flag: "A" | "P" }>;
     source: ArchiveSource;
-    train_years: [number, number];
-    test_years: [number, number];
-    benchmark: Metric[];
   };
-  weather_available_at_cutoff: boolean;
   discharge_available_at_cutoff: boolean;
+  weather_available_at_cutoff: boolean;
 }
 
 interface IceWeatherScenario {
@@ -140,7 +126,6 @@ interface HydroView {
   ice_weather_scenarios?: IceWeatherScenario[];
   waterway_evidence?: WaterwayEvidence[];
   waterway_outcomes?: WaterwayEvidence[];
-  discharge_reason: string;
   ice_reason: string;
   ice_advisories: Array<{ same_segment: boolean; report: Evidence }>;
   research: Research | null;
@@ -155,31 +140,8 @@ const cell = (value: number | null) => value === null ? "Нет данных" : 
 function ResearchResults({ research }: { research: Research }) {
   const { weather, discharge, coverage } = research;
   return <div className="evidence-item">
-    <h3>Исследовательский архив</h3>
-    <p>ERA5 описывает погоду у бара. Ridge сравнивает прогнозы расхода на отдельном гидропосту. Допуск и загрузку рейса рассчитывают по местным глубинам и осадке с запасом.</p>
+    <h3>Архивные наблюдения</h3>
     <details className="detail" open>
-      <summary>Ridge и инерция · {discharge.location}</summary>
-      <p>Пост {discharge.station_code} · {number.format(discharge.days)} значений, из них {number.format(discharge.approved_days)} утверждённых · {date(discharge.first_day)} — {date(discharge.last_day)}.</p>
-      <p>Обучение {discharge.train_years.join("–")}, тест {discharge.test_years.join("–")}. Даты и утверждённые наблюдения совпадают. Инерция берёт расход за предыдущий день. Время публикации отдельных значений неизвестно, поэтому проверка предполагает суточную задержку.</p>
-      <div className="table-wrap"><table>
-        <caption>Средняя абсолютная ошибка расхода, м³/с</caption>
-        <thead><tr><th scope="col">Горизонт</th><th scope="col">Ridge</th><th scope="col">Инерция</th><th scope="col">Пар / сезонов</th></tr></thead>
-        <tbody>{discharge.benchmark.map(metric => <tr key={metric.horizon_days}>
-          <th scope="row">{metric.horizon_days} сут.</th><td>{cell(metric.ridge_mae_m3s)}</td><td>{cell(metric.persistence_mae_m3s)}</td><td>{number.format(metric.test_pairs)} / {metric.test_seasons.length}</td>
-        </tr>)}</tbody>
-      </table></div>
-      {discharge.recent_values.length > 0 && <details className="detail">
-        <summary>Последние наблюдения на гидропосту</summary>
-        <div className="table-wrap"><table>
-          <thead><tr><th scope="col">Дата наблюдения</th><th scope="col">Расход, м³/с</th><th scope="col">Статус</th></tr></thead>
-          <tbody>{discharge.recent_values.map(reading => <tr key={reading.day}>
-            <th scope="row">{date(reading.day)}</th><td>{cell(reading.value_m3s)}</td><td>{reading.flag === "A" ? "Утверждённое" : "Предварительное"}</td>
-          </tr>)}</tbody>
-        </table></div>
-      </details>}
-      <ArchiveAttribution source={discharge.source} available={research.discharge_available_at_cutoff}/>
-    </details>
-    <details className="detail">
       <summary>Погода по реанализу ERA5 · {weather.location}</summary>
       <p>{weather.latitude}° с. ш., {weather.longitude}° в. д. · {number.format(weather.hours)} часов · {date(weather.first_day)} — {date(weather.last_day)}. Показаны до семи завершившихся суток UTC перед срезом.</p>
       {weather.days.length ? <div className="table-wrap"><table>
@@ -190,6 +152,19 @@ function ResearchResults({ research }: { research: Research }) {
       </table></div> : <p>В этом окне реанализ отсутствует.</p>}
       <p>В архиве NOAA GHCN-Daily в 2026 году есть наблюдения с {coverage.stations_with_2026} из {coverage.weather_stations} станций. <SourceLink source={coverage.station_source_ref} label="Набор NOAA"/></p>
       <ArchiveAttribution source={weather.source} available={research.weather_available_at_cutoff}/>
+    </details>
+    <details className="detail">
+      <summary>Наблюдения расхода · {discharge.location}</summary>
+      <p>Гидропост {discharge.station_code}. Среднесуточные наблюдения по бассейну
+        с {date(discharge.first_day)} по {date(discharge.last_day)}.
+        Всего {number.format(discharge.days)} значений, из них утверждено {number.format(discharge.approved_days)}.</p>
+      {discharge.recent_values.length ? <div className="table-wrap"><table>
+        <thead><tr><th scope="col">Дата</th><th scope="col">Расход, м³/с</th><th scope="col">Статус</th></tr></thead>
+        <tbody>{discharge.recent_values.map(reading => <tr key={reading.day}>
+          <th scope="row">{date(reading.day)}</th><td>{cell(reading.value_m3s)}</td><td>{reading.flag === "A" ? "Утверждённое" : "Предварительное"}</td>
+        </tr>)}</tbody>
+      </table></div> : <p>Для этого среза значения отсутствуют.</p>}
+      <ArchiveAttribution source={discharge.source} available={research.discharge_available_at_cutoff}/>
     </details>
     <details className="detail">
       <summary>Покрытие наблюдений за льдом</summary>
@@ -284,7 +259,7 @@ function HydroMeteoPanel({ snapshot }: { snapshot: Snapshot }) {
       </>}
       {historical && <HydroOutcomePanel url={url}/>}
       <details className="detail" onToggle={event => setRetrospective(event.currentTarget.open)}>
-        <summary>Исследовательский архив расхода</summary>
+        <summary>Гидрометеорологический архив</summary>
         {retrospective && <HydroArchivePanel url={url}/>}
       </details>
     </div>

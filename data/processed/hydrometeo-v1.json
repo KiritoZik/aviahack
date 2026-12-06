@@ -1,5 +1,5 @@
 {
-  "id": "019444ab0c17b60ed36e09cf79c1bfb31d6dcc5cca7f111c73fbbbe6176db03e",
+  "id": "f7d237a2ea278d5c245084f266ce5d06cf7a13bb8ee2ee07f070bde6f4a1d03a",
   "coverage": {
     "weather_stations": 8,
     "stations_with_2026": 1,
@@ -70,62 +70,7 @@
           1992,
           1999
         ],
-        "benchmark": [
-          {
-            "horizon_days": 3,
-            "train_pairs": 644,
-            "test_pairs": 322,
-            "test_seasons": [
-              1992,
-              1993,
-              1994,
-              1995,
-              1997,
-              1998,
-              1999
-            ],
-            "ridge_mae_m3s": 661.26,
-            "persistence_mae_m3s": 739.46,
-            "ridge_rmse_m3s": 943.68,
-            "persistence_rmse_m3s": 1005.21
-          },
-          {
-            "horizon_days": 7,
-            "train_pairs": 644,
-            "test_pairs": 322,
-            "test_seasons": [
-              1992,
-              1993,
-              1994,
-              1995,
-              1997,
-              1998,
-              1999
-            ],
-            "ridge_mae_m3s": 1036.36,
-            "persistence_mae_m3s": 1226.37,
-            "ridge_rmse_m3s": 1376.15,
-            "persistence_rmse_m3s": 1567.21
-          },
-          {
-            "horizon_days": 14,
-            "train_pairs": 644,
-            "test_pairs": 322,
-            "test_seasons": [
-              1992,
-              1993,
-              1994,
-              1995,
-              1997,
-              1998,
-              1999
-            ],
-            "ridge_mae_m3s": 1149.49,
-            "persistence_mae_m3s": 1660.44,
-            "ridge_rmse_m3s": 1528.68,
-            "persistence_rmse_m3s": 2078.64
-          }
-        ]
+        "benchmark": []
       },
       "weather": {
         "location": "Бар Яны",
@@ -1127,53 +1072,7 @@
           2018,
           2021
         ],
-        "benchmark": [
-          {
-            "horizon_days": 3,
-            "train_pairs": 368,
-            "test_pairs": 184,
-            "test_seasons": [
-              2018,
-              2019,
-              2020,
-              2021
-            ],
-            "ridge_mae_m3s": 349.26,
-            "persistence_mae_m3s": 441.08,
-            "ridge_rmse_m3s": 518.99,
-            "persistence_rmse_m3s": 641.27
-          },
-          {
-            "horizon_days": 7,
-            "train_pairs": 368,
-            "test_pairs": 184,
-            "test_seasons": [
-              2018,
-              2019,
-              2020,
-              2021
-            ],
-            "ridge_mae_m3s": 457.65,
-            "persistence_mae_m3s": 640.24,
-            "ridge_rmse_m3s": 650.34,
-            "persistence_rmse_m3s": 905.43
-          },
-          {
-            "horizon_days": 14,
-            "train_pairs": 368,
-            "test_pairs": 184,
-            "test_seasons": [
-              2018,
-              2019,
-              2020,
-              2021
-            ],
-            "ridge_mae_m3s": 448.85,
-            "persistence_mae_m3s": 653.33,
-            "ridge_rmse_m3s": 694.29,
-            "persistence_rmse_m3s": 1059.43
-          }
-        ]
+        "benchmark": []
       },
       "weather": {
         "location": "Бар Индигирки",

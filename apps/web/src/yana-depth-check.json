@@ -1,0 +1,64 @@
+{
+  "threshold_cm": 175,
+  "lead_days_from_origin": 3,
+  "archive_csv_sha256": "a0bad7d0d7cd18290671c04e9376c1ad1678fce36938e411c9bda2c16d7d45b1",
+  "archive": {
+    "target_dates": [
+      "2026-09-03",
+      "2026-09-27"
+    ],
+    "issue_dates_utc": [
+      "2026-09-01",
+      "2026-09-25"
+    ],
+    "season_n": 48,
+    "season_unknown": 8,
+    "early": 21,
+    "crossing": 2,
+    "n": 25,
+    "planned_pairs": 25,
+    "excluded": 0,
+    "gain_cm": 2.252,
+    "gain_pct": 7.311688,
+    "baseline_fn": 4,
+    "baseline_fp": 1,
+    "baseline_mae_cm": 30.8,
+    "central_mae_cm": 28.548,
+    "fixed_trend_mae_cm": 21.66,
+    "correct": 20,
+    "hazards": 9,
+    "tp": 9,
+    "fp": 5,
+    "tn": 11,
+    "fn": 0
+  },
+  "synthetic": {
+    "scenarios": [
+      "steady",
+      "gradual_fall",
+      "abrupt_drop",
+      "missing_readings"
+    ],
+    "days_per_series": 60,
+    "issue_dates_utc": [
+      "2026-07-01",
+      "2026-07-27"
+    ],
+    "missed_origins": [
+      "2026-07-14",
+      "2026-07-15",
+      "2026-07-16"
+    ],
+    "n": 99,
+    "planned_pairs": 108,
+    "excluded": 9,
+    "baseline_mae_cm": 2.7889,
+    "central_mae_cm": 1.7162,
+    "correct": 91,
+    "hazards": 46,
+    "tp": 43,
+    "fp": 5,
+    "tn": 48,
+    "fn": 3
+  }
+}

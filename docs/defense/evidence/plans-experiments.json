@@ -1,5 +1,5 @@
 {
-  "calculation_sha256": "0a4a0cc7a6dbf8bb4cc6498ea3ba3e5787899dfb618550550d5b085e519d51ad",
+  "calculation_sha256": "cff7f5bf850ec2dd5d5706098857205e9691b2b92fed1b667bb725b0a9696147",
   "calculation_sources_sha256": {
     "apps/api/arcticflow/__init__.py": "24bd8e256e0c3adad941a4bfbbb0bf1813b5b2ba9bc0f36d82534a2811441525",
     "apps/api/arcticflow/api/__init__.py": "a9a3c298ac7e04d2a99c36074aac55684553104bdc1fc1ae2186b9214b5e20c5",
@@ -38,7 +38,7 @@
     "packages/contracts/seasonal.py": "da4893fb7696f8841784b80a2fd0168af5987c619f322671b5acaf7f7fca04e7",
     "packages/forecast/__init__.py": "180bd3f2f4d04d8cd2edac0ed7445f3d4c31e2971509883d738223f6c69ad18b",
     "packages/forecast/evidence.py": "5444147f74630ad8a4837d1368d4b884794769f63b4873255c256ed62abc6abf",
-    "packages/forecast/hydrometeo.py": "7d577ad20be5148d6a9edbcd865b302ee0d9f8f49787cf0a72090dec9cda46df",
+    "packages/forecast/hydrometeo.py": "6c10ef2847a428053d9e7b19573e6c5075d925e11e291dceed542d70329ebefc",
     "packages/forecast/ice.py": "0b27e0a85ba4f5d0e72af1d0dfabc6b97506f488f3a5c5067c96f3a944a42ece",
     "packages/forecast/operating.py": "7a701d5e044d2c1c53db1dcaa81f1c6f74e97c3c302b382ab0ebb1d84edca8c8",
     "packages/forecast/river.py": "ebcb216fd049202f283b096e36e2fba2ad858c480f029aa0002ebb02e0080cee",

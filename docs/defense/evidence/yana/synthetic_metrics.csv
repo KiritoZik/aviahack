@@ -1,0 +1,16 @@
+source_type,scenario,method,planned_pairs,common_n,excluded,mae_cm,rmse_cm,tp_warned_shallow,fn_missed_shallow,fp_false_warning,tn_correct_clear
+synthetic,steady,persistence,27,27,0,0.0,0.0,0,0,0,27
+synthetic,steady,central,27,27,0,0.0,0.0,0,0,0,27
+synthetic,steady,cautious,27,27,0,0.0,0.0,0,0,0,27
+synthetic,gradual_fall,persistence,27,27,0,3.5222,3.6893,16,3,0,8
+synthetic,gradual_fall,central,27,27,0,1.1556,1.5114,19,0,0,8
+synthetic,gradual_fall,cautious,27,27,0,2.1963,2.4582,19,0,4,4
+synthetic,abrupt_drop,persistence,27,27,0,4.3333,13.0,11,3,0,13
+synthetic,abrupt_drop,central,27,27,0,4.3333,13.0,11,3,0,13
+synthetic,abrupt_drop,cautious,27,27,0,4.3333,13.0,11,3,0,13
+synthetic,missing_readings,persistence,27,18,9,3.5556,3.7163,13,0,0,5
+synthetic,missing_readings,central,27,18,9,1.2056,1.5215,13,0,0,5
+synthetic,missing_readings,cautious,27,18,9,2.35,2.5877,13,0,1,4
+synthetic,all_designed_scenarios,persistence,108,99,9,2.7889,7.2328,40,6,0,53
+synthetic,all_designed_scenarios,central,108,99,9,1.7162,6.8655,43,3,0,53
+synthetic,all_designed_scenarios,cautious,108,99,9,2.2081,6.9969,43,3,5,48

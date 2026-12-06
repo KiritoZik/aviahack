@@ -1,19 +1,17 @@
-"""Build attributed hydrometeo extracts and an offline discharge benchmark."""
+"""Build attributed archives of weather and hydrological observations."""
 
 import argparse
 import csv
 import json
 from collections import defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from hashlib import sha256
-from math import cos, isfinite, pi, sin
+from math import isfinite
 from pathlib import Path
 from statistics import mean
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[1]
-DAY = timedelta(days=1)
+# Retain the historical edition's year ranges for v1 archive and API consumers.
 BASINS = {
     "yana-food-v2": {
         "station_file": "Yana_Yubileinaya.csv",
@@ -21,8 +19,8 @@ BASINS = {
         "discharge_location": "Яна · Юбилейная",
         "weather_grid": "yana_bar_era5",
         "weather_location": "Бар Яны",
-        "train": (1978, 1991),
-        "test": (1992, 1999),
+        "train_years": (1978, 1991),
+        "test_years": (1992, 1999),
     },
     "demo-indigirka-coal-v1": {
         "station_file": "Indigirka_Indigirsky.csv",
@@ -30,8 +28,8 @@ BASINS = {
         "discharge_location": "Индигирка · Индигирский",
         "weather_grid": "indigirka_bar_era5",
         "weather_location": "Бар Индигирки",
-        "train": (1993, 2017),
-        "test": (2018, 2021),
+        "train_years": (1993, 2017),
+        "test_years": (2018, 2021),
     },
 }
 
@@ -59,86 +57,14 @@ def observations(path, station_id):
     return readings
 
 
-def season_samples(approved, years, horizon):
-    samples = []
-    origins = []
-    for year in range(years[0], years[1] + 1):
-        start = date(year, 8, 1)
-        end = date(year, 9, 15)
-        for offset in range((end - start).days + 1):
-            day = start + offset * DAY
-            target = day + horizon * DAY
-            lags = [day - lag * DAY for lag in (1, 2, 4, 8)]
-            if target not in approved or any(lag not in approved for lag in lags):
-                continue
-            calendar_day = date(2001, target.month, target.day).timetuple().tm_yday
-            phase = 2 * pi * calendar_day / 365
-            samples.append(
-                (
-                    [*[approved[lag] for lag in lags], sin(phase), cos(phase)],
-                    approved[target],
-                )
-            )
-            origins.append(day)
-    return origins, samples
-
-
-def ridge_metrics(approved, train_years, test_years, horizon, *, include_bias=False):
-    _, train = season_samples(approved, train_years, horizon)
-    test_origins, test = season_samples(approved, test_years, horizon)
-    if len(train) < 30 or len({day.year for day in test_origins}) < 3:
-        raise ValueError(
-            "Insufficient approved observations for chronological evaluation"
-        )
-    train_matrix = np.asarray([sample[0] for sample in train], dtype=float)
-    test_matrix = np.asarray([sample[0] for sample in test], dtype=float)
-    truths = np.asarray([sample[1] for sample in test], dtype=float)
-    persistence = test_matrix[:, 0].copy()
-    train_matrix[:, :4] = np.log1p(train_matrix[:, :4])
-    test_matrix[:, :4] = np.log1p(test_matrix[:, :4])
-    center = train_matrix.mean(axis=0)
-    scale = train_matrix.std(axis=0)
-    scale[scale == 0] = 1
-    train_matrix = (train_matrix - center) / scale
-    target = np.log1p([row[1] for row in train])
-    intercept = target.mean()
-    penalty = 10 * np.eye(train_matrix.shape[1])
-    weights = np.linalg.solve(
-        train_matrix.T @ train_matrix + penalty, train_matrix.T @ (target - intercept)
-    )
-    predicted = np.expm1(
-        np.maximum(0, (test_matrix - center) / scale @ weights + intercept)
-    )
-    ridge_error = predicted - truths
-    persistence_error = persistence - truths
-    metrics = {
-        "horizon_days": horizon,
-        "train_pairs": len(train),
-        "test_pairs": len(test),
-        "test_seasons": sorted({day.year for day in test_origins}),
-        "ridge_mae_m3s": round(float(np.abs(ridge_error).mean()), 2),
-        "persistence_mae_m3s": round(float(np.abs(persistence_error).mean()), 2),
-        "ridge_rmse_m3s": round(float(np.sqrt(np.square(ridge_error).mean())), 2),
-        "persistence_rmse_m3s": round(
-            float(np.sqrt(np.square(persistence_error).mean())), 2
-        ),
-    }
-
-    if include_bias:
-        metrics["ridge_bias_m3s"] = round(float(ridge_error.mean()), 2)
-        metrics["persistence_bias_m3s"] = round(float(persistence_error.mean()), 2)
-    return metrics
-
-
 def discharge_summary(hydro_dir, config, release):
     path = hydro_dir / "originals/arcticgro" / config["station_file"]
     readings = observations(path, config["station_id"])
-    approved = {day: value for day, (value, flag) in readings.items() if flag == "A"}
     return {
         "location": config["discharge_location"],
         "station_code": config["station_id"],
         "days": len(readings),
-        "approved_days": len(approved),
+        "approved_days": sum(flag == "A" for _, flag in readings.values()),
         "first_day": min(readings).isoformat(),
         "last_day": max(readings).isoformat(),
         "recent_values": [
@@ -155,12 +81,9 @@ def discharge_summary(hydro_dir, config, release):
             "license": "CC BY 4.0",
             "available_at": release["created"],
         },
-        "train_years": config["train"],
-        "test_years": config["test"],
-        "benchmark": [
-            ridge_metrics(approved, config["train"], config["test"], h)
-            for h in (3, 7, 14)
-        ],
+        "train_years": config["train_years"],
+        "test_years": config["test_years"],
+        "benchmark": [],
     }
 
 
