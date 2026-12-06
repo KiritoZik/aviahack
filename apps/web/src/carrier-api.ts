@@ -111,6 +111,7 @@ export interface Calculation {
   baseline: Plan;
   plans: Plan[];
   trips: {
+    status?: "feasible" | "conditional" | "excluded" | "standby";
     path_id: string; label: string; max_kg: number | null; depth_cm: number | null; source_ref?: string; event_source_ref: string | null; reasons: string[];
     leg_limits?: CarrierLimit[];
   }[];

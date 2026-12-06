@@ -1,3 +1,4 @@
+import { PlanEffect } from "./PlanEffect";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { CarrierRequestError, carrierPlanLabels, carrierRequest, decisionUrl, getStoredReplay, readCarrierToken, saveCarrierToken } from "./carrier-api";
 import type { Acceptance, Calculation, CarrierLimit, CarrierLink, Decision, Demo, ManualSoundingInput, ObservationInput, Plan, PlanKind, PlanningJob, PlanningRun, Preview, SoundingReach, WorkingResult } from "./carrier-api";
@@ -164,7 +165,7 @@ const metrics = [
   { label: "Общий остаток", value: (plan: Plan) => tonnes(plan.remaining_kg) },
   { label: "Прямые затраты", value: (plan: Plan) => <>{rub(plan.direct_cost_rub)}{Boolean(plan.retained_moves?.length) && <small>Новые рейсы</small>}</> },
   { label: "Последствия остатка", value: (plan: Plan) => plan.shortfall_cost_rub == null ? "Нет данных" : rub(plan.shortfall_cost_rub) },
-  { label: "Полные затраты", value: (plan: Plan) => rub(plan.total_cost_rub) },
+  { label: "Полная модельная стоимость", value: (plan: Plan) => rub(plan.total_cost_rub) },
   { label: "Крайний старт", value: (plan: Plan) => displayTime(plan.latest_start) },
   { label: "Последняя приёмка", value: (plan: Plan) => displayTime(plan.acceptance_at ?? null) },
 ];
@@ -230,21 +231,46 @@ function limitOrigin(leg: CarrierLimit) {
   return evidenceStatus[leg.status];
 }
 
-export function LegLimits({ limits }: { limits: CarrierLimit[] }) {
-  return <ul className="carrier-replan-reasons">{limits.map((leg, index) => <li key={`${leg.limit_kind}-${leg.segment}-${index}`}>
-    <p><strong>{leg.segment}</strong> · {limitLabel[leg.limit_kind]} · {limitOrigin(leg)}</p>
-    <p>{displayTime(leg.start)} — {displayTime(leg.end)}</p>
-    <p>{leg.reason}{leg.depth_cm != null && ` · глубина ${number.format(leg.depth_cm)} см`}
-      {leg.required_depth_cm != null && ` · требуется ${number.format(leg.required_depth_cm)} см`}
-      {leg.spare_cm != null && ` · запас к порогу ${number.format(leg.spare_cm)} см`}
-      {leg.known_at && <> · известно с {displayTime(leg.known_at)}</>}</p>
-    {leg.gross_limit_kg != null && <dl className="carrier-replan-detail">
-      <div><dt>Официальный предел полной массы</dt><dd>{tonnes(leg.gross_limit_kg)}</dd></div>
-      {leg.empty_mass_kg != null && <div><dt>Масса учебного состава без груза</dt><dd>{tonnes(leg.empty_mass_kg)}</dd></div>}
-      {leg.max_kg != null && <div><dt>Расчётный предел полезного груза</dt><dd>{tonnes(leg.max_kg)}</dd></div>}
-    </dl>}
-    {leg.source_ref && <SourceLink source={leg.source_ref}/>}
-  </li>)}</ul>;
+type Passage = Calculation["trips"][number]["status"];
+
+export function PassageStatus({ status }: { status: Passage }) {
+  if (status === "standby") return <span className="badge neutral">Резерв не задействован</span>;
+  if (status === "excluded") return <span className="badge red">Не проходит по ограничению</span>;
+  if (status === "feasible") return <span className="badge green">Проходит по расчёту при указанных параметрах</span>;
+  return <span className="badge amber">Недостаточно данных</span>;
+}
+
+function limitStatus(leg: CarrierLimit, loadKg?: number): Passage {
+  if (leg.status === "unknown") return "conditional";
+  if (leg.max_kg === 0 || (leg.spare_cm ?? 0) < 0
+    || (leg.depth_cm != null && leg.required_depth_cm != null && leg.depth_cm < leg.required_depth_cm)
+    || (loadKg != null && leg.max_kg != null && loadKg > leg.max_kg)) return "excluded";
+  // A path's pre-allocation check may describe an empty vessel.
+  if (loadKg == null) return undefined;
+  if (leg.limit_kind === "depth" && (leg.depth_cm == null || leg.required_depth_cm == null)) return "conditional";
+  if (leg.limit_kind === "road" && leg.max_kg == null) return "conditional";
+  return "feasible";
+}
+
+export function LegLimits({ limits, loadKg }: { limits: CarrierLimit[]; loadKg?: number }) {
+  return <ul className="carrier-replan-reasons">{limits.map((leg, index) => {
+    const status = limitStatus(leg, loadKg);
+    return <li key={`${leg.limit_kind}-${leg.segment}-${index}`}>
+      {status && <PassageStatus status={status}/>}
+      <p><strong>{leg.segment}</strong> · {limitLabel[leg.limit_kind]} · {limitOrigin(leg)}</p>
+      <p>{displayTime(leg.start)} — {displayTime(leg.end)}</p>
+      <p>{leg.reason}{leg.depth_cm != null && ` · глубина ${number.format(leg.depth_cm)} см`}
+        {leg.required_depth_cm != null && ` · требуется ${number.format(leg.required_depth_cm)} см`}
+        {leg.spare_cm != null && ` · запас к порогу ${number.format(leg.spare_cm)} см`}
+        {leg.known_at && <> · известно с {displayTime(leg.known_at)}</>}</p>
+      {leg.gross_limit_kg != null && <dl className="carrier-replan-detail">
+        <div><dt>Официальный предел полной массы</dt><dd>{tonnes(leg.gross_limit_kg)}</dd></div>
+        {leg.empty_mass_kg != null && <div><dt>Масса учебного состава без груза</dt><dd>{tonnes(leg.empty_mass_kg)}</dd></div>}
+        {leg.max_kg != null && <div><dt>Расчётный предел полезного груза</dt><dd>{tonnes(leg.max_kg)}</dd></div>}
+      </dl>}
+      {leg.source_ref && <SourceLink source={leg.source_ref}/>}
+    </li>;
+  })}</ul>;
 }
 
 function Assignments({ plan, points }: { plan: Plan; points?: Record<string, string> }) {
@@ -271,7 +297,7 @@ function Assignments({ plan, points }: { plan: Plan; points?: Record<string, str
       {Boolean(move.leg_limits?.length) && <details className="carrier-replan-disclosure">
         <summary>Ограничения для этой загрузки</summary>
         <p>При загрузке {tonnes(move.booked_kg ?? move.kg)}{move.draft_cm != null && ` · осадка ${number.format(move.draft_cm)} см`}</p>
-        <LegLimits limits={move.leg_limits ?? []}/>
+        <LegLimits loadKg={move.booked_kg ?? move.kg} limits={move.leg_limits ?? []}/>
       </details>}
     </li>)}
   </ul>;
@@ -303,14 +329,47 @@ function Outcome({ label, plan, highlighted, unknown, target }: {
     <div className="carrier-replan-meter" aria-hidden="true"><i style={{ width: `${ratio}%` }}/></div>
     <dl className="carrier-replan-outcome-stats">
       <div><dt>Дефицит I категории</dt><dd>{known && plan ? tonnes(plan.critical_shortfall_kg) : "—"}</dd></div>
-      <div><dt>Полные затраты</dt><dd>{known && plan ? rub(plan.total_cost_rub) : "—"}</dd></div>
+      <div><dt>Полная модельная стоимость</dt><dd>{known && plan ? rub(plan.total_cost_rub) : "—"}</dd></div>
       <div><dt>Крайний старт</dt><dd>{displayTime(known ? plan?.latest_start ?? null : null)}</dd></div>
       {known && plan && plan.remaining_kg > 0 && <div><dt>Всего осталось</dt><dd>{tonnes(plan.remaining_kg)}</dd></div>}
     </dl>
   </article>;
 }
 
-function Comparison({ result, plan, lot, onLot, onStrategy, canChoose, points, seasonal, saved }: {
+function WinterConditions({ calculation, scenarioId }: { calculation: Calculation; scenarioId: string }) {
+  const [earlier, setEarlier] = useState<Calculation>();
+  const limit = (value: Calculation) => value.trips.flatMap(trip => trip.leg_limits ?? [])
+    .find(leg => leg.limit_kind === "road")?.gross_limit_kg;
+  const current = limit(calculation);
+  // Only compare the two published control dates. Resource failures, actual
+  // receipts and later snapshots are separate experiments.
+  const compare = Date.parse(calculation.as_of) === Date.parse("2026-12-05T00:00:00Z")
+    && calculation.status === "proposal" && calculation.baseline.moves.length === 1;
+  useEffect(() => {
+    if (!compare) return;
+    const controller = new AbortController();
+    const query = new URLSearchParams({
+      scenario_id: scenarioId, as_of: "2026-12-02T00:00:00Z",
+    });
+    carrierRequest<Preview>("/seasonal-preview?" + query, undefined, undefined, controller.signal)
+      .then(result => { if (!controller.signal.aborted) setEarlier(result.after); })
+      .catch(() => { if (!controller.signal.aborted) setEarlier(undefined); });
+    return () => controller.abort();
+  }, [compare, scenarioId]);
+  const previous = earlier && limit(earlier);
+  if (!compare || !earlier || !current || !previous || previous >= current || earlier.baseline.moves.length !== 1
+    || earlier.baseline.delivered_kg >= calculation.baseline.delivered_kg
+    || earlier.baseline.rows.length !== calculation.baseline.rows.length
+    || !earlier.baseline.rows.every(row => calculation.baseline.rows.some(next => next.lot === row.lot && next.requested_kg === row.requested_kg))
+    || earlier.baseline.moves[0].path_id !== calculation.baseline.moves[0].path_id
+    || earlier.baseline.direct_cost_rub !== calculation.baseline.direct_cost_rub) return null;
+  return <p><strong>Эффект изменения внешних условий</strong> · 2 и 5 декабря. Предел полной массы {tonnes(previous)} → {tonnes(current)}.
+    Исходный план {tonnes(earlier.baseline.delivered_kg)} → {tonnes(calculation.baseline.delivered_kg)} за те же {rub(calculation.baseline.direct_cost_rub)}.
+    Рост загрузки обеспечил новый дорожный допуск.</p>;
+}
+
+function Comparison({ scenarioId, result, plan, lot, onLot, onStrategy, canChoose, points, seasonal, saved }: {
+  scenarioId: string;
   result: WorkingResult;
   plan: Plan;
   lot?: string;
@@ -334,7 +393,7 @@ function Comparison({ result, plan, lot, onLot, onStrategy, canChoose, points, s
   const effect = after.effects?.find(row => row.strategy === plan.strategy);
   const savedRub = effect?.modeled_effect_rub ?? 0;
   const summary = !showUnknown && !isOriginal && moreKg > 0
-    ? `Ещё ${tonnes(moreKg)} к сроку${savedRub > 0 ? ` · полные затраты ниже на ${rub(savedRub)}` : ""}`
+    ? `Ещё ${tonnes(moreKg)} к сроку${savedRub > 0 ? ` · модельная стоимость ниже на ${rub(savedRub)}` : ""}`
     : after.status === "proposal" || after.status === "partial"
       ? plan.remaining_kg ? `Остаётся ${tonnes(plan.remaining_kg)}` : changes.proposal
       : changes[after.status];
@@ -376,11 +435,13 @@ function Comparison({ result, plan, lot, onLot, onStrategy, canChoose, points, s
       </details>
       <details className="carrier-replan-disclosure">
         <summary><Icon name="coin" size={17}/>Затраты и сравнение политик</summary>
+        {!isOriginal && !showUnknown && <PlanEffect baseline={after.baseline} chosen={plan}/>}
         {!isOriginal && !showUnknown && <ComparePlans columns={[
           { heading: "Исходный план", caption: whenAfter, plan: after.baseline },
           { heading: "Перепланирование", caption: whenAfter, plan },
         ]}/>}
-        <p className="carrier-replan-context">Полные затраты включают перевозку и ожидаемые последствия остатка. Ставки — допущение сценария.</p>
+        <p className="carrier-replan-context">Полная модельная стоимость включает перевозку и ожидаемые последствия остатка. Ставки — допущение сценария.</p>
+        {seasonal === "winter" && <WinterConditions key={scenarioId} scenarioId={scenarioId} calculation={after}/>}
         {seasonal === "winter" && <p>Фиксированная цена общего рейса входит в смету один раз для всех партий на автомобиле.</p>}
         {seasonal && [...new Set(after.trips.map(trip => trip.source_ref).filter((source): source is string => Boolean(source)))].map(source =>
           <p key={source}><SourceLink source={source}/></p>)}
@@ -390,13 +451,12 @@ function Comparison({ result, plan, lot, onLot, onStrategy, canChoose, points, s
         {equalVolume.length > 0 && <><h3>Цена при одинаковом объёме · {tonnes(after.comparison_volume_kg ?? null)}</h3>
           <ComparePlans columns={equalVolume.map(option => ({ heading: planLabel(option.strategy), caption: "Одинаковая масса к сроку", plan: option }))}/>
         </>}
-        {effect && <p>Расчётный эффект {rub(effect.modeled_effect_rub)} · подтверждённые расходы {effect.confirmed_cost_rub === null ? "не зарегистрированы" : rub(effect.confirmed_cost_rub)}</p>}
         {scenarioWeight > 0 && <ul className="carrier-replan-reasons">{scenarios.map(item => <li key={item.scenario_id}>
           {item.scenario_id} · вес {number.format(100 * item.weight / scenarioWeight)} % · {tonnes(item.delivered_kg)} к сроку · последствия {rub(item.shortfall_cost_rub)}
           {Boolean(item.unconfirmed_kg) && ` · ${tonnes(item.unconfirmed_kg ?? 0)} требуют подтверждения`}
           {" · "}{item.calibration_status}{item.weather_release_id && ` · выпуск ${item.weather_release_id}`}
         </li>)}</ul>}
-        <ComparePlans columns={columns}/>
+        {event && <ComparePlans columns={columns}/>}
       </details>
       <details className="carrier-replan-disclosure">
         <summary><Icon name="layers" size={17}/>Источники и ограничения по участкам</summary>
@@ -412,6 +472,7 @@ function Comparison({ result, plan, lot, onLot, onStrategy, canChoose, points, s
           Предел пути по массе указан до учёта грузового объёма и распределения партий.
         </p>}
         {trips.map(trip => <div className="carrier-replan-limit" key={trip.path_id}>
+          <PassageStatus status={trip.status}/>
           <p><strong>{trip.label}</strong> · {trip.max_kg === null ? "Предел пути по массе неизвестен" : `Предел пути по массе ${tonnes(trip.max_kg)}`}</p>
           <ul className="carrier-replan-reasons">{trip.reasons.map((reason, index) => <li key={`${reason}-${index}`}>{reason}</li>)}</ul>
           {trip.event_source_ref && <SourceLink source={trip.event_source_ref}/>}
@@ -757,18 +818,17 @@ export function CarrierReplan({
       <button className="small-button" type="button" onClick={seasonal ? onSeasonal : onDiagnosis}>{seasonal ? "Сезонные сценарии" : "Лента и первый сигнал"}<Icon name="right" size={14}/></button>
     </header>
     {(seasonal === "winter" || seasonal === "air") && <SeasonalCutoffs episode={seasonal} asOf={asOf} onCutoff={onCutoff}/>}
-    {seasonal && <SeasonalEvidence episode={seasonal} asOf={asOf} token={token}
+    {seasonal && <SeasonalEvidence episode={seasonal} asOf={asOf} token={token} scenarioId={scenarioId} calculation={preview && Date.parse(preview.as_of) === Date.parse(asOf) ? preview.after : undefined}
       snapshotId={linkedSnapshotId && (!link?.live || runAtCutoff) ? linkedSnapshotId : undefined}
       overview={preview && plan && Date.parse(preview.as_of) === Date.parse(asOf) && <dl className="seasonal-plan-summary" aria-label="Расчёт на выбранном срезе">
         <div><dt>К сроку</dt><dd>{preview.after.status === "conditional" ? "Данных нет" : tonnes(plan.delivered_kg)}</dd></div>
         <div><dt>Крайний старт</dt><dd>{displayTime(plan.latest_start)}</dd></div>
-        <div><dt>Прямые затраты</dt><dd>{rub(plan.direct_cost_rub)}</dd></div>
+        <div><dt>Прямые затраты</dt><dd>{preview.after.status === "conditional" ? "Нет данных" : rub(plan.direct_cost_rub)}</dd></div>
       </dl>}/>}
     {seasonal === "autumn" && <div className="carrier-replan-links">
       <a className="small-button" href={`?scenario=${scenarioId.includes("-shift-") ? "october-indigirka-v1" : "october-indigirka-shift-v1"}&section=carrier&as_of=2026-10-03T00%3A00%3A00Z`}>
         {scenarioId.includes("-shift-") ? "К опубликованному окну" : "Сравнить с учебным сдвигом окна"}
       </a>
-      {scenarioId.includes("-shift-") && <span className="carrier-replan-context">В расчёте действует учебный сдвиг окна. Здесь показан исходный выпуск.</span>}
     </div>}
     {snapshot && <LotExecution snapshot={snapshot} selectedLot={lot} onLot={onLot} showManifest={Boolean(seasonal)}/>}
     {!seasonal && snapshot?.risk && !run && <section className="panel carrier-replan-card" aria-label="Сигнал по исходной поставке">
@@ -875,7 +935,7 @@ export function CarrierReplan({
     {seasonalAtCutoff?.error && !link && <p className="inline-error" role="alert">{seasonalAtCutoff.error} <button type="button" className="small-button" onClick={() => {
       setSeasonalPreview(undefined); setPreviewRetry(value => value + 1);
     }}>Повторить расчёт</button></p>}
-    {preview && plan && <Comparison result={{ preview }} plan={plan} lot={lot} onLot={onLot}
+    {preview && plan && <Comparison scenarioId={scenarioId} result={{ preview }} plan={plan} lot={lot} onLot={onLot}
       onStrategy={preview === run?.preview ? setWorkStrategy : setExampleStrategy}
       canChoose={!busy && (preview !== run?.preview || !decision)} points={snapshot?.points} seasonal={seasonal} saved={Boolean(decision && seasonal)}/>}
     {!isYana && !seasonal && !preview && !link && <Contingency value={snapshot?.contingency}/>}

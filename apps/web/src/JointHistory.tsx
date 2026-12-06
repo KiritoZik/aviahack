@@ -1,3 +1,4 @@
+import { compareCosts, PlanEffect } from "./PlanEffect";
 import { useEffect, useId, useState } from "react";
 import { CarrierRequestError, carrierPlanLabels, carrierRequest, getStoredReplay, readCarrierToken, saveCarrierToken } from "./carrier-api";
 import type { CarrierLink, ConfirmedCosts, Plan } from "./carrier-api";
@@ -13,7 +14,7 @@ function PlanTotals({ title, plan, confirmedCost }: { title: string; plan: Plan;
       <div><dt>К сроку</dt><dd>{tonnes(plan.delivered_kg)}</dd></div>
       <div><dt>Остаток к сроку</dt><dd>{tonnes(plan.remaining_kg)}</dd></div>
       <div><dt>Прямые затраты</dt><dd>{rub(plan.direct_cost_rub)}</dd></div>
-      <div><dt>Полные затраты</dt><dd>{rub(plan.total_cost_rub)}</dd></div>
+      <div><dt>Полная модельная стоимость</dt><dd>{rub(plan.total_cost_rub)}</dd></div>
       <div><dt>Подтверждённые расходы</dt><dd>{confirmedCost == null ? "Нет данных" : rub(confirmedCost)}</dd></div>
     </dl>
   </div>;
@@ -58,9 +59,26 @@ export function JointHistory({ link, outcomeRevision }: { link: CarrierLink; out
 
   const reporting = expenseResponse?.decisionId === decisionId && expenseResponse?.revision === outcomeRevision ? expenseResponse : undefined;
   const costs = reporting?.costs;
+  const paid = costs?.documents.length ? costs.confirmed_cost_rub : null;
   const result = stored?.run.preview.after;
   const proposal = stored?.decision?.plan ?? result?.plans.find(plan => plan.strategy === "critical") ?? result?.plans[0];
-  const effect = result?.effects?.find(item => item.strategy === proposal?.strategy);
+  function downloadCosts() {
+    if (!stored?.decision || !result || !proposal || !costs) return;
+    const report = {
+      decision_id: stored.decision.id, scenario_id: stored.decision.scenario_id, snapshot_id: stored.run.snapshot_id, as_of: stored.run.preview.as_of,
+      basis: "Исходный и выбранный планы на одном срезе. Эффект равен снижению полной модельной стоимости.",
+      ...compareCosts(result.baseline, proposal),
+      road_limits: result.trips.flatMap(trip => trip.leg_limits ?? []).filter(leg => leg.limit_kind === "road"),
+      outcome_revision: costs.outcome_revision, documents: costs.documents, confirmed_cost_rub: paid,
+      payment_status: paid == null ? "Нет данных" : "По документам об оплате",
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2) + "\n"], { type: "application/json" }));
+    const anchor = document.createElement("a");
+    anchor.download = "ArcticFlow-costs-" + stored.decision.id.slice(-12) + ".json";
+    anchor.href = url;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   return <section className="history-basis" aria-labelledby={titleId}>
     <h3 className="subheading" id={titleId}>Сохранённое сравнение общего рейса</h3>
     {!token || failure?.status === 401 ? <form className="carrier-replan-links" onSubmit={event => {
@@ -83,7 +101,7 @@ export function JointHistory({ link, outcomeRevision }: { link: CarrierLink; out
       {proposal && <p className="muted">{stored.decision ? "Сохранённый выбор диспетчера" : "Рекомендация"} · {carrierPlanLabels[proposal.strategy]}</p>}
       <div className="history-results">
         <PlanTotals title="Продолжение утверждённых назначений" plan={result.baseline}/>
-        {proposal ? <PlanTotals title={stored.decision ? "Выбранный план" : "Предложенный план"} plan={proposal} confirmedCost={costs?.confirmed_cost_rub}/>
+        {proposal ? <PlanTotals title={stored.decision ? "Выбранный план" : "Предложенный план"} plan={proposal} confirmedCost={paid}/>
           : <p className="muted">Готового варианта перепланирования нет.</p>}
       </div>
       {reporting && !costs && <p role="status" className="muted">Подтверждённые расходы не удалось загрузить.</p>}
@@ -97,7 +115,10 @@ export function JointHistory({ link, outcomeRevision }: { link: CarrierLink; out
           <dd>{rub(doc.amount_rub)}</dd>
         </div>)}</dl>
       </details>}
-      {effect && <p className="muted">Расчётный эффект {rub(effect.modeled_effect_rub)}</p>}
+      {proposal && result.status !== "conditional" && <>
+        <PlanEffect baseline={result.baseline} chosen={proposal}/>
+        {stored.decision && costs && <button type="button" className="small-button" onClick={downloadCosts}>Скачать сравнение затрат</button>}
+      </>}
     </> : <p role="status" className="muted">Загрузка сохранённого расчёта…</p>}
   </section>;
 }

@@ -2546,10 +2546,6 @@
 .voyage-ice .voyage-definitions dd {
   text-align: right;
 }
-.ice-probability-form .voyage-actions {
-  gap: 8px 14px;
-  margin-top: 6px;
-}
 .voyage-navigation-risks {
   display: flex;
   flex-direction: column;
@@ -2609,10 +2605,6 @@
 }
 .dashboard-shell--map .dashboard-history:hover { color: var(--brand-blue); }
 
-.ice-probability-form { margin-top: 8px; }
-.ice-probability-form .voyage-actions { gap: 8px 14px; margin-top: 6px; }
-.ice-probability-form input { width: 86px; min-height: 40px; padding: 8px; border-radius: 8px; background: var(--brand-gray); }
-.ice-probability-form p { margin: 6px 0; }
 .voyage-risks .voyage-section-head h2 { display: flex; gap: 8px; align-items: center; }
 .voyage-risks .voyage-section-head h2 svg { color: var(--risk-alert); }
 .voyage-risks > p, .voyage-saved, .voyage-conditions, .voyage-brief .voyage-preview {

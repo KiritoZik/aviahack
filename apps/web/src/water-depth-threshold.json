@@ -1,0 +1,137 @@
+{
+  "threshold": {
+    "source": "data/synthetic/yana-food-v2.json",
+    "path_id": "yana-main",
+    "path_label": "Учебное основное судно",
+    "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+    "load_kg": 8000,
+    "draft_cm": 165.0,
+    "margin_cm": 10.0,
+    "required_cm": 175.0
+  },
+  "horizons": [
+    {
+      "lead_days": 1,
+      "checked": 43,
+      "target_start": "2026-07-06",
+      "target_end": "2026-09-25",
+      "missing_pair": 4,
+      "missing_adjustment": 8,
+      "actual_below": 7,
+      "adjustment_min_cm": 10.0,
+      "adjustment_max_cm": 15.0,
+      "adjusted": {
+        "false_clearance": {
+          "numerator": 1,
+          "denominator": 35
+        },
+        "false_restriction": {
+          "numerator": 2,
+          "denominator": 8
+        }
+      },
+      "persistence": {
+        "false_clearance": {
+          "numerator": 2,
+          "denominator": 37
+        },
+        "false_restriction": {
+          "numerator": 1,
+          "denominator": 6
+        }
+      },
+      "center": {
+        "false_clearance": {
+          "numerator": 1,
+          "denominator": 36
+        },
+        "false_restriction": {
+          "numerator": 1,
+          "denominator": 7
+        }
+      }
+    },
+    {
+      "lead_days": 3,
+      "checked": 40,
+      "target_start": "2026-08-16",
+      "target_end": "2026-09-27",
+      "missing_pair": 7,
+      "missing_adjustment": 8,
+      "actual_below": 9,
+      "adjustment_min_cm": 20.0,
+      "adjustment_max_cm": 45.0,
+      "adjusted": {
+        "false_clearance": {
+          "numerator": 0,
+          "denominator": 26
+        },
+        "false_restriction": {
+          "numerator": 5,
+          "denominator": 14
+        }
+      },
+      "persistence": {
+        "false_clearance": {
+          "numerator": 4,
+          "denominator": 34
+        },
+        "false_restriction": {
+          "numerator": 1,
+          "denominator": 6
+        }
+      },
+      "center": {
+        "false_clearance": {
+          "numerator": 2,
+          "denominator": 32
+        },
+        "false_restriction": {
+          "numerator": 1,
+          "denominator": 8
+        }
+      }
+    },
+    {
+      "lead_days": 5,
+      "checked": 31,
+      "target_start": "2026-08-27",
+      "target_end": "2026-09-28",
+      "missing_pair": 12,
+      "missing_adjustment": 12,
+      "actual_below": 10,
+      "adjustment_min_cm": 25.0,
+      "adjustment_max_cm": 65.0,
+      "adjusted": {
+        "false_clearance": {
+          "numerator": 1,
+          "denominator": 13
+        },
+        "false_restriction": {
+          "numerator": 9,
+          "denominator": 18
+        }
+      },
+      "persistence": {
+        "false_clearance": {
+          "numerator": 6,
+          "denominator": 26
+        },
+        "false_restriction": {
+          "numerator": 1,
+          "denominator": 5
+        }
+      },
+      "center": {
+        "false_clearance": {
+          "numerator": 6,
+          "denominator": 26
+        },
+        "false_restriction": {
+          "numerator": 1,
+          "denominator": 5
+        }
+      }
+    }
+  ]
+}

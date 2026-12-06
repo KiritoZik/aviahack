@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from fractions import Fraction as F
 import gzip
 from hashlib import sha256
-from io import StringIO
+from io import BytesIO, StringIO
 from itertools import product
 import json
 from pathlib import Path
@@ -35,6 +35,7 @@ from logistics.routing.event_replan import solve_event_replan
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "data/synthetic/catalog.json"
+CONTROL_FIXTURE = ROOT / "data/fixtures/yana-carrier-104.json"
 EVIDENCE = ROOT / "docs/defense/evidence"
 YANA = "yana-food-v2"
 INDIGIRKA = "demo-indigirka-coal-v1"
@@ -42,7 +43,22 @@ OLD_ISSUE = "gefs-2026092118"
 NEW_ISSUE = "gefs-2026092200"
 POLICIES = ("critical", "direct_cost", "total_cost")
 FOOD = "yana-food-lot-v1"
-AUDITED_COMMIT = "db9249e"
+CALCULATION_FILES = (
+    "scripts/verify_defense_plans.py",
+    "apps/api/requirements.lock",
+    "apps/api/arcticflow/__init__.py",
+    "apps/api/arcticflow/db.py",
+    "apps/api/arcticflow/api/__init__.py",
+    "apps/api/arcticflow/api/carrier.py",
+    "apps/api/arcticflow/api/decisions.py",
+    "apps/api/arcticflow/api/pilot.py",
+)
+CALCULATION_PACKAGES = (
+    "apps/api/arcticflow/monitoring",
+    "packages/contracts",
+    "packages/forecast",
+    "packages/logistics",
+)
 
 
 def instant(value):
@@ -51,6 +67,17 @@ def instant(value):
 
 def readable(data):
     return (json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode()
+
+
+def source_hashes(paths):
+    return {path.relative_to(ROOT).as_posix(): sha256(path.read_bytes()).hexdigest() for path in sorted(paths)}
+
+
+def calculation_sources():
+    paths = [ROOT / path for path in CALCULATION_FILES]
+    for package in CALCULATION_PACKAGES:
+        paths.extend((ROOT / package).rglob("*.py"))
+    return source_hashes(paths)
 
 
 def differences(before, after, path=""):
@@ -371,21 +398,26 @@ def artifacts():
     control = EventReplanInput.model_validate(inputs["01-control-104"])
     result = solve_event_replan(control)
     certificate, workbook = independent_control(control, result)
-    expected = json.loads((ROOT / "data/fixtures/yana-carrier-104.json").read_bytes())["plan"]
+    expected = json.loads(CONTROL_FIXTURE.read_bytes())["plan"]
     assert result.plans[0].model_dump(mode="json", include=set(expected)) == expected
+
+    # The receipt exercise seeds the full catalogue and resolves published carrier profiles.
     sources = [
-        CATALOG,
-        CATALOG.parent / f"{YANA}.json", CATALOG.parent / f"{YANA}.allocation.json",
-        CATALOG.parent / f"{INDIGIRKA}.json",
-        CATALOG.parent / "carrier" / f"{YANA}.json",
-        CATALOG.parent / "carrier" / f"{INDIGIRKA}.json",
+        *CATALOG.parent.glob("*.json"),
+        *(CATALOG.parent / "carrier").glob("*.json"),
         ROOT / DEFAULT_ARCHIVE,
+        CONTROL_FIXTURE,
     ]
+    code = calculation_sources()
+    compressed = BytesIO()
+    with gzip.GzipFile(filename="", fileobj=compressed, mode="wb", mtime=0) as archive:
+        archive.write(readable(inputs))
     return {
-        "plans-inputs.json.gz": gzip.compress(readable(inputs), mtime=0),
+        "plans-inputs.json.gz": compressed.getvalue(),
         "plans-experiments.json": readable({
-            "audited_commit": AUDITED_COMMIT,
-            "source_sha256": {str(src.relative_to(ROOT)): sha256(src.read_bytes()).hexdigest() for src in sources},
+            "calculation_sha256": sha256(readable(code)).hexdigest(),
+            "calculation_sources_sha256": code,
+            "source_sha256": source_hashes(sources),
             "experiments": outputs,
             "execution_case": journal,
             "certificate": certificate,

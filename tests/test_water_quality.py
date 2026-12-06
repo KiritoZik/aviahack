@@ -1,4 +1,7 @@
+import json
 import os
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -8,6 +11,45 @@ from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[1]
 QUALITY = ROOT / "data/processed/water-quality-v1.json"
+DEPTH_THRESHOLD = ROOT / "apps/web/src/water-depth-threshold.json"
+
+
+class DepthThresholdPublicationTests(unittest.TestCase):
+    def test_replays_the_main_ship_threshold_on_shared_yana_dates(self):
+        with TemporaryDirectory() as temp_dir:
+            output = Path(temp_dir) / DEPTH_THRESHOLD.name
+            result = subprocess.run(
+                [sys.executable, "scripts/check_water_forecasts.py", "--output", temp_dir,
+                 "--no-plots", "--threshold-output", str(output)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(output.read_text())
+            self.assertEqual(output.read_bytes(), DEPTH_THRESHOLD.read_bytes())
+
+        threshold = report["threshold"]
+        self.assertEqual(threshold["source"], "data/synthetic/yana-food-v2.json")
+        self.assertEqual(threshold["path_id"], "yana-main")
+        self.assertEqual((threshold["load_kg"], threshold["draft_cm"], threshold["margin_cm"],
+                          threshold["required_cm"]), (8000, 165, 10, 175))
+
+        for row, expected in zip(report["horizons"], [
+            (1, 43, 4, 8, 7, (1, 35, 2, 8), (2, 37, 1, 6), (1, 36, 1, 7)),
+            (3, 40, 7, 8, 9, (0, 26, 5, 14), (4, 34, 1, 6), (2, 32, 1, 8)),
+            (5, 31, 12, 12, 10, (1, 13, 9, 18), (6, 26, 1, 5), (6, 26, 1, 5)),
+        ], strict=True):
+            with self.subTest(horizon=row["lead_days"]):
+                counts = (row["lead_days"], row["checked"], row["missing_pair"],
+                          row["missing_adjustment"], row["actual_below"])
+                self.assertEqual(counts, expected[:5])
+                for method, (allow_errors, allows, restrict_errors, restrictions) in zip(
+                    ("adjusted", "persistence", "center"), expected[5:], strict=True,
+                ):
+                    metrics = row[method]
+                    self.assertEqual(metrics["false_clearance"],
+                                     {"numerator": allow_errors, "denominator": allows})
+                    self.assertEqual(metrics["false_restriction"],
+                                     {"numerator": restrict_errors, "denominator": restrictions})
 
 
 class WaterQualityApiTests(unittest.TestCase):

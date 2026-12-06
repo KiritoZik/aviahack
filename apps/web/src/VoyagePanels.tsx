@@ -1,6 +1,6 @@
-import { useId, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, Box, Check, ChevronDown, MapPin, Route, ShieldAlert, Ship } from "lucide-react";
-import { LegLimits } from "./CarrierReplan";
+import { LegLimits, PassageStatus } from "./CarrierReplan";
 import { DispatchDepth, dispatchDepthMargin } from "./DispatchDepth";
 import { DispatcherSounding, EvidenceDetails } from "./Forecast";
 import { LotExecution, selectedLotState } from "./LotExecution";
@@ -23,8 +23,6 @@ export interface PanelProps {
   selected?: Voyage;
   recommended?: Voyage;
   preview?: Voyage;
-  manualIce?: string;
-  setManualIce: (probability?: string) => void;
   state: ReturnType<typeof useMapCalculation>;
   go: (target: Destination) => void;
   showSources: () => void;
@@ -46,6 +44,7 @@ export function Summary({ snapshot, lot, onLot, basin, actions, state, go, link,
   const cargo = allocation?.cargo_label ?? snapshot.cargos[current?.cargo ?? snapshot.cargo] ?? "Поставка";
   const isPrimary = current?.lot_id === snapshot.risk?.lot;
   const plan = state.calculation?.status === "conditional" ? undefined : state.calculation?.baseline;
+  const booked = state.saved?.rows.find(row => row.lot === current?.lot_id);
   const due = isPrimary ? snapshot.risk?.expected_kg
     : plan?.rows.find(row => row.lot === current?.lot_id)?.delivered_kg ?? allocation?.baseline_kg;
   const stops = actions.length ? [actions[0].origin, ...actions.map(item => item.destination)] : [];
@@ -58,24 +57,26 @@ export function Summary({ snapshot, lot, onLot, basin, actions, state, go, link,
       <button type="button" className="voyage-primary" onClick={() => go("carrier")}><Route size={17}/>{bookingLabel}</button>
     </header>
     <dl className="voyage-figures voyage-facts">
-      <div className="voyage-figure"><dt><span className="voyage-figure-icon"><Box size={18}/></span>Вес груза</dt><dd>{tonnes(current?.obligation_kg ?? snapshot.totals.season_kg)}</dd></div>
+      <div className="voyage-figure"><dt><span className="voyage-figure-icon"><Box size={18}/></span>{current ? "Масса партии" : "Масса по плану"}</dt><dd>{tonnes(current?.obligation_kg ?? snapshot.totals.season_kg)}</dd></div>
       <div className="voyage-figure"><dt><span className="voyage-figure-icon"><ArrowUpFromLine size={18}/></span>Отправление по плану</dt><dd>{stamp(first?.start ?? null)}</dd></div>
       <div className="voyage-figure"><dt><span className="voyage-figure-icon"><ArrowDownToLine size={18}/></span>Прибытие по плану</dt><dd>{stamp(last?.end ?? null)}</dd></div>
       <div className="voyage-figure"><dt><span className="voyage-figure-icon"><Ship size={18}/></span>Перевозчик</dt><dd>{carriers.join(", ") || "Не указан"}</dd></div>
     </dl>
     <section className="voyage-brief">
-      <header className="voyage-section-head"><h2>Прогноз поставки</h2><p>{(!isPrimary && !state.episode ? schedule?.label : selected?.label) ?? schedule?.label ?? "Календарь поставки"}</p></header>
-      {preview && <p className="voyage-preview">Предпросмотр · {voyageDetail(preview)} · приёмка {stamp(preview.arrival)}</p>}
+      <header className="voyage-section-head"><h2>{current ? "Прогноз по партии" : "Прогноз поставки"}</h2><p>{(!isPrimary && !state.episode ? schedule?.label : selected?.label) ?? schedule?.label ?? "Календарь поставки"}</p></header>
+      {preview && <p className="voyage-preview">Предпросмотр · {preview.plan ? "весь манифест" : "партия"} · {voyageDetail(preview)} · приёмка {stamp(preview.arrival)}</p>}
       {stops.length > 0 && <ol className="voyage-stops">{stops.map((point, i) => point !== stops[i - 1] && <li key={i}>{nodeLabel(point, snapshot.points)}</li>)}</ol>}
       <dl className="voyage-definitions">
-        <Row label="Доставка к сроку по исходному рейсу">{tonnes(due ?? null)}</Row>
+        <Row label={booked ? "По партии к сроку при бронировании" : "Доставка к сроку по исходному рейсу"}>{tonnes(booked?.delivered_kg ?? due ?? null)}</Row>
         <Row label="Срок поставки">{stamp(schedule?.deadline ?? snapshot.risk?.deadline ?? null)}</Row>
-        {(!current || current.cargo === snapshot.cargo) && <Row label="План к дате">{tonnes(snapshot.totals.due_kg)}</Row>}
-        <Row label="Фактически принято">{tonnes(current?.accepted_kg ?? snapshot.totals.accepted_kg)}</Row>
-        <Row label="Осталось">{tonnes(current?.remaining_kg ?? snapshot.totals.remaining_kg)}</Row>
+        {!current && <>
+          <Row label="План к дате">{tonnes(snapshot.totals.due_kg)}</Row>
+          <Row label="Фактически принято">{tonnes(snapshot.totals.accepted_kg)}</Row>
+          <Row label="Осталось">{tonnes(snapshot.totals.remaining_kg)}</Row>
+        </>}
       </dl>
     </section>
-    {state.saved && <p className="voyage-saved">В сохранённом решении · {tonnes(state.saved.delivered_kg)} к сроку · {rub(state.saved.direct_cost_rub)}</p>}
+    {state.saved && <p className="voyage-saved">План всего манифеста при бронировании · {tonnes(state.saved.delivered_kg)} к сроку · {rub(state.saved.direct_cost_rub)}</p>}
     <LotExecution snapshot={snapshot} selectedLot={lot} onLot={onLot} showManifest/>
     <DispatcherSounding items={snapshot.evidence}/>
     {!!snapshot.allocation && <section className="voyage-cargo">
@@ -96,8 +97,6 @@ export function Summary({ snapshot, lot, onLot, basin, actions, state, go, link,
 export function Risks({ snapshot, go, state, showSources, selected, recommended }: PanelProps) {
   const { risk } = snapshot;
   const calc = state.calculation;
-  const limitations = calc?.trips.flatMap(trip => trip.leg_limits ?? []) ?? [];
-  const relevant = limitations.filter(limit => limit.status === "unknown" || limit.max_kg === 0 || limit.limit_kind === "road" || limit.limit_kind === "ice");
   const reasons = risk?.baseline.reasons ?? calc?.baseline.rows.flatMap(row => row.reasons) ?? [];
   const affected = calc?.baseline.rows.filter(row => row.remaining_kg > 0) ?? snapshot.allocation?.rows.filter(row => row.remaining_kg > 0) ?? [];
   const loss = risk ? risk.shortfall_kg : calc?.status === "conditional" ? null : calc?.baseline.remaining_kg;
@@ -115,11 +114,17 @@ export function Risks({ snapshot, go, state, showSources, selected, recommended 
       {comparison && <Row label={"Остаток · " + comparison.label}>{tonnes(comparison.remainingKg)}</Row>}
       <Row label={risk?.timing_basis === "expired_schedule" ? "Срок подготовки прошёл" : "Начать подготовку до"}>{until ? stamp(until) : "Нет доступного старта"}</Row>
     </dl>
-    {risk && <div className="voyage-risk-note"><h3>Ограничение исходного рейса</h3><p>{limit}</p>
+    {risk && <div className="voyage-risk-note"><h3>Ограничение исходного рейса</h3><PassageStatus status={risk.baseline.status}/><p>{limit}</p>
       {risk.missing.map(text => <p key={text}>{text}</p>)}</div>}
     {primary && risk && !!loss && <p>Под риском · {snapshot.cargos[primary.cargo]} · {tonnes(loss)}</p>}
     {affected.length > 0 && <><h3>{calc ? "Затронутые партии" : "Остатки при совместной загрузке"}</h3><ul>{affected.map(row => <li key={row.lot}>{row.cargo_label} · {tonnes(row.remaining_kg)} остатка</li>)}</ul></>}
-    {relevant.length > 0 && <LegLimits limits={relevant}/>}
+    {calc?.trips.map(trip => {
+      const limits = trip.leg_limits?.filter(limit => limit.status === "unknown" || limit.max_kg === 0
+        || limit.limit_kind === "road" || limit.limit_kind === "ice" || limit.limit_kind === "air");
+      return limits?.length ? <div className="voyage-risk-note" key={trip.path_id}>
+        <h3>{trip.label}</h3><PassageStatus status={trip.status}/><LegLimits limits={limits}/>
+      </div> : null;
+    })}
     {!risk && !calc && !state.pending && <p>{snapshot.totals.missing_reason || "Для выбранной поставки нет расчёта риска."}</p>}
     <div className="voyage-actions">
       <button className="voyage-text-button" onClick={showSources}>Источники и время доступности</button>
@@ -168,7 +173,7 @@ export function Routes(props: PanelProps) {
             {item.option && item.cost != null && <p>Выбранный рейс · {tonnes(item.option.kg)} за {rub(item.option.cost_rub)}
               {item.cost > item.option.cost_rub && snapshot.risk && <> · исходный рейс {rub(snapshot.risk.baseline.cost_rub)}</>}</p>}
             {item.actions.map((action,i) => <p key={i}>{nodeLabel(action.origin)} → {nodeLabel(action.destination)} · {stamp(action.start)} — {stamp(action.end)}</p>)}
-            {item.plan && <p>Полная стоимость · {rub(item.plan.total_cost_rub)}.
+            {item.plan && <p>Полная модельная стоимость · {rub(item.plan.total_cost_rub)}.
               {item.plan.shortfall_cost_rub != null && <> Последствия остатка · {rub(item.plan.shortfall_cost_rub)}.</>}</p>}
             <p>Ставки учебного сценария.</p>
             {item.plan && <button className="voyage-text-button" onClick={() => choose(item)}>Сравнить политики и затраты</button>}
@@ -187,34 +192,7 @@ export function Routes(props: PanelProps) {
   </>;
 }
 
-function IceAssumption({ value, save }: { value?: string; save: PanelProps["setManualIce"] }) {
-  const id = useId();
-  const [draft, setDraft] = useState(value ?? "");
-  const [invalid, setInvalid] = useState(false);
-  return <details className="voyage-explanation">
-    <summary>Указать вероятность вручную</summary>
-    <form className="ice-probability-form" onSubmit={event => {
-      event.preventDefault();
-      const input = draft.trim().replace(",", ".");
-      if (!/^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(input)) return setInvalid(true);
-      save(input.replace(".", ","));
-    }}>
-      <label htmlFor={id}>Вероятность от 0 до 1</label>
-      <div className="voyage-actions">
-        <input id={id} inputMode="decimal" maxLength={12} aria-invalid={invalid} value={draft}
-          onChange={event => { setDraft(event.target.value); setInvalid(false); }}/>
-        <button className="voyage-text-button">Применить</button>
-        {value && <button type="button" className="voyage-text-button" onClick={() => {
-          save(undefined); setDraft(""); setInvalid(false);
-        }}>Сбросить</button>}
-      </div>
-      {invalid && <p className="inline-error" role="alert">Введите число от 0 до 1.</p>}
-      <p>Сценарная пометка для этого среза. Допуск и стоимость рассчитываются по документам.</p>
-    </form>
-  </details>;
-}
-
-export function Indicators({ snapshot, selected, state, go, showOnMap, voyages, showSources, manualIce, setManualIce }: PanelProps) {
+export function Indicators({ snapshot, selected, state, go, showOnMap, voyages, showSources }: PanelProps) {
   const episode = state.episode;
   const moves = [...(selected?.plan?.moves ?? []), ...(selected?.plan?.retained_moves ?? [])];
   const limits = moves.flatMap(move => move.leg_limits ?? []);
@@ -235,18 +213,14 @@ export function Indicators({ snapshot, selected, state, go, showOnMap, voyages, 
           <Row label="Назначено к сроку">{tonnes(selected?.deadlineKg ?? null)}</Row>
         </>}
         {episode === "air" && <Row label="Подтверждённый объём">{tonnes(selected?.deadlineKg ?? null)}</Row>}
-        {!episode && <Row label="Вероятность появления льда">
-          {manualIce ? <>{manualIce}<small>Сценарное допущение диспетчера</small></> : "Нет прогноза"}
-        </Row>}
       </dl>
-      {!episode && <IceAssumption value={manualIce} save={setManualIce}/>}
-      {episode === "autumn" && snapshot.scenario_id.includes("-shift-") &&
-        <p className="carrier-replan-context">В расчёте действует учебный сдвиг окна. В источнике приведены опубликованные даты.</p>}
-      {episode && <SeasonalEvidence episode={episode} asOf={snapshot.as_of} {...state.evidenceAccess}/>}
+      {!episode && (ice.length ? ice.map((record, index) => <EvidenceDetails item={record} key={index}/>)
+        : <p className="carrier-replan-context">На этом срезе нет ледового прогноза для участка.</p>)}
+      {episode && <SeasonalEvidence episode={episode} asOf={snapshot.as_of} scenarioId={snapshot.scenario_id} calculation={state.calculation} {...state.evidenceAccess}/>}
       {episode === "autumn" && moves.map(move => <div key={move.path_id}>
         <h3>{move.label}</h3><p>Выход · {stamp(move.actions?.[0]?.start ?? null)}</p>
         <p>Осадка при загрузке · {move.draft_cm == null ? "Нет данных" : number.format(move.draft_cm) + " см"}</p>
-        <LegLimits limits={move.leg_limits ?? []}/>
+        <LegLimits loadKg={move.booked_kg ?? move.kg} limits={move.leg_limits ?? []}/>
       </div>)}
     </section>
     {!episode && <>
@@ -260,15 +234,12 @@ export function Indicators({ snapshot, selected, state, go, showOnMap, voyages, 
       {selected?.plan && moves.map(move => <details className="voyage-explanation" key={move.path_id}>
         <summary>{move.label} · осадка и допуски</summary>
         <p>Осадка при загрузке · {move.draft_cm == null ? "Нет данных" : number.format(move.draft_cm) + " см"}</p>
-        <LegLimits limits={move.leg_limits ?? []}/>
+        <LegLimits loadKg={move.booked_kg ?? move.kg} limits={move.leg_limits ?? []}/>
       </details>)}
-      {ice.length > 0 && <details className="voyage-explanation">
-        <summary>Ледовые выпуски по участкам</summary>
-        {ice.map((record, index) => <EvidenceDetails item={record} key={index}/>)}
-      </details>}
       <button className="voyage-text-button" onClick={() => go("forecast")}>Прогноз, качество и поздние сведения</button>
     </>}
-    <section className="voyage-supply"><h3>Исполнение плана поставки</h3>
+    <section className="voyage-supply"><h3>План по пункту и грузу</h3>
+      <p>{nodeLabel(snapshot.point, snapshot.points)} · {snapshot.cargos[snapshot.cargo] ?? snapshot.cargo} · все партии этого груза</p>
       <dl className="voyage-definitions">
         <Row label="План к выбранной дате">{tonnes(snapshot.totals.due_kg)}</Row>
         <Row label="Принято к выбранной дате">{tonnes(snapshot.totals.accepted_kg)}</Row>

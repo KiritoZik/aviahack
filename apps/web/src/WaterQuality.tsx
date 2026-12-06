@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { SourceLink } from "./Forecast";
-import { number, shortDate } from "./presentation";
+import { number, shortDate, tonnes } from "./presentation";
+import depthThresholdReport from "./water-depth-threshold.json";
 
 interface QualityHorizon {
   lead_days: number;
@@ -68,6 +69,70 @@ function QualityTable({ series }: { series: QualitySeries }) {
   </div>;
 }
 
+function score({ numerator, denominator }: { numerator: number; denominator: number }) {
+  return denominator ? `${numerator} из ${denominator}` : "Недостаточно данных (0 из 0)";
+}
+
+function DepthThresholdPanel({ series, lowerMethod }: { series: QualitySeries; lowerMethod: string }) {
+  const { threshold, horizons } = depthThresholdReport;
+  const summary = horizons.find(row => row.lead_days === 3 && row.checked)
+    ?? horizons.find(row => row.checked);
+  return <section aria-label="Допуск по глубине · Яна, участок № 1399">
+    <h3>Допуск по глубине · Яна, участок № 1399</h3>
+    <p>{threshold.path_label}, загрузка {tonnes(threshold.load_kg)}. Порог {number.format(threshold.required_cm)} см включает
+      осадку {number.format(threshold.draft_cm)} см и запас под килем {number.format(threshold.margin_cm)} см.</p>
+    {summary ? <p>Прогноз на {summary.lead_days} сут. по {summary.checked} парам. Ложный допуск у осторожного прогноза
+      — <strong>{score(summary.adjusted.false_clearance)}</strong>, у инерции — {score(summary.persistence.false_clearance)}.
+      Ложное ограничение — <strong>{score(summary.adjusted.false_restriction)}</strong> и {score(summary.persistence.false_restriction)} соответственно.</p>
+      : <p>Недостаточно данных для сравнения по порогу.</p>}
+    <p>Каждая проверка относится только к точке промера и конкретной местной дате.</p>
+    <details className="detail">
+      <summary>Подробности проверки допуска</summary>
+      <p>Источник порога — учебный рейс <code>{threshold.path_id}</code> в <code>{threshold.source}</code>.
+        Проверяемый участок — {threshold.segment}. Поздние промеры РЕЧ-22 использованы для оценки.</p>
+      <SourceLink source={series.source_ref} label="Бюллетень РЕЧ-22"/>
+      <p>{lowerMethod} Инерция берёт последний известный промер без поправки.
+        Центральный прогноз показан до вычитания поправки. Все методы сопоставлены на одних датах.</p>
+      <p>Ложный допуск — прогноз достиг порога, а промер ниже порога. Знаменатель — все прогнозные допуски.
+        Ложное ограничение — прогноз ниже порога, а промер достиг порога. Знаменатель — все прогнозные ограничения.</p>
+      <div className="table-wrap" role="region" aria-label="Сравнение допуска по глубине на 1, 3 и 5 суток" tabIndex={0}>
+        <table>
+          <thead><tr>
+            <th scope="col">Горизонт, сут.</th>
+            <th scope="col">Цели и покрытие</th>
+            <th scope="col">Метод</th>
+            <th scope="col">Ложный допуск</th>
+            <th scope="col">Ложное ограничение</th>
+          </tr></thead>
+          {horizons.map(row => {
+            const methods = [
+              { label: "Осторожный прогноз", scores: row.adjusted },
+              { label: "Инерция", scores: row.persistence },
+              { label: "Центральный прогноз", scores: row.center },
+            ];
+            return <tbody key={row.lead_days}>{methods.map(({ label, scores }, index) => <tr key={label}>
+              {index === 0 && <>
+                <th scope="rowgroup" rowSpan={methods.length}>{row.lead_days}</th>
+                <td rowSpan={methods.length}>
+                  {dates(row.target_start, row.target_end)}<br/>
+                  {row.checked} пар · {row.actual_below} промеров ниже порога<br/>
+                  <small>Пропуски: {row.missing_pair} без пары, {row.missing_adjustment} без поправки</small><br/>
+                  {row.adjustment_min_cm != null && row.adjustment_max_cm != null && <small>
+                    Вычтено {number.format(row.adjustment_min_cm)}–{number.format(row.adjustment_max_cm)} см
+                  </small>}
+                </td>
+              </>}
+              <th scope="row">{label}</th>
+              <td>{score(scores.false_clearance)}</td>
+              <td>{score(scores.false_restriction)}</td>
+            </tr>)}</tbody>;
+          })}
+        </table>
+      </div>
+    </details>
+  </section>;
+}
+
 function QualityPanel({ preferred }: { preferred: string }) {
   const [report, setReport] = useState<QualityReport>();
   const [failed, setFailed] = useState(false);
@@ -98,6 +163,7 @@ function QualityPanel({ preferred }: { preferred: string }) {
         <option value={item.id} key={item.id}>{item.label}</option>)}</select>
     </label>
     <QualityTable series={series}/>
+    {series.id === "yana-depth" && <DepthThresholdPanel series={series} lowerMethod={report.lower_method}/>}
     <details className="detail">
       <summary>Методика и источник</summary>
       <p><strong>{report.method_version}</strong> · {report.method}</p>

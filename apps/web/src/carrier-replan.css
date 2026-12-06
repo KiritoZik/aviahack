@@ -126,6 +126,15 @@
 .carrier-replan-outcome-stats dt, .carrier-replan-detail dt { color: var(--muted); font-size: 12px; }
 .carrier-replan-outcome-stats dd, .carrier-replan-detail dd { margin-top: 2px; font-size: 14px; font-weight: 645; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
+.plan-effect {
+  display: grid;
+  gap: 5px;
+  margin-block: 10px;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--blue-strong);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
 .carrier-replan-disclosures { margin-top: 12px; }
 .carrier-replan-disclosure > summary {
   position: relative;

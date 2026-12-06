@@ -1,6 +1,6 @@
 import { useId } from "react";
-import type { Snapshot } from "./contracts";
-import { nodeLabel, tonnes } from "./presentation";
+import type { LotState, Snapshot } from "./contracts";
+import { nodeLabel, stamp, tonnes } from "./presentation";
 
 export function selectedLotState(snapshot: Snapshot, lotId?: string) {
   const lots = snapshot.lot_states ?? [];
@@ -8,6 +8,14 @@ export function selectedLotState(snapshot: Snapshot, lotId?: string) {
     ?? lots.find(lot => lot.lot_id === snapshot.risk?.lot)
     ?? lots.find(lot => lot.point === snapshot.point && lot.cargo === snapshot.cargo)
     ?? lots[0];
+}
+
+function Balance({ values }: { values: Pick<LotState, "obligation_kg" | "accepted_kg" | "remaining_kg"> }) {
+  return <dl className="lot-execution-totals" aria-live="polite">
+    <div><dt>Обязательство</dt><dd>{tonnes(values.obligation_kg)}</dd></div>
+    <div><dt>Принято</dt><dd>{tonnes(values.accepted_kg)}</dd></div>
+    <div><dt>Осталось</dt><dd>{tonnes(values.remaining_kg)}</dd></div>
+  </dl>;
 }
 
 export function LotExecution({ snapshot, selectedLot, onLot, showManifest = false }: {
@@ -20,9 +28,15 @@ export function LotExecution({ snapshot, selectedLot, onLot, showManifest = fals
   const lots = snapshot.lot_states ?? [];
   const selected = selectedLotState(snapshot, selectedLot);
   if (!selected) return null;
-  const manifest = showManifest ? lots.filter(lot => lot.point === snapshot.point && lot.cargo === snapshot.cargo) : [];
+  // All three columns must come from the same receipt cutoff and the same set of lots.
+  const manifest = showManifest && lots.length > 1 ? lots.reduce((sum, lot) => ({
+    obligation_kg: sum.obligation_kg + lot.obligation_kg,
+    accepted_kg: sum.accepted_kg + lot.accepted_kg,
+    remaining_kg: sum.remaining_kg + lot.remaining_kg,
+  }), { obligation_kg: 0, accepted_kg: 0, remaining_kg: 0 }) : null;
   const cargoLabels = new Map(snapshot.allocation?.rows.map(row => [row.lot, row.cargo_label]));
-  return <section className="panel lot-execution" aria-labelledby={titleId}>
+  return <>
+  <section className="panel lot-execution" aria-labelledby={titleId}>
     <div className="lot-execution-head">
       <h2 id={titleId}>Исполнение партии</h2>
       {lots.length > 1 && <label className="carrier-replan-field">Партия
@@ -31,17 +45,17 @@ export function LotExecution({ snapshot, selectedLot, onLot, showManifest = fals
         </option>)}</select>
       </label>}
     </div>
-    <dl className="lot-execution-totals" aria-live="polite">
-      <div><dt>Обязательство</dt><dd>{tonnes(selected.obligation_kg)}</dd></div>
-      <div><dt>Принято</dt><dd>{tonnes(selected.accepted_kg)}</dd></div>
-      <div><dt>Осталось</dt><dd>{tonnes(selected.remaining_kg)}</dd></div>
-    </dl>
-    {manifest.length > 1 && <p className="carrier-replan-context">
-      Весь манифест · принято {tonnes(manifest.reduce((sum, lot) => sum + lot.accepted_kg, 0))} · осталось {tonnes(manifest.reduce((sum, lot) => sum + lot.remaining_kg, 0))}
-    </p>}
+    <Balance values={selected}/>
     {Object.keys(selected.locations_kg).length > 0 && <details className="carrier-replan-disclosure">
       <summary>Местоположение груза</summary>
       <ul className="carrier-replan-reasons">{Object.entries(selected.locations_kg).map(([node, kg]) => <li key={node}>{nodeLabel(node, snapshot.points)} · {tonnes(kg)}</li>)}</ul>
     </details>}
-  </section>;
+  </section>
+  {manifest && <section className="panel lot-execution manifest-balance" aria-label="Весь манифест">
+    <div className="lot-execution-head">
+      <h2>Весь манифест</h2><small>Срез на <time dateTime={snapshot.as_of}>{stamp(snapshot.as_of)}</time></small>
+    </div>
+    <Balance values={manifest}/>
+  </section>}
+  </>;
 }

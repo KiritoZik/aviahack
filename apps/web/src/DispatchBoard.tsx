@@ -31,7 +31,6 @@ interface BoardProps {
 export default function DispatchBoard({ snapshot, basin, lot, onLot, link, go, view, change }: BoardProps) {
   const state = useMapCalculation(snapshot, link);
   const { episode, calculation, saved } = state;
-  const [manualIce, setManualIce] = useState<string>();
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const sourceDialog = useRef<HTMLDialogElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
@@ -100,7 +99,7 @@ export default function DispatchBoard({ snapshot, basin, lot, onLot, link, go, v
   const props: PanelProps = {
     snapshot, lot, onLot, actions, state, go, basin, link, selected, voyages,
     showOnMap: item => change({ path: item.id, policy: item.plan?.strategy, panel: active?.id === "metrics" ? "metrics" : undefined }),
-    choose, recommended, manualIce, setManualIce, preview,
+    choose, recommended, preview,
     showSources: () => { setSourcesOpen(true); sourceDialog.current?.showModal(); },
   };
   const river = episode === "autumn" || basin === "Индигирка" ? "Индигирка" : "Яна";

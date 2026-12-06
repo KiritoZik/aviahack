@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
+import type { Calculation } from "./carrier-api";
 import { SourceLink } from "./Forecast";
 import { Icon } from "./icons";
 import { shortDate, stamp, tonnes } from "./presentation";
@@ -44,6 +45,21 @@ const episodes = {
 };
 
 type Episode = keyof typeof episodes;
+export interface SeasonalView { episode: Episode; asOf: string }
+
+export function readSeasonalView(query: URLSearchParams): SeasonalView {
+  const requested = query.get("episode");
+  const episode = requested && Object.hasOwn(episodes, requested) ? requested as Episode : "winter";
+  const date = query.get("seasonal_as_of") ?? query.get("as_of");
+  const cutoffs = episodes[episode].cutoffs;
+  return { episode, asOf: cutoffs.find(item => Date.parse(item.at) === Date.parse(date ?? ""))?.at ?? cutoffs[0].at };
+}
+
+export function setSeasonalQuery(query: URLSearchParams, view: SeasonalView) {
+  // The dispatch snapshot has its own as_of, including when a decision is pinned.
+  query.set("episode", view.episode);
+  query.set("seasonal_as_of", view.asOf);
+}
 
 export function seasonalEpisode(scenario: string): Exclude<Episode, "spring"> | undefined {
   if (scenario.startsWith("winter-yana-v1")) return "winter";
@@ -165,7 +181,29 @@ function IceWindows({ records }: { records: SeasonalRecord[] }) {
   </div>;
 }
 
-export function SeasonalEvidence({ episode, asOf, snapshotId, token, overview }: {
+function AutumnRule({ scenarioId, calculation, notice }: {
+  scenarioId: string; calculation?: Calculation; notice: SeasonalRecord;
+}) {
+  const regular = calculation?.trips.find(trip => trip.path_id === "october-regular");
+  const restriction = regular?.leg_limits?.find(limit => limit.limit_kind === "ice");
+  const shifted = scenarioId.startsWith("october-indigirka-shift-v1");
+  // The v1 experiment moves the published interval two calendar days forward.
+  // The source uses local inclusive dates, while validity.end is exclusive.
+  const localDay = (time: string, offset: number) => new Intl.DateTimeFormat("ru-RU", {
+    timeZone: "Asia/Srednekolymsk", day: "2-digit", month: "2-digit",
+  }).format(Date.parse(time) + offset * 86400000);
+  return <div className="seasonal-rule">
+    <p><strong>Официальное окно МЧС · {recordText(notice)}</strong></p>
+    {shifted && notice.validity.end && <p><strong>Учебный сдвиг +2 суток · {localDay(notice.validity.start, 2)}–{localDay(notice.validity.end, 1)}</strong></p>}
+    <p>Учебное судно без ледового допуска не может пересекать расчётное окно.
+      {regular && (restriction?.status === "unknown" ? " Для проверки позднего рейса недостаточно данных."
+        : restriction?.max_kg === 0 ? " Поздний рейс пересекает окно и исключён."
+        : regular.status === "feasible" && (regular.max_kg ?? 0) > 0 ? " Поздний рейс проходит до начала окна." : "")}</p>
+  </div>;
+}
+
+export function SeasonalEvidence({ episode, asOf, snapshotId, token, overview, scenarioId, calculation }: {
+  scenarioId?: string; calculation?: Calculation;
   episode: Episode; asOf: string; snapshotId?: string; token?: string; overview?: ReactNode;
 }) {
   const titleId = useId();
@@ -203,7 +241,7 @@ export function SeasonalEvidence({ episode, asOf, snapshotId, token, overview }:
   return <section className="panel carrier-replan-card seasonal-evidence" aria-labelledby={titleId}>
     <div className="carrier-replan-card-head">
       <div><h2 id={titleId}>{episode === "winter" ? "Что изменилось на зимнике" : episode === "air" ? "Подтверждение авиационного резерва" : "Ледовые свидетельства"}</h2><p className="carrier-replan-context">Данные к {stamp(asOf)}</p></div>
-      {latest && <span className={`badge ${episode === "winter" ? "green" : "blue"}`}>{measures[latest.measure]}</span>}
+      {latest && <span className={`badge ${latest.state === "closed" ? "red" : latest.state === "ambiguous" || latest.state === "planned" ? "amber" : "blue"}`}>{measures[latest.measure]}</span>}
     </div>
     {snapshotId && !token ? <p>Откройте сохранённую запись с ключом, чтобы увидеть закреплённые свидетельства.</p>
       : !selected ? <p role="status">Загрузка свидетельств…</p>
@@ -214,6 +252,15 @@ export function SeasonalEvidence({ episode, asOf, snapshotId, token, overview }:
       : <>
         <strong className="seasonal-value">{recordText(latest)}{episode === "winter" && latest.state === "open" && <small> полной массы</small>}</strong>
         <p>{latest.segment} · {latest.release_id} · доступно с <time dateTime={latest.known_at}>{stamp(latest.known_at)}</time></p>
+        {episode === "spring" && <>
+          <span className="badge amber">Недостаточно данных для прохода по маршруту</span>
+        </>}
+        {episode === "winter" && latest.authority === "binding_order" && latest.state === "open" && <p>
+          Приказ подтверждает только предел полной массы на этом участке с {stamp(latest.validity.start)}
+          {latest.validity.end ? " до " + stamp(latest.validity.end) : " (окончание не указано)"}.
+          Полезную нагрузку рассчитываем по массе и осевым ограничениям учебного автомобиля.
+        </p>}
+        {episode === "autumn" && scenarioId && <AutumnRule scenarioId={scenarioId} calculation={calculation} notice={latest}/>}
         {overview}
         <p>{latest.restriction}</p>
         {ice && <IceWindows records={records}/>}
@@ -238,11 +285,9 @@ function scenarioLink(scenario: string, asOf: string, section = "carrier") {
   return `?${new URLSearchParams({ scenario, section, as_of: asOf })}`;
 }
 
-export function SeasonalCatalog() {
-  const [episode, setEpisode] = useState<Episode>("winter");
-  const [cutoff, setCutoff] = useState(0);
+export function SeasonalCatalog({ view, onChange }: { view: SeasonalView; onChange: (view: SeasonalView) => void }) {
+  const { episode, asOf } = view;
   const active = episodes[episode];
-  const asOf = active.cutoffs[cutoff].at;
   return <section className="carrier-replan" aria-labelledby="seasonal-title">
     <header className="carrier-replan-head">
       <h1 id="seasonal-title" tabIndex={-1}>Сезонные сценарии</h1>
@@ -250,11 +295,11 @@ export function SeasonalCatalog() {
     </header>
     <div className="segmented seasonal-controls" role="group" aria-label="Сценарий">
       {([[ "winter", "Зимник" ], [ "autumn", "Осенний лёд" ], [ "spring", "Весенний ледоход" ], [ "air", "Авиационный резерв" ]] as const).map(([id, label]) =>
-        <button type="button" key={id} aria-pressed={episode === id} onClick={() => { setEpisode(id); setCutoff(0); }}>{label}</button>)}
+        <button type="button" key={id} aria-pressed={episode === id} onClick={() => onChange({ episode: id, asOf: episodes[id].cutoffs[0].at })}>{label}</button>)}
     </div>
     <section className="panel carrier-replan-card seasonal-intro">
       <div><h2>{active.title}</h2><p>{active.subtitle}</p></div>
-      <SeasonalCutoffs episode={episode} asOf={asOf} onCutoff={at => setCutoff(active.cutoffs.findIndex(item => item.at === at))}/>
+      <SeasonalCutoffs episode={episode} asOf={asOf} onCutoff={at => onChange({ episode, asOf: at })}/>
       {episode !== "spring" && <div className="carrier-replan-links">
         <a className="button primary" href={episode === "winter" ? scenarioLink("winter-yana-v1", asOf) : episode === "air" ? scenarioLink("september-yana-air-v1", asOf) : scenarioLink("october-indigirka-v1", "2026-10-03T00:00:00Z")}>Открыть расчёт рейса <Icon name="arrow" size={16}/></a>
         {episode === "autumn" && <a className="small-button" href={scenarioLink("october-indigirka-shift-v1", "2026-10-03T00:00:00Z")}>Расчёт со сдвигом окна</a>}

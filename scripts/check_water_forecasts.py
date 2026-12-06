@@ -7,6 +7,7 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime, timedelta, timezone
+from decimal import Decimal
 from hashlib import sha256
 from itertools import groupby
 from math import sqrt
@@ -17,6 +18,7 @@ from contracts.decision import Bundle, Evidence, ForecastDay, HydroReading, Reac
 from forecast.river import DAILY_DEPTH_FORECAST, DAILY_DEPTH_OBSERVATION, forecast
 from forecast.stations import station_level_forecast
 from forecast.water_quality import HorizonQuality, SeriesQuality, WaterQuality
+from logistics.evaluation.replay import enough_depth
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ROOT / "data/synthetic"
@@ -235,6 +237,68 @@ def quality_horizon(lead_days, rows, metrics):
     )
 
 
+def threshold_errors(rows: list[Pair], field: str, required: Decimal) -> dict:
+    allowed = []
+    restricted = []
+    for row in rows:
+        observed_clearance = enough_depth(row.actual_cm, required)
+        if enough_depth(getattr(row, field), required):
+            allowed.append(observed_clearance)
+        else:
+            restricted.append(observed_clearance)
+    return {
+        "false_clearance": {"numerator": allowed.count(False), "denominator": len(allowed)},
+        "false_restriction": {"numerator": restricted.count(True), "denominator": len(restricted)},
+    }
+
+
+def threshold_horizon(lead: int, pairs: list[Pair], cutoff_count: int, required: Decimal) -> dict:
+    available = [row for row in pairs if row.series == "yana-depth" and row.lead_days == lead]
+    comparable = [row for row in available if row.lower_cm is not None]
+    adjustments = [round(row.model_cm - row.lower_cm, 1) for row in comparable]
+    return {
+        "lead_days": lead,
+        "checked": len(comparable),
+        "target_start": min((row.target.isoformat() for row in comparable), default=None),
+        "target_end": max((row.target.isoformat() for row in comparable), default=None),
+        "missing_pair": cutoff_count - len(available),
+        "missing_adjustment": len(available) - len(comparable),
+        "actual_below": sum(not enough_depth(row.actual_cm, required) for row in comparable),
+        "adjustment_min_cm": min(adjustments, default=None),
+        "adjustment_max_cm": max(adjustments, default=None),
+        "adjusted": threshold_errors(comparable, "lower_cm", required),
+        "persistence": threshold_errors(comparable, "persistence_cm", required),
+        "center": threshold_errors(comparable, "model_cm", required),
+    }
+
+
+def depth_threshold_report(yana: Bundle, pairs: list[Pair], inventory: list[dict]) -> dict:
+    shipment = yana.shipment
+    path = shipment.baseline
+    leg = next(leg for leg in path.legs if leg.segment == yana.hydro[0].segment
+               and leg.mode == "river" and leg.operation == "sail")
+    draft = Decimal(str(leg.draft_m)) * 100
+    margin = Decimal(str(leg.margin_m)) * 100
+    required = draft + margin
+    audited = next(row for row in inventory if row["series"] == "yana-depth")
+    return {
+        "threshold": {
+            "source": str(YANA.relative_to(ROOT)),
+            "path_id": path.id,
+            "path_label": path.label,
+            "segment": leg.segment,
+            "load_kg": shipment.mass_kg,
+            "draft_cm": float(draft),
+            "margin_cm": float(margin),
+            "required_cm": float(required),
+        },
+        "horizons": [
+            threshold_horizon(lead, pairs, audited["forecast_cutoffs_checked"], required)
+            for lead in HORIZONS
+        ],
+    }
+
+
 def published_quality(profiles, pairs, report):
     series = []
     for profile in profiles:
@@ -382,6 +446,7 @@ def main():
     parser.add_argument("--output", type=Path, default=DEFAULT_EVIDENCE)
     parser.add_argument("--no-plots", action="store_true", help="write JSON and CSV without matplotlib")
     parser.add_argument("--quality-output", type=Path, help="write the compact operating water-quality report")
+    parser.add_argument("--threshold-output", type=Path, help="write the point-depth threshold comparison")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     yana, profiles = load_series()
@@ -414,6 +479,11 @@ def main():
     if args.quality_output:
         quality = published_quality(profiles, pairs, report)
         args.quality_output.write_text(quality.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    if args.threshold_output:
+        threshold_report = depth_threshold_report(yana, pairs, inventory)
+        args.threshold_output.write_text(
+            json.dumps(threshold_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+        )
     print(f"{len(profiles)} рядов · {len(pairs)} пар прогноза и факта · {sum(row['forecast_cutoffs_checked'] for row in inventory)} проверенных срезов")
 
 

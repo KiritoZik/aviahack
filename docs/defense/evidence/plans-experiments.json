@@ -1,5 +1,68 @@
 {
-  "audited_commit": "db9249e",
+  "calculation_sha256": "e13632d1bc9186d73cccfbbec113f45bafd6863955db987abe746ef26e2a0fde",
+  "calculation_sources_sha256": {
+    "apps/api/arcticflow/__init__.py": "24bd8e256e0c3adad941a4bfbbb0bf1813b5b2ba9bc0f36d82534a2811441525",
+    "apps/api/arcticflow/api/__init__.py": "a9a3c298ac7e04d2a99c36074aac55684553104bdc1fc1ae2186b9214b5e20c5",
+    "apps/api/arcticflow/api/carrier.py": "a65731044e65dcaccda52fc6b6b05238b3f5b4a3e39c571b2565f2c313afb9c8",
+    "apps/api/arcticflow/api/decisions.py": "d7a6bb490517b46984a876f7b37d108baa919347146e5a8f9288188595d9cbca",
+    "apps/api/arcticflow/api/pilot.py": "962adb1dc2d27f72bd7b34c04c240e75c2c18913c26a8f893b0b3d4e1e09bc74",
+    "apps/api/arcticflow/db.py": "8fe24e5fc5b8e48520859fd23cd2dad8db2c85008dd4d4b03c0d98048202d29c",
+    "apps/api/arcticflow/monitoring/__init__.py": "b2301f1d25f58ff72cd5c9ef15f1f33cfa692620ad6425553c9a1059b9f05208",
+    "apps/api/arcticflow/monitoring/affected.py": "5830e6ef52f818b2ef332ee0db4a355808082ef221e16d6920ef064c841d7c94",
+    "apps/api/arcticflow/monitoring/carrier_ledger.py": "8c4c77534ed66498214da7ddef3626592d947659e8b96164afaafc1d8d49f177",
+    "apps/api/arcticflow/monitoring/carrier_replay.py": "a106dcde2a5f489f743e9b593ce085e76b1bf51ee1cad303bd8c1df67857c7c4",
+    "apps/api/arcticflow/monitoring/catalog.py": "89731e7e5990d567d9f4e73ab144868037331683de1be5e82499cafd4a278de3",
+    "apps/api/arcticflow/monitoring/commitments.py": "74188b9080a3eceb5ce5aa9dd830f015e102a211f779832f456fb522040d12ca",
+    "apps/api/arcticflow/monitoring/diagnostics.py": "d7544ef1e5bcd6fe49583bce0a4726771edb21e05a1fd727b8d6b843c8b6e4d3",
+    "apps/api/arcticflow/monitoring/execution_order.py": "cd89be22183a53438f27df68ecc1ee46fa144720651edce896c2ce137eb1796b",
+    "apps/api/arcticflow/monitoring/facts.py": "9b7ba2b0e871fa264f802b7057439d7cd753ec7df0d7cbe474364036c03c913c",
+    "apps/api/arcticflow/monitoring/pilot_credentials.py": "724047a15bef0754141d117814c9ccf0f282f915423cc4d10efaddb144b1cc5b",
+    "apps/api/arcticflow/monitoring/pilot_log.py": "6270a6d042a9a3d730789be69bf56f8a3dee12523eec3fb71af27cfa88f315ca",
+    "apps/api/arcticflow/monitoring/planning_worker.py": "9766a1eef1d9f6c1fef539c0d63f52d3fabf78fcb0b6bbcdc3240e7fe9787277",
+    "apps/api/arcticflow/monitoring/publication.py": "1f2861987741bb7817d9e3f0133f5f59e2b1096cc62285682662540354b5c025",
+    "apps/api/arcticflow/monitoring/release_view.py": "46ac2a1422afc8ef30f39fd97e6c8dacf672a220238ea500a45e688098903857",
+    "apps/api/arcticflow/monitoring/reproduce.py": "d22b14e7af842ac531b77bf8b2687e53185b3c64d023050fb3c38c50d627fa0b",
+    "apps/api/arcticflow/monitoring/resource_events.py": "608702cb2761ad2a880b3f330bace1ac9315674296b088b04c53f578b5c8748d",
+    "apps/api/arcticflow/monitoring/scheduling.py": "0ff3b3b4e2bcf8e158a39380371dfcb2f9f42d531e3342d0d8fb35ec818ad478",
+    "apps/api/arcticflow/monitoring/seasonal.py": "c4567fc284aec02adc4b47129eaa3260dcb430bad19e4fcc12191f4d42394009",
+    "apps/api/arcticflow/monitoring/seed.py": "c441ce4d7f59dd6af7494f7d87898f71d3a1ffee948d8191ec103bd3582f4550",
+    "apps/api/arcticflow/monitoring/snapshot.py": "b52085ec27bc82f618e8241a04fa6416ae8a4de7a9db172c22b0356bd135f740",
+    "apps/api/arcticflow/monitoring/soundings.py": "6a1a08f0e85353bf2600b26ef7a3dda9486a146d3136ec65aaccf3afcd0df42c",
+    "apps/api/requirements.lock": "a0da9fed48227282e27b160a652fb948249245f1dc0edf16b2a6c51f8479daf3",
+    "packages/contracts/__init__.py": "8d1d009240ae6f854a6708d761f64b92fd35149291dbed3b39126bad6c5ae643",
+    "packages/contracts/contingency.py": "8d5993ddb351597a025080fa4f233fafb010d77f0c57d39605420ebe966a6611",
+    "packages/contracts/decision.py": "9f333982e07524dfe507d90995c50f3c7af7a58ff7512794d4e13d8d2c750272",
+    "packages/contracts/event_replan.py": "2ddd23a34498cc633160c13da76e5b15933efe33e8d688c11c0bc509a6cd75ce",
+    "packages/contracts/pilot.py": "e2eead18534feca0252ee32c92b4900dfab83d9cbf140e9ce9a042214c2315f2",
+    "packages/contracts/scenario.py": "e3671e490678d31c1b8ba22fe8ba643456d98a3fee3788898132f38ffee181e3",
+    "packages/contracts/seasonal.py": "da4893fb7696f8841784b80a2fd0168af5987c619f322671b5acaf7f7fca04e7",
+    "packages/forecast/__init__.py": "180bd3f2f4d04d8cd2edac0ed7445f3d4c31e2971509883d738223f6c69ad18b",
+    "packages/forecast/evidence.py": "5444147f74630ad8a4837d1368d4b884794769f63b4873255c256ed62abc6abf",
+    "packages/forecast/hydrometeo.py": "7d577ad20be5148d6a9edbcd865b302ee0d9f8f49787cf0a72090dec9cda46df",
+    "packages/forecast/ice.py": "0b27e0a85ba4f5d0e72af1d0dfabc6b97506f488f3a5c5067c96f3a944a42ece",
+    "packages/forecast/operating.py": "7a701d5e044d2c1c53db1dcaa81f1c6f74e97c3c302b382ab0ebb1d84edca8c8",
+    "packages/forecast/river.py": "ebcb216fd049202f283b096e36e2fba2ad858c480f029aa0002ebb02e0080cee",
+    "packages/forecast/stations.py": "99a0e03685c16a2744caaec5684b028380e8965a6a348e7176c60389a561011b",
+    "packages/forecast/water_quality.py": "50367088b603c3d9e0980a22e105f0eefbf373b789dd7523f8f88e8de5492f76",
+    "packages/forecast/waterway.py": "4aeeadc6e324846c0bfcec15219f862c9d7dec03c8f55b79b0c7929ad675abb0",
+    "packages/logistics/__init__.py": "2509a3a6053b97d634203e3232586f63897f413ee0e8176bd7e36662c07bc9d0",
+    "packages/logistics/evaluation/__init__.py": "88550c1038d28b9872dd47d52e47df31739684fffd0c0c0edadd3e54a8d6b1d2",
+    "packages/logistics/evaluation/economics.py": "36372bbcc8e1bb7afbe7ba0b7618e318704d4c3f5ff8bbb95f6512a7d9d9201e",
+    "packages/logistics/evaluation/replay.py": "21d6766ab6ec184d433a144d069c4fdb297f011e173c82095c2a12dc351ca257",
+    "packages/logistics/risks/__init__.py": "a671b5c5d9d79c8a2e09e1a3693a2e6abf660f67beea0d26cae713ea362a7acd",
+    "packages/logistics/risks/contingency.py": "4cf3dbd3e12ed60ff98cba036e85a35491baf4caa0b8c32f3ceccb0d69cd2b34",
+    "packages/logistics/risks/decision.py": "cd4a163058a0e6985b2f16d474f75cd6c10d8c5c95796ad433bf45677eb3dd9a",
+    "packages/logistics/routing/__init__.py": "9a23e544349490aaaab8b7cc97fa6a689607ea817153abef83e56e688688b1c2",
+    "packages/logistics/routing/allocation.py": "733f4db95e271f47da10f91c2e7a182a0b915aa01d272dd09bdcd9aaa22ba423",
+    "packages/logistics/routing/combined.py": "ab297119f5deb395b35d44d4467582e5d96f2d2a96316a521611a784fab14437",
+    "packages/logistics/routing/event_constraints.py": "2fe49f84e505b03c465499b04320bb2bbb634cfbb788c2d2054a6b7f436d595a",
+    "packages/logistics/routing/event_replan.py": "32879a6fb3eaf845d2ac7578815028da01f3342748db8fd517bf94c8143d1082",
+    "packages/logistics/routing/event_replan_fixture.py": "c4994634e7af25a43bae674b6cebcd3255977661b8b12861d24c381cc821638a",
+    "packages/logistics/routing/event_replan_v1.py": "8e36849315c508b4ac523351b408c0b6776daf81a59560dd7b7a24aade160219",
+    "packages/logistics/routing/paths.py": "c23fb0fb9b3b549959e2b2693bd29e52a002530d650f60258c3139d9026bd5e1",
+    "packages/logistics/routing/seasonal_limits.py": "b44808a998d4aeef016527780370ec92d58e5d4b1fde0d83cda17a88f32e61a0",
+    "scripts/verify_defense_plans.py": "4a0b6649a0f9bdab09762ab5e29c69cec7a15ee5e346b8a8ebb7384d0aa95b2e"
+  },
   "certificate": {
     "certified": {
       "own": {
@@ -168,7 +231,7 @@
   "execution_case": {
     "act": {
       "accepted_kg": 2000,
-      "decision_id": "decision-32bc12af4d26116b728fa59e61fc402c7d39b83c49b0c49dd2a45f0559432f82",
+      "decision_id": "decision-66df937b37740677769470154f7b7bff10927bd177abdf564586c96cc7f402fc",
       "kind": "final",
       "known_at": "2026-09-24T06:10:00Z",
       "lot_id": "yana-food-lot-v1",
@@ -182,17 +245,17 @@
     "after": {
       "accepted_kg": 2000,
       "remaining_kg": 6000,
-      "snapshot_id": "snapshot-1acc4211c3c8b857ca60ba129ae460976a99d2877443e414369d84b7534a631c"
+      "snapshot_id": "snapshot-839814039087e59b599b0605434ba7c6b6c1fcdd3d68ec6539fc6369714d5bd1"
     },
     "as_of": "2026-09-24T06:10:00Z",
     "before": {
       "accepted_kg": 0,
       "remaining_kg": 8000,
-      "snapshot_id": "snapshot-d84eb8621b755d3a7a66fb2cc4acc1af998f04efe42eabdb71d1c988e8cf70ce"
+      "snapshot_id": "snapshot-d30817ba86fd019b81bc4d0d94121232ec73ffb36f66379cbb8c0ae18b41df6a"
     },
-    "decision_id": "decision-32bc12af4d26116b728fa59e61fc402c7d39b83c49b0c49dd2a45f0559432f82",
-    "initial_snapshot_id": "snapshot-621e93f113337a792cfa9e5688720f6a906420a52133894bc5d323d9202b1696",
-    "planning_run_id": "run-d35638041c3db2993a7139fb11aea114c022a2640f223bdae9ae0961d919dc8c",
+    "decision_id": "decision-66df937b37740677769470154f7b7bff10927bd177abdf564586c96cc7f402fc",
+    "initial_snapshot_id": "snapshot-468316d27a2916cbc2e920d6f0b75d85aec1a306de5e17e534e5ae829589c9d8",
+    "planning_run_id": "run-2229a1406abc51d3c1630c1efa7252c22e7dffb6ce7e5c01da6c343aabbde6c3",
     "recorded_cost": {
       "direct_cost_rub": 169000,
       "shortfall_cost_rub": 420000,
@@ -204,7 +267,7 @@
     "01-control-104": {
       "changed_input_paths": [],
       "comparison": null,
-      "input_sha256": "405ffccc840561cc505365408189797f67477ab2c9699bd1acdcc47599757e9e",
+      "input_sha256": "275d3d96b9750d8014a3ebe92709f29122339cc6bea37e9d112a3a97cd589665",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -1072,7 +1135,7 @@
             "total_cost_rub": 589000
           }
         ],
-        "revision": "6ba08a4a75992120671f9e3e4bbc5a77ab758443fdf60f16f66a016621071992",
+        "revision": "860d84a14303f57bfa932712b9d1f2fb03bcf7c3c8a1e94c1b6429ca93d2322a",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
@@ -1896,7 +1959,7 @@
         "/events/1/depth_cm"
       ],
       "comparison": "01-control-104",
-      "input_sha256": "f2150ce6df8ac10873ab4ce0c4e6038966cd43cddbad897e841f2297b3686c4a",
+      "input_sha256": "816a32be3755811f11438431af6f329b472b09d16a645bf10b63f950a138cc6b",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -2496,7 +2559,7 @@
             "total_cost_rub": 2555000
           }
         ],
-        "revision": "51ed21fe6117c3ac122ccda5ba810ce1e27e9ea14b9ee202660d592f15d099f4",
+        "revision": "0264b386b86657672fd116d9be3c81502c60a344ab0387bc04ebde334871a781",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
@@ -3120,7 +3183,7 @@
     "03a-weather-previous-issue": {
       "changed_input_paths": [],
       "comparison": null,
-      "input_sha256": "095ab979532d7eae5eb7f5009214efec489a8b3fa57e621981ede2e704a82abe",
+      "input_sha256": "93a0766fcb07933dec5f56d58921340604b31959595653b440e21d620e46cdf7",
       "result": {
         "as_of": "2026-09-22T05:00:00Z",
         "baseline": {
@@ -3732,7 +3795,7 @@
             "total_cost_rub": 1688000
           }
         ],
-        "revision": "d142bd9fe319409bc2639232e04932157325717d306dce6e1be6f6f48c440230",
+        "revision": "b4e9ef0ecc37fc1700dc7e9f86c23411725b81ecac7ea8fb1c5e73da213ecb5a",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
@@ -4486,7 +4549,7 @@
         "/scenarios/2/conditions/17/air_temp_max_c"
       ],
       "comparison": "03a-weather-previous-issue",
-      "input_sha256": "a751b62c715fba2745bd1654ea00945eca31f6a0609ffb59327b7c45727c78cc",
+      "input_sha256": "87b784148e6e1ef00a72489e79a5bcb1dee10a6c4b820300527cd5d2236365b7",
       "result": {
         "as_of": "2026-09-22T05:00:00Z",
         "baseline": {
@@ -4582,7 +4645,7 @@
           "2": 0
         },
         "plans": [],
-        "revision": "e083acf40f54cff261a34498f2e943daf733e07dbeb818d318005ea0ca126af5",
+        "revision": "44bd113d8011dc6aaebbbf0cb346aaab7ad26693eb9037289bfe3669d80d5639",
         "same_volume_plans": [],
         "search": {
           "candidate_paths": [
@@ -4714,7 +4777,7 @@
     "04a-sounding-135": {
       "changed_input_paths": [],
       "comparison": null,
-      "input_sha256": "742a42c9a3145a1f216b1bf0a87341790c62146cf860748850a04f8652a77abc",
+      "input_sha256": "beeff508e495209769fce7541ed0b3505bcb0107cd813b4df34afffb78d1a860",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -5349,7 +5412,7 @@
             "total_cost_rub": 501000
           }
         ],
-        "revision": "69476c6eb85445917228b693fc410f06730d1c7daa390dca072e1dad3b6d4a1d",
+        "revision": "c796dd1021082b0a0d61081aecb6a1ed64c22dcf647b8338fd2ba2e41b148422",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-23T12:00:00Z",
@@ -5934,7 +5997,7 @@
         "/events/1/depth_cm"
       ],
       "comparison": "04a-sounding-135",
-      "input_sha256": "405ffccc840561cc505365408189797f67477ab2c9699bd1acdcc47599757e9e",
+      "input_sha256": "275d3d96b9750d8014a3ebe92709f29122339cc6bea37e9d112a3a97cd589665",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -6802,7 +6865,7 @@
             "total_cost_rub": 589000
           }
         ],
-        "revision": "6ba08a4a75992120671f9e3e4bbc5a77ab758443fdf60f16f66a016621071992",
+        "revision": "860d84a14303f57bfa932712b9d1f2fb03bcf7c3c8a1e94c1b6429ca93d2322a",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
@@ -7626,7 +7689,7 @@
         "/fleet/1/bookings"
       ],
       "comparison": "01-control-104",
-      "input_sha256": "1673aa55d17b6b051d749666b40312171c3629da7be136e484226e05d312b8e5",
+      "input_sha256": "7af14a31b6d2882265c2e38c9b9fbfd81c7fed3ac8e28b1757101e25fa0edea2",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -8238,7 +8301,7 @@
             "total_cost_rub": 1688000
           }
         ],
-        "revision": "7c26a75dc2ca3e352b5a5b470eeeced9435ed3c77be8a2d31b1feae63c490f48",
+        "revision": "e6ea2efd4a85e20381c0945e94d0afca57bd54b302b23bbbd56815dd286f745c",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
@@ -8874,7 +8937,7 @@
         "/indivisible_lots"
       ],
       "comparison": "01-control-104",
-      "input_sha256": "629593d3c5f9c02b2b5cf7fad98a7918c1aeb223b8d046a8c94076300b3f1124",
+      "input_sha256": "d7adbcdd81445aefcb820b3fe56a382b5c2e82ba25a5b02a175dee94091bde8e",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -9487,7 +9550,7 @@
             "total_cost_rub": 2561000
           }
         ],
-        "revision": "224f6f8d30f65b8c9f1bd90920dd035c6ed81a32dc70ac3c5594a9e2f12381c6",
+        "revision": "decaefdc37885df198a621c2c2253abaeb2ee4e9120c9eb011144c8e2000baf9",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-23T12:00:00Z",
@@ -10055,7 +10118,7 @@
         "/events"
       ],
       "comparison": "01-control-104",
-      "input_sha256": "81c2e2080602d4120c7e18bd298c9651f31357afde5a8c82f374d77c5fb4f1e9",
+      "input_sha256": "72a2cdc27e2c50d242d33d799ced29b5396113626888836bf202d01bc9a05160",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -10151,7 +10214,7 @@
         "effects": [],
         "hard_floor_kg": null,
         "plans": [],
-        "revision": "1ee6f51cfe6b36309129313d117ab4091809df4abcc172b549ddff580b20bc9f",
+        "revision": "9278ccc820ff8ccaa67d63705e829bebc46a890fe51d3f71938fd0f5b7b42356",
         "same_volume_plans": [],
         "search": {
           "candidate_paths": [
@@ -10174,14 +10237,14 @@
               {
                 "depth_cm": null,
                 "end": "2026-09-23T12:00:00Z",
-                "known_at": "2026-09-22T00:00:00Z",
+                "known_at": "2026-09-22T03:30:00Z",
                 "limit_kind": "depth",
                 "margin_cm": 10.0,
-                "max_kg": null,
-                "reason": "Нет промера, покрывающего весь интервал перехода",
+                "max_kg": 10000,
+                "reason": "Нет обязательного промера на этот период перехода. Прогноз 135.2 см ограничивает допустимую массу величиной 10000 кг",
                 "required_depth_cm": 92.0,
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                "source_ref": "Учебная кривая осадки и фиксированная ставка совместного рейса.",
+                "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-21-09-2026",
                 "spare_cm": null,
                 "start": "2026-09-23T00:00:00Z",
                 "status": "unknown"
@@ -10205,7 +10268,7 @@
             "max_kg": null,
             "path_id": "yana-shared-voyage",
             "reasons": [
-              "Нет промера, покрывающего весь интервал перехода",
+              "Нет обязательного промера на этот период перехода. Прогноз 135.2 см ограничивает допустимую массу величиной 10000 кг",
               "Ветер 7.1 м/с при учебном пределе 8.0 м/с",
               "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · нет глубины или осадки"
             ],
@@ -10223,14 +10286,14 @@
               {
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
-                "known_at": "2026-09-22T00:00:00Z",
+                "known_at": "2026-09-22T03:30:00Z",
                 "limit_kind": "depth",
                 "margin_cm": 10.0,
-                "max_kg": null,
-                "reason": "Нет промера, покрывающего весь интервал перехода",
+                "max_kg": 5000,
+                "reason": "Нет обязательного промера на этот период перехода. Прогноз 112.8 см ограничивает допустимую массу величиной 5000 кг",
                 "required_depth_cm": 90.0,
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                "source_ref": "Учебная кривая осадки и фиксированная ставка малого резерва.",
+                "source_ref": "https://www.albvvp.ru/activity/sudovoditelyam/detail.php?section=north-bulletin&code=rech-22-sever-21-09-2026",
                 "spare_cm": null,
                 "start": "2026-09-23T16:00:00Z",
                 "status": "unknown"
@@ -10269,7 +10332,7 @@
             "max_kg": null,
             "path_id": "yana-reserve",
             "reasons": [
-              "Нет промера, покрывающего весь интервал перехода",
+              "Нет обязательного промера на этот период перехода. Прогноз 112.8 см ограничивает допустимую массу величиной 5000 кг",
               "Ветер 7.1 м/с при учебном пределе 8.0 м/с",
               "Яна · Усть-Куйга — Северный (№ 1399, 126 км) · нет глубины или осадки",
               "yana-training-reserve · трюм 8 м³ вмещает 4000 кг",
@@ -10286,7 +10349,7 @@
         "/manifest/demands/0/shipment/priority"
       ],
       "comparison": "01-control-104",
-      "input_sha256": "ce4c8e9a9afc89cfbc2f30ff0fd395b8a05fb1ead7bda9043260620dea66ca25",
+      "input_sha256": "8ca0940bba19ca6a3c503c50ca9c39b31793b3a2f29be30b195ce4b7e81cb67b",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -11065,7 +11128,7 @@
             "total_cost_rub": 309000
           }
         ],
-        "revision": "36703a102aaaed7055d1b9fca9dc217424dbad8640e378474a79f52b9377c085",
+        "revision": "14f3e0a63d61e593cb411e79fdea3c67038d03095e0f87e4b9f562d8152e0a7c",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
@@ -11884,7 +11947,7 @@
     "09a-before-act": {
       "changed_input_paths": [],
       "comparison": null,
-      "input_sha256": "9f9b5f21aecedae440c1a61bc5660036f3aa005cb35f6d0f8a1fdcda87c5189d",
+      "input_sha256": "4726d0ce163b607c72a186e094c98223d8a96aefba0b3a5457aedaac667e99e5",
       "result": {
         "as_of": "2026-09-24T06:10:00Z",
         "baseline": {
@@ -11922,38 +11985,7 @@
               "kg": 4000,
               "label": "Совместный учебный рейс Северный — Усть-Куйга",
               "latest_start": "2026-09-22T04:00:00Z",
-              "leg_limits": [
-                {
-                  "depth_cm": 104.0,
-                  "end": "2026-09-23T12:00:00Z",
-                  "known_at": "2026-09-22T03:30:00Z",
-                  "limit_kind": "depth",
-                  "margin_cm": 10.0,
-                  "max_kg": 4285,
-                  "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
-                  "required_depth_cm": 103.2,
-                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                  "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
-                  "spare_cm": 0.8,
-                  "start": "2026-09-23T00:00:00Z",
-                  "status": "observed"
-                },
-                {
-                  "depth_cm": null,
-                  "end": "2026-09-23T12:00:00Z",
-                  "known_at": "2026-09-21T22:02:25Z",
-                  "limit_kind": "wind",
-                  "margin_cm": null,
-                  "max_kg": null,
-                  "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с",
-                  "required_depth_cm": null,
-                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                  "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
-                  "spare_cm": null,
-                  "start": "2026-09-23T00:00:00Z",
-                  "status": "scenario"
-                }
-              ],
+              "leg_limits": [],
               "path_id": "yana-shared-voyage",
               "reservations": [
                 {
@@ -11991,53 +12023,7 @@
               "kg": 4000,
               "label": "Учебное резервное судно · малый трюм",
               "latest_start": "2026-09-23T08:00:00Z",
-              "leg_limits": [
-                {
-                  "depth_cm": 104.0,
-                  "end": "2026-09-24T06:00:00Z",
-                  "known_at": "2026-09-22T03:30:00Z",
-                  "limit_kind": "depth",
-                  "margin_cm": 10.0,
-                  "max_kg": 4666,
-                  "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4500 кг",
-                  "required_depth_cm": 102.0,
-                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                  "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
-                  "spare_cm": 2.0,
-                  "start": "2026-09-23T16:00:00Z",
-                  "status": "observed"
-                },
-                {
-                  "depth_cm": null,
-                  "end": "2026-09-24T06:00:00Z",
-                  "known_at": "2026-09-21T22:02:25Z",
-                  "limit_kind": "wind",
-                  "margin_cm": null,
-                  "max_kg": null,
-                  "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с",
-                  "required_depth_cm": null,
-                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                  "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
-                  "spare_cm": null,
-                  "start": "2026-09-23T16:00:00Z",
-                  "status": "scenario"
-                },
-                {
-                  "depth_cm": null,
-                  "end": "2026-09-24T06:00:00Z",
-                  "known_at": "2026-09-21T22:12:51Z",
-                  "limit_kind": "wind",
-                  "margin_cm": null,
-                  "max_kg": null,
-                  "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с",
-                  "required_depth_cm": null,
-                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                  "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
-                  "spare_cm": null,
-                  "start": "2026-09-23T16:00:00Z",
-                  "status": "scenario"
-                }
-              ],
+              "leg_limits": [],
               "path_id": "yana-reserve",
               "reservations": [
                 {
@@ -12139,7 +12125,7 @@
           "2": 0
         },
         "plans": [],
-        "revision": "46062ad3b40c44ead1386c22d29201bebb3b0c8af9a073794295081daaa6b5bf",
+        "revision": "b22d86ce7624bd1f04cfcf0c6205955ea692a7357770f45ff4405e6b0f741dcf",
         "same_volume_plans": [],
         "search": {
           "candidate_paths": [
@@ -12261,7 +12247,7 @@
         "/locked_moves/0"
       ],
       "comparison": "09a-before-act",
-      "input_sha256": "5c594a834ea44c6c98bf4da4f80c371e145a7f54b765b956534eedae57df6998",
+      "input_sha256": "3418d97349cb517f785211cac2a342821636ab73c2408b76695804a8f579b661",
       "result": {
         "as_of": "2026-09-24T06:10:00Z",
         "baseline": {
@@ -12300,38 +12286,7 @@
               "kg": 2000,
               "label": "Совместный учебный рейс Северный — Усть-Куйга",
               "latest_start": "2026-09-22T04:00:00Z",
-              "leg_limits": [
-                {
-                  "depth_cm": 104.0,
-                  "end": "2026-09-23T12:00:00Z",
-                  "known_at": "2026-09-22T03:30:00Z",
-                  "limit_kind": "depth",
-                  "margin_cm": 10.0,
-                  "max_kg": 4285,
-                  "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
-                  "required_depth_cm": 103.2,
-                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                  "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
-                  "spare_cm": 0.8,
-                  "start": "2026-09-23T00:00:00Z",
-                  "status": "observed"
-                },
-                {
-                  "depth_cm": null,
-                  "end": "2026-09-23T12:00:00Z",
-                  "known_at": "2026-09-21T22:02:25Z",
-                  "limit_kind": "wind",
-                  "margin_cm": null,
-                  "max_kg": null,
-                  "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с",
-                  "required_depth_cm": null,
-                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                  "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
-                  "spare_cm": null,
-                  "start": "2026-09-23T00:00:00Z",
-                  "status": "scenario"
-                }
-              ],
+              "leg_limits": [],
               "path_id": "yana-shared-voyage",
               "reservations": [
                 {
@@ -12369,53 +12324,7 @@
               "kg": 4000,
               "label": "Учебное резервное судно · малый трюм",
               "latest_start": "2026-09-23T08:00:00Z",
-              "leg_limits": [
-                {
-                  "depth_cm": 104.0,
-                  "end": "2026-09-24T06:00:00Z",
-                  "known_at": "2026-09-22T03:30:00Z",
-                  "limit_kind": "depth",
-                  "margin_cm": 10.0,
-                  "max_kg": 4666,
-                  "reason": "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4500 кг",
-                  "required_depth_cm": 102.0,
-                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                  "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
-                  "spare_cm": 2.0,
-                  "start": "2026-09-23T16:00:00Z",
-                  "status": "observed"
-                },
-                {
-                  "depth_cm": null,
-                  "end": "2026-09-24T06:00:00Z",
-                  "known_at": "2026-09-21T22:02:25Z",
-                  "limit_kind": "wind",
-                  "margin_cm": null,
-                  "max_kg": null,
-                  "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с",
-                  "required_depth_cm": null,
-                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                  "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
-                  "spare_cm": null,
-                  "start": "2026-09-23T16:00:00Z",
-                  "status": "scenario"
-                },
-                {
-                  "depth_cm": null,
-                  "end": "2026-09-24T06:00:00Z",
-                  "known_at": "2026-09-21T22:12:51Z",
-                  "limit_kind": "wind",
-                  "margin_cm": null,
-                  "max_kg": null,
-                  "reason": "Ветер 7.1 м/с при учебном пределе 8.0 м/с",
-                  "required_depth_cm": null,
-                  "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                  "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
-                  "spare_cm": null,
-                  "start": "2026-09-23T16:00:00Z",
-                  "status": "scenario"
-                }
-              ],
+              "leg_limits": [],
               "path_id": "yana-reserve",
               "reservations": [
                 {
@@ -12517,7 +12426,7 @@
           "2": 0
         },
         "plans": [],
-        "revision": "ce3bb61b64dbb89b2715d9cd70443969a403330a7657161b31ebf19a85966cd8",
+        "revision": "cebbadd4d6ec565006b9c83055c2e5ea4788cfabf771b3e054ef39d57d92ec09",
         "same_volume_plans": [],
         "search": {
           "candidate_paths": [
@@ -12636,7 +12545,7 @@
     "10a-indigirka-early": {
       "changed_input_paths": [],
       "comparison": null,
-      "input_sha256": "6ce74dd0d28d3226d8ff91290badb8fb44b42f02c82e5d21925a7891f92a7589",
+      "input_sha256": "906aab6c1228db5e997ed4d0ef8a29813dd23ef771f5d13006d38000819f0f0c",
       "result": {
         "as_of": "2026-09-22T00:00:00Z",
         "baseline": {
@@ -13459,7 +13368,7 @@
             "total_cost_rub": 300000
           }
         ],
-        "revision": "488f3366fddb598f8e18acee200582c8e97518d29b03141bbdb0a6ae4a1c3a94",
+        "revision": "e44a053507c20db33e5f12f210e4c71cb4c52408d90071cc1f7f8f4c040f2950",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-26T12:00:00Z",
@@ -14429,14 +14338,14 @@
               {
                 "depth_cm": null,
                 "end": "2026-09-26T00:00:00Z",
-                "known_at": "2026-09-21T00:00:00Z",
+                "known_at": null,
                 "limit_kind": "depth",
                 "margin_cm": 20.0,
                 "max_kg": null,
-                "reason": "Нет промера, покрывающего весь интервал перехода",
+                "reason": "Нет промера или разрешённой глубины из паспорта плеча на этот период",
                 "required_depth_cm": 160.0,
                 "segment": "demo-unsurveyed",
-                "source_ref": "Учебная запасная протока из demo-indigirka-coal-v1. Глубина на последнем плече отсутствует.",
+                "source_ref": null,
                 "spare_cm": null,
                 "start": "2026-09-24T18:00:00Z",
                 "status": "unknown"
@@ -14447,7 +14356,7 @@
             "reasons": [
               "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг",
               "Мощность перевалки за окно 48000 кг",
-              "Нет промера, покрывающего весь интервал перехода",
+              "Нет промера или разрешённой глубины из паспорта плеча на этот период",
               "demo-unsurveyed · нет глубины или осадки"
             ],
             "source_ref": "Учебная запасная протока из demo-indigirka-coal-v1. Глубина на последнем плече отсутствует.",
@@ -15114,7 +15023,7 @@
         "/stock_kg_by_node/demo-coal-lot/chokurdakh"
       ],
       "comparison": "10a-indigirka-early",
-      "input_sha256": "f9cdbadf5ece7642b934ceffb8bd45dd03ab0ed933deda2c597d128bd3afe8dd",
+      "input_sha256": "d483762edf883281a89c04815de4de516cb8d051979c2eae618645e563d3416e",
       "result": {
         "as_of": "2026-09-24T00:00:00Z",
         "baseline": {
@@ -15597,7 +15506,7 @@
             "total_cost_rub": 880000
           }
         ],
-        "revision": "3a0424d602860a9684ac58646cbb9326cb68fdb77820aff251b5b1d4ab21d5d5",
+        "revision": "a9cc44f0846523e1805af05bd1f0895793cd78ac5a16672fc0e8c522ce9eb2bd",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-26T12:00:00Z",
@@ -16225,14 +16134,14 @@
               {
                 "depth_cm": null,
                 "end": "2026-09-26T00:00:00Z",
-                "known_at": "2026-09-21T00:00:00Z",
+                "known_at": null,
                 "limit_kind": "depth",
                 "margin_cm": 20.0,
                 "max_kg": null,
-                "reason": "Нет промера, покрывающего весь интервал перехода",
+                "reason": "Нет промера или разрешённой глубины из паспорта плеча на этот период",
                 "required_depth_cm": 160.0,
                 "segment": "demo-unsurveyed",
-                "source_ref": "Учебная запасная протока из demo-indigirka-coal-v1. Глубина на последнем плече отсутствует.",
+                "source_ref": null,
                 "spare_cm": null,
                 "start": "2026-09-24T18:00:00Z",
                 "status": "unknown"
@@ -16243,7 +16152,7 @@
             "reasons": [
               "Глубина 180 см, запас под килем 20 см, предел массы по осадке 45000 кг",
               "Мощность перевалки за окно 48000 кг",
-              "Нет промера, покрывающего весь интервал перехода",
+              "Нет промера или разрешённой глубины из паспорта плеча на этот период",
               "Прошёл срок мобилизации",
               "demo-unsurveyed · нет глубины или осадки"
             ],
@@ -16255,12 +16164,26 @@
     }
   },
   "source_sha256": {
+    "data/fixtures/yana-carrier-104.json": "1712e51a69104b30a3a0c81aa13bf84f8d293335c2f35fd883935faf5c327de2",
     "data/processed/gefs-operating-v1.json": "4b76c5889a8acabdd76aa391d9e805682fe14608ceeb80bac255f1319ff4671d",
-    "data/synthetic/carrier/demo-indigirka-coal-v1.json": "a49fd10ef7b70c6f8914da999a4203df5fc527e48a280587e0afb5af9822190c",
-    "data/synthetic/carrier/yana-food-v2.json": "0809c8506d4c56e9035bd1665e45aaed6bbd7b3f1cf0813a4565ed4f436b9cfb",
-    "data/synthetic/catalog.json": "3b44c0d781f5e6801bf288fe885a615bf554a259bc4d4134cf8699f7f0eba044",
+    "data/synthetic/carrier/demo-indigirka-coal-v1.json": "951639217935d010772745d97b3c5697be0a2534c4c5416b591824db6ae712a0",
+    "data/synthetic/carrier/october-indigirka-v1.json": "eb4eca1f2eca31302cb7e0f48aae87d146cab3d4c62deb7831ffae6e90bcd8ad",
+    "data/synthetic/carrier/september-yana-air-v1.json": "e2b87202b2723eb1d95c432c4ceb87752f068c36f3964c2ca7370bc54e813ba3",
+    "data/synthetic/carrier/winter-yana-v1.json": "715df2943ce2b1cc5ccb88e5c17d306982e9c73979e97e1e9ca60d4c5bf7068a",
+    "data/synthetic/carrier/yana-food-v2.json": "290e23c818be2a8c9ea41f6b94d6f147c0edd4d5ef4b55c37113f73fdcc9d754",
+    "data/synthetic/catalog.json": "fc1085b5436c9e0b8416ff9c6dc347eb5b7851335cfe32634eca3699df24d406",
     "data/synthetic/demo-indigirka-coal-v1.json": "efc315bd4fbb3f3eee93a931f56431e0b9931faa4b4cde96cc197a63741bb05c",
+    "data/synthetic/demo-indigirka-coal-v1.outcomes.json": "52d36fe552e707c43054e4e9883190fe57c618328f2ab7e02c12451c1fdf108a",
+    "data/synthetic/october-indigirka-shift-v1.json": "cb511e2c90989a7e2b4df9c8b79847ff17fb1066a6e9e7c4702242388969f3ad",
+    "data/synthetic/october-indigirka-shift-v1.outcomes.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "data/synthetic/october-indigirka-v1.json": "182458c360e6d7d109a33d3f27b81bacb832b81681d85576a8f6820d81cf8cbb",
+    "data/synthetic/october-indigirka-v1.outcomes.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "data/synthetic/september-yana-air-v1.json": "49b3eef8d719273d4231071df848e30b096429940be55df05f7998e1b7e98785",
+    "data/synthetic/september-yana-air-v1.outcomes.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "data/synthetic/winter-yana-v1.json": "dff0f47ee083624dadffbfec7e1c8a04c715dc8f67b95ba075a7b6e76ccd51f6",
+    "data/synthetic/winter-yana-v1.outcomes.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "data/synthetic/yana-food-v2.allocation.json": "87dbf0c323328665f7b22c6bc36211c6265eb9d044abf56f523c9a8fa8887381",
-    "data/synthetic/yana-food-v2.json": "5ac176f12a5401a1fa1c56bb368ea1faaa3b72fb2bf9b17a29271df5c9d0986a"
+    "data/synthetic/yana-food-v2.json": "5ac176f12a5401a1fa1c56bb368ea1faaa3b72fb2bf9b17a29271df5c9d0986a",
+    "data/synthetic/yana-food-v2.outcomes.json": "cd0cd4067e6e2ce0088592251d22430f799878834941e84623189e405bde6d75"
   }
 }

@@ -1,6 +1,8 @@
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const { chromium } = require("playwright");
+const { capture } = require("./browser_capture.cjs");
+const { readFile } = require("node:fs/promises");
 const example = require("../data/fixtures/yana-carrier-104.json");
 const receipt = example.first_receipt;
 const indSounding = require("../data/fixtures/indigirka-carrier-sounding.json");
@@ -15,6 +17,16 @@ async function finishRequest(response, step) {
   const result = await response;
   assert.ok(result.ok(), step + " HTTP " + result.status() + " " + await result.text());
   return result.json();
+}
+async function costReport(page, joint) {
+  const downloading = page.waitForEvent("download");
+  await joint.getByRole("button", {name:"Скачать сравнение затрат"}).click();
+  const report = JSON.parse(await readFile(await (await downloading).path(), "utf8"));
+  assert.equal(report.direct_change_rub, 68000);
+  assert.equal(report.avoided_shortfall_rub, 1200000);
+  assert.equal(report.modeled_effect_rub, 1132000);
+  assert.deepEqual([report.baseline.delivered_kg, report.chosen.delivered_kg], [4000, 8000]);
+  return report;
 }
 async function auth(page) {
   if (!await page.getByLabel("Ключ локального пилота").count()) return;
@@ -112,6 +124,12 @@ async function closeEnough(page, accepted, remaining) {
     await assignedReserve.getByText(/При загрузке 4 т · осадка 92 см/).waitFor();
     await assignedReserve.getByText(/требуется 102 см · запас к порогу 2 см/).waitFor();
     await result.getByText("Затраты и сравнение политик", {exact:true}).click();
+    const effect = result.getByRole("region", {name:"Эффект перепланирования"});
+    await effect.getByText(/Учебное резервное судно · малый трюм/).waitFor();
+    for (const price of [101000, 169000, 68000, 1620000, 420000, 1200000, 1132000]) {
+      assert.ok((await effect.innerText()).includes(rubles.format(price) + " ₽"), String(price));
+    }
+    await capture(page, "yana-104", effect);
     assert.equal(await result.getByText(/вес 33,3+\s*%/).count(), 3);
     await result.getByRole("heading", {name:"Цена при одинаковом объёме · 8 т"}).waitFor();
     assert.equal(await result.getByText(/вес 100\s*%/).count(), 0);
@@ -186,6 +204,11 @@ async function closeEnough(page, accepted, remaining) {
     await chosen.getByText("Нет данных", {exact:true}).waitFor();
     await page.getByText("Расчёт рейсов одной партии · Продовольствие", {exact:true}).waitFor();
 
+    const withoutInvoice = await costReport(page, joint);
+    assert.equal(withoutInvoice.confirmed_cost_rub, null);
+    assert.deepEqual(withoutInvoice.documents, []);
+    assert.equal(withoutInvoice.snapshot_id, decision.snapshot_id);
+    assert.equal(withoutInvoice.as_of, decision.as_of);
     const snapshotOnly = new URL(page.url());
     snapshotOnly.searchParams.delete("run_id");
     snapshotOnly.searchParams.delete("decision_id");
@@ -222,6 +245,9 @@ async function closeEnough(page, accepted, remaining) {
     await joint.getByText("Документы об оплате", {exact:true}).click();
     await joint.getByText(invoice.document_id, {exact:true}).waitFor();
     await joint.getByText(invoice.source_ref, {exact:true}).waitFor();
+    const paid = await costReport(page, joint);
+    assert.equal(paid.confirmed_cost_rub, invoice.amount_rub);
+    assert.deepEqual(paid.documents, [invoice]);
     await joint.locator(`time[datetime="${invoice.known_at}"]`).waitFor();
     console.log("Яна: 104 см · 169 000 / 589 000 ₽ · 2 т / 6 т на расчёте и обзоре · reload решения с актом");
     const mobile = await browser.newContext({viewport:{width:390,height:844}, isMobile:true, deviceScaleFactor:1, serviceWorkers:"block"});

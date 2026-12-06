@@ -17,6 +17,8 @@
   font-weight: 680;
   letter-spacing: -.035em;
 }
+.seasonal-rule { display: grid; gap: 5px; margin-block: 10px; }
+.seasonal-rule p + p strong { color: var(--amber); }
 .seasonal-value small { font-size: .5em; letter-spacing: normal; font-weight: 550; }
 .seasonal-evidence > p + p { margin-top: 8px; }
 .seasonal-window { display: grid; grid-template-columns: minmax(12rem, auto) minmax(5rem, 1fr); align-items: center; gap: 10px 15px; }

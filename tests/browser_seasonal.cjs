@@ -3,6 +3,7 @@ const { execFileSync } = require("node:child_process");
 const { readFile } = require("node:fs/promises");
 const { chromium } = require("playwright");
 
+const { capture } = require("./browser_capture.cjs");
 const project = process.env.COMPOSE_PROJECT_NAME;
 assert.ok(project && project !== "arcticflow", "Для браузерной приёмки нужен отдельный Compose-проект");
 const compose = (...args) => execFileSync("docker", ["compose", "-p", project, ...args], { encoding: "utf8" }).trim();
@@ -81,6 +82,23 @@ async function verifyLot(page, accepted, remaining) {
   assert.match(await dashboard.locator("dl").innerText(), new RegExp(`Принято\\s+${accepted} т\\s+Осталось\\s+${remaining} т`));
 }
 
+async function verifyWinterOverview(page, lot, asOf) {
+  const summary = page.locator(".map-dashboard-panel");
+  const current = summary.getByRole("region", { name: "Исполнение партии" });
+  const manifest = summary.getByRole("region", { name: "Весь манифест" });
+  await verifyLot(page, lot === "lot-01" ? 2 : 0, lot === "lot-01" ? 2 : 4);
+  assert.equal(await current.getByRole("combobox").inputValue(), lot);
+  assert.deepEqual(await current.locator("dd").allTextContents(), lot === "lot-01"
+    ? ["4 т", "2 т", "2 т"] : ["4 т", "0 т", "4 т"]);
+  assert.deepEqual(await manifest.locator("dd").allTextContents(), ["8 т", "2 т", "6 т"]);
+  assert.equal(await summary.getByText("План к дате", { exact: true }).count(), 0);
+  assert.equal(new URL(page.url()).searchParams.get("as_of"), asOf);
+  await summary.getByText(/План всего манифеста при бронировании · 8 т/).waitFor();
+  const booked = summary.getByText("По партии к сроку при бронировании", { exact: true }).locator("..");
+  await booked.getByText("4 т", { exact: true }).waitFor();
+  await capture(page, lot, manifest);
+}
+
 async function copy(page) {
   const before = new URL(page.url()).searchParams.get("scenario");
   const result = page.waitForResponse(response => response.url().endsWith("/carrier/demo-copies") && response.request().method() === "POST");
@@ -102,10 +120,11 @@ async function mapOverview(page) {
   await named(page, "Риски").click();
   await panel.waitFor({ state: "hidden" });
   await named(page, "Показатели").click();
-  await panel.getByText("Указать вероятность вручную").click();
-  await panel.getByLabel("Вероятность от 0 до 1").fill("0,25");
-  await named(page, "Применить").click();
-  await panel.getByText("Сценарное допущение диспетчера").waitFor();
+  await panel.getByRole("heading", { name: "Сезон и лёд" }).waitFor();
+  assert.doesNotMatch(await panel.textContent(), /Указать вероятность вручную|Вероятность появления льда|Сценарное допущение диспетчера/);
+  assert.equal(await panel.locator("input").count(), 0);
+  await panel.getByText("Первые плавучие формы льда", { exact: true }).first().waitFor();
+  await panel.getByText(/Сайды — Усть-Куйга/).first().waitFor();
   await page.keyboard.press("Escape");
   await panel.waitFor({ state: "hidden" });
   await named(page, "Варианты").click();
@@ -144,6 +163,7 @@ async function winter(page, chromium, errors) {
   assert.match(copyId, /^winter-yana-v1-copy-/);
   await amount(page).getByText("4 т", { exact: true }).waitFor();
   await page.getByText(/приказ № 04\/1230/).first().waitFor();
+  assert.equal(await page.getByText(/Эффект изменения внешних условий/).count(), 0);
   await named(page, "5 декабря").click();
   await page.getByText(/приказ № 04\/1259/).first().waitFor();
   await amount(page).getByText("8 т", { exact: true }).waitFor();
@@ -151,6 +171,8 @@ async function winter(page, chromium, errors) {
   await page.getByText("Официальный предел полной массы", { exact: true }).first().waitFor();
   await page.getByText("Масса учебного состава без груза", { exact: true }).first().waitFor();
   await page.getByText("Расчётный предел полезного груза", { exact: true }).first().waitFor();
+  await page.locator(".carrier-replan-party .badge.green").getByText(/Проходит по расчёту при указанных параметрах/).first().waitFor();
+  await page.getByText(/Приказ подтверждает только предел полной массы/).first().waitFor();
   const order = page.getByRole("link", { name: /приказ № 04\/1259/ }).first();
   assert.match(await order.getAttribute("href"), /^https:\/\//);
   assert.equal(new URL(page.url()).searchParams.get("as_of"), lateWinter);
@@ -161,6 +183,11 @@ async function winter(page, chromium, errors) {
   await page.getByRole("columnheader", { name: /Минимум прямых затрат/ }).first().waitFor();
   await page.getByRole("columnheader", { name: /Минимум полной стоимости/ }).first().waitFor();
   await page.getByText(/Фиксированная цена общего рейса входит в смету один раз/).waitFor();
+  const conditions = page.locator("p").filter({ hasText: /Эффект изменения внешних условий/ });
+  await conditions.waitFor();
+  assert.match(await conditions.innerText(), /10 т → 20 т.*4 т → 8 т.*32\s000 ₽/);
+  await page.getByText(/Эффект перепланирования на одном срезе · 0 ₽/).waitFor();
+  await capture(page, "winter-cost", conditions);
   const decision = await book(page, "total_cost");
   assert.equal(decision.planning_run_id, job.id);
   assert.equal(decision.plan.delivered_kg, 8000);
@@ -209,16 +236,28 @@ async function winter(page, chromium, errors) {
   assert.equal(repeated.id, first.id);
   assert.equal(repeated.known_at, first.known_at);
   await named(page, "К обзору исполнения").click();
-  await verifyLot(page, 2, 2);
-  await page.getByText("Весь манифест · принято 2 т · осталось 6 т", { exact: true }).waitFor();
+  const picker = page.getByRole("region", { name: "Исполнение партии" }).getByRole("combobox");
+  await verifyWinterOverview(page, "lot-01", first.known_at);
+  await picker.selectOption("lot-02");
+  await verifyWinterOverview(page, "lot-02", first.known_at);
   await page.reload();
-  await page.getByText("Весь манифест · принято 2 т · осталось 6 т", { exact: true }).waitFor();
+  await verifyWinterOverview(page, "lot-02", first.known_at);
   await named(page, "История и экспорт CSV").click();
+  await verifyLot(page, 0, 4);
   const csvDownload = page.waitForEvent("download");
   await named(page, "Скачать историю CSV").click();
   const csv = await readFile(await (await csvDownload).path(), "utf8");
   assert.ok(csv.includes(first.lot_id) && csv.includes("2000") && csv.includes("Конечный акт"));
+  for (const [lot, accepted, remaining] of [["lot-01", 2000, 2000], ["lot-02", 0, 4000]]) {
+    for (const [field, kg] of [["Обязательство", 4000], ["Принято", accepted], ["Осталось", remaining]]) {
+      assert.ok(csv.split("\r\n").some(row => row.startsWith('"' + first.known_at + '"')
+        && row.includes('"' + [lot, field, kg].join('";"') + '"')), lot + " · " + field);
+    }
+  }
   await named(page, "Вернуться на карту").click();
+  await verifyWinterOverview(page, "lot-02", first.known_at);
+  await picker.selectOption("lot-01");
+  await verifyWinterOverview(page, "lot-01", first.known_at);
   await named(page, "Открыть решение и акты").click();
   await verifyLot(page, 2, 2);
   const journal = section.getByRole("list", { name: "Операции по решению" });
@@ -231,7 +270,10 @@ async function winter(page, chromium, errors) {
   assert.equal(exported.decision.id, decision.id);
   assert.equal(exported.executions.length, 2);
   assert.ok(exported.sources.seasonal_notices.length > 0);
-  assert.equal(exported.assignment_balances.find(row => row.lot_id === first.lot_id).outstanding_kg, 2000);
+  assert.equal(exported.executions_as_of, first.known_at);
+  assert.deepEqual(exported.assignment_balances.map(b => [b.lot_id, b.assigned_kg, b.accepted_kg, b.outstanding_kg]),
+    [["lot-01", 4000, 2000, 2000], ["lot-02", 4000, 0, 4000]]);
+  assert.equal(exported.modeled_effect_rub, 0);
 }
 
 async function springAndOctober(page) {
@@ -242,6 +284,31 @@ async function springAndOctober(page) {
   await page.locator(".seasonal-value").getByText("29.05–30.05", { exact: true }).waitFor();
   await page.getByText(/Для движения нужен отдельный допуск/).waitFor();
   assert.equal(await page.getByRole("link", { name: "Открыть расчёт рейса" }).count(), 0);
+
+  const spring = page.url();
+  const checkSpring = async (tab, day, window) => {
+    await tab.locator(".seasonal-value").getByText(window, { exact: true }).waitFor();
+    await tab.getByText(/Юбилейное/).first().waitFor();
+    await tab.locator(".seasonal-evidence .badge.amber").getByText(/Недостаточно данных/).waitFor();
+    assert.equal(await named(tab, day).getAttribute("aria-pressed"), "true");
+    assert.equal(await named(tab, "Весенний ледоход").getAttribute("aria-pressed"), "true");
+  };
+  await page.reload();
+  await checkSpring(page, "30 мая", "29.05–30.05");
+  await capture(page, "spring-30", page.locator(".seasonal-value"));
+  await page.goBack();
+  await checkSpring(page, "29 мая", "28.05–29.05");
+  await page.goForward();
+  await checkSpring(page, "30 мая", "29.05–30.05");
+  const fresh = await contextFor(page.context().browser(), { width: 390, height: 844 });
+  try {
+    const tab = await fresh.newPage();
+    await tab.goto(spring);
+    await checkSpring(tab, "30 мая", "29.05–30.05");
+    await tab.goto(base + "/?section=seasonal&episode=winter&seasonal_as_of=" + lateWinter);
+    await tab.locator(".seasonal-value").getByText(/20 т/).waitFor();
+    assert.equal(await named(tab, "Зимник").getAttribute("aria-pressed"), "true");
+  } finally { await fresh.close(); }
 
   await named(page, "Осенний лёд").click();
   await page.getByText("Данных нет. К выбранному срезу выпуск ещё недоступен.").waitFor();
@@ -256,6 +323,7 @@ async function springAndOctober(page) {
   await weather.getByText(/^OCT-WX-1 ·/).waitFor();
   await weather.getByText("Сценарии льдообразования", { exact: true }).click();
   for (const horizon of [24, 48, 72]) await weather.getByRole("rowheader", { name: new RegExp(`^${horizon} ч`) }).first().waitFor();
+  await page.locator(".seasonal-rule").getByText(/Поздний рейс пересекает окно и исключён/).waitFor();
   const first = await book(page, "direct_cost");
   assert.equal(first.plan.moves[0].path_id, "october-early");
   assert.equal(first.plan.direct_cost_rub, 60000);
@@ -264,6 +332,7 @@ async function springAndOctober(page) {
   await copy(page);
   await amount(page).getByText("8 т", { exact: true }).waitFor();
   await calculate(page);
+  await page.locator(".seasonal-rule").getByText(/Поздний рейс проходит до начала окна/).waitFor();
   const later = await book(page, "direct_cost");
   assert.equal(later.plan.moves[0].path_id, "october-regular");
   assert.equal(later.plan.direct_cost_rub, 48000);
@@ -279,6 +348,16 @@ async function springAndOctober(page) {
     await page.locator(".route-panel .panel-title").getByText("Белая Гора → Чокурдах").waitFor();
     await named(page, "Показатели").click();
     const metrics = page.locator(".voyage-metrics");
+    await metrics.getByText("Официальное окно МЧС · 05.10–09.10", { exact: true }).waitFor();
+    const shift = metrics.getByText("Учебный сдвиг +2 суток · 07.10–11.10", { exact: true });
+    if (decision === first) {
+      assert.equal(await shift.count(), 0);
+      await metrics.getByText(/Поздний рейс пересекает окно и исключён/).waitFor();
+    } else {
+      await shift.waitFor();
+      await metrics.getByText(/Поздний рейс проходит до начала окна/).waitFor();
+    }
+    await capture(page, decision.plan.moves[0].path_id, metrics.locator(".seasonal-rule"));
     await metrics.getByText("Выход · " + departure + " UTC").waitFor();
     await metrics.getByText(/Индигирка, Белая Гора — Чокурдах/).first().waitFor();
     assert.equal(new URL(page.url()).searchParams.get("decision_id"), decision.id);
@@ -292,6 +371,11 @@ async function airReserve(page) {
   await page.getByRole("heading", { name: "Авиационный резерв" }).waitFor();
   await page.getByText("Данных нет. К выбранному срезу выпуск ещё недоступен.").waitFor();
   await page.getByText("Нужны данные о рейсах", { exact: true }).waitFor();
+  await page.getByText("Источники и ограничения по участкам", { exact: true }).click();
+  const air = page.locator(".carrier-replan-limit");
+  await air.locator(".badge.amber").getByText(/Недостаточно данных/).first().waitFor();
+  assert.equal(await air.locator(".badge.green").count(), 0);
+  await capture(page, "air-unknown", air.first());
   await named(page, "Подтверждение доступно").click();
   await amount(page).getByText("2,5 т", { exact: true }).waitFor();
   await copy(page);
@@ -325,6 +409,9 @@ async function resourceUnavailable(page) {
   await amount(page).getByText("0 т", { exact: true }).waitFor();
   await page.getByText("Источники и ограничения по участкам", { exact: true }).click();
   await page.getByText(/Доступность ресурса/).first().waitFor();
+  const denied = page.locator(".carrier-replan-limit .badge.red").getByText(/Не проходит/).first();
+  await denied.waitFor();
+  await capture(page, "resource-denied", denied);
 }
 
 async function waterAndHistory(page) {
@@ -335,6 +422,14 @@ async function waterAndHistory(page) {
   await table.getByRole("columnheader", { name: "Покрытие нижней оценки" }).waitFor();
   const horizons = table.getByRole("rowheader");
   assert.deepEqual(await horizons.allTextContents(), ["1", "3", "5"]);
+  const depth = page.getByRole("region", { name: /Допуск по глубине · Яна/ });
+  await depth.getByText(/Порог 175 см/).waitFor();
+  await depth.getByText("Подробности проверки допуска", { exact: true }).click();
+  const checks = depth.getByRole("table");
+  assert.equal(await checks.getByRole("row").count(), 10);
+  assert.deepEqual(await checks.locator("tbody tr:first-child td:last-child").allTextContents(), ["2 из 8", "5 из 14", "9 из 18"]);
+  assert.deepEqual(await checks.locator("tbody tr:first-child td:nth-last-child(2)").allTextContents(), ["1 из 35", "0 из 26", "1 из 13"]);
+  await capture(page, "water", checks);
   let ridgeCall = false;
   page.on("request", request => { if (new URL(request.url()).searchParams.has("retrospective")) ridgeCall = true; });
   await named(page, "Показать поздние сведения").click();
@@ -353,7 +448,7 @@ async function waterAndHistory(page) {
     page.setDefaultTimeout(20000);
     page.on("pageerror", error => errors.push(error.message));
     await mapOverview(page);
-    console.log("Карта: переключение панелей, ручное допущение, предпросмотр, поиск и возврат по истории.");
+    console.log("Карта: переключение панелей, ледовые источники без ручного процента, предпросмотр, поиск и возврат по истории.");
     await winter(page, runtime, errors);
     console.log("Зимник: 4 → 8 т, одна бронь, прибытие, повтор акта, по партии 2/2 т, по манифесту 2/6 т.");
     await springAndOctober(page);

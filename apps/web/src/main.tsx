@@ -6,7 +6,7 @@ import { demoId, fetchEvaluation, fetchSnapshot, listScenarios } from "./api";
 import type { Evaluation, PublishedFact, Scenario, Snapshot, Totals } from "./contracts";
 import { Recommendations } from "./Recommendations";
 import { StationForecast } from "./StationForecast";
-import { SeasonalCatalog, SeasonalEvidence, seasonalEpisode } from "./SeasonalEvidence";
+import { SeasonalCatalog, SeasonalEvidence, seasonalEpisode, readSeasonalView, setSeasonalQuery, type SeasonalView } from "./SeasonalEvidence";
 import { DispatcherSounding, EvidenceDetails, RiskEvidence, SourceLink } from "./Forecast";
 import { CarrierReplan } from "./CarrierReplan";
 import { decisionUrl, readCarrierLink, type CarrierLink } from "./carrier-api";
@@ -340,6 +340,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const [point, setPoint] = useState(matchedUrl && entryUrl.get("point") || scenario.default_point || context?.point || "");
   const [cargo, setCargo] = useState(matchedUrl && entryUrl.get("cargo") || scenario.default_cargo || context?.cargo || "");
   const [lot, setLot] = useState(() => matchedUrl ? entryUrl.get("lot") ?? undefined : undefined);
+  const [seasonalView, setSeasonalView] = useState(() => readSeasonalView(entryUrl));
   const [mapView, setMapView] = useState(() => readMapView(entryUrl));
   const [carrierLink, setCarrierLink] = useState(() => matchedUrl ? readCarrierLink(entryUrl) : undefined);
   const updateCarrierLink = useCallback((next?: CarrierLink) => {
@@ -368,6 +369,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     const browserQuery = new URLSearchParams(query);
     browserQuery.set("scenario", scenario.id);
     if (section !== "dispatch") browserQuery.set("section", section);
+    if (section === "seasonal") setSeasonalQuery(browserQuery, seasonalView);
     if (mapView.panel) browserQuery.set("panel", mapView.panel);
     if (mapView.path) browserQuery.set("voyage", mapView.path);
     if (mapView.policy) browserQuery.set("policy", mapView.policy);
@@ -385,7 +387,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       }
     }
     history.replaceState(null, "", `?${browserQuery}`);
-  }, [carrierLink, lot, mapView, outcomeRevision, query, scenario.id, section]);
+  }, [carrierLink, lot, mapView, outcomeRevision, query, scenario.id, section, seasonalView]);
 
   useEffect(() => {
     function restoreView() {
@@ -404,6 +406,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       setLot(url.get("lot") || undefined);
       setCarrierLink(readCarrierLink(url));
       setMapView(readMapView(url));
+      setSeasonalView(readSeasonalView(url));
       setOutcomeRevision(url.get("outcome_revision"));
       settingsDialog.current?.close();
       sectionsDialog.current?.close();
@@ -470,6 +473,14 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       history.pushState(null, "", url);
     }
     setNavigationTarget({ section: target, focus: true, openRisk });
+  }
+
+  function changeSeasonalView(next: SeasonalView) {
+    if (next.episode === seasonalView.episode && next.asOf === seasonalView.asOf) return;
+    const url = new URL(location.href);
+    setSeasonalQuery(url.searchParams, next);
+    history.pushState(null, "", url);
+    setSeasonalView(next);
   }
 
   function showRiskBasis() {
@@ -596,10 +607,10 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
         <p className="page-context"><Icon name="waves" size={16}/>{basin}<Icon name="right" size={13}/>План северного завоза</p>
         <div className="page-selection"><h1 tabIndex={-1}>{points[point] ?? point}</h1><span><Icon name="box" size={17}/>{cargos[cargo] ?? cargo}</span></div>
       </header>}
-      {section === "seasonal" ? <div className="desk-content" id="seasonal"><SeasonalCatalog/></div>
+      {section === "seasonal" ? <div className="desk-content" id="seasonal"><SeasonalCatalog view={seasonalView} onChange={changeSeasonalView}/></div>
         : section === "diagnostics" ? <div className="desk-content">
           {active && <>
-            <LotExecution snapshot={active} selectedLot={lot} onLot={setLot}/>
+            <LotExecution snapshot={active} selectedLot={lot} onLot={setLot} showManifest/>
             <DispatcherSounding items={active.evidence}/>
           </>}
           <Diagnostics scenarioId={scenario.id} query={snapshotQuery} revision={active?.revision} originalCargo={diagnosticScope}
@@ -628,7 +639,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
           <StationForecast snapshot={active} onShowRisk={active.risk ? showRiskBasis : undefined}/>
           <HydroMeteo snapshot={active}/>
         </>}
-        {(section === "recommendations" || section === "history") && <LotExecution snapshot={active} selectedLot={lot} onLot={setLot}/>}
+        {(section === "recommendations" || section === "history") && <LotExecution snapshot={active} selectedLot={lot} onLot={setLot} showManifest/>}
         {section === "recommendations" && <><Recommendations snapshot={active} selectedPath={basinView ? undefined : selectedPath} onPreview={path => {
           setBasinView(false);
           setMapView({ path });
