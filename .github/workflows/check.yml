@@ -24,7 +24,8 @@ jobs:
       - run: docker compose exec -T backend python - < tests/postgres_seasonal.py
       - run: docker compose stop worker && docker compose exec -T backend python - < tests/postgres_job_retry.py
   dispatcher:
-    runs-on: ubuntu-latest
+    # Playwright 1.58.2 поддерживает Chromium на Ubuntu 24.04. Для 26.04 сборки нет.
+    runs-on: ubuntu-24.04
     env:
       COMPOSE_PROJECT_NAME: arcticflow-browser-check
       ARCTICFLOW_PORT: "0"
