@@ -14,14 +14,14 @@ export function HydroValidation({ rows }: { rows: HydroValidationRow[] }) {
     groups.set(key, group);
   }
 
-  return <section className="hydro-review" aria-labelledby="hydro-validation-title">
+  return <section className="hydro-review hydro-validation" aria-labelledby="hydro-validation-title">
     <div className="analysis-section-heading"><div>
       <h3 id="hydro-validation-title">Проверка прогноза по горизонтам</h3>
       <p>Горизонт отсчитан от даты последнего промера в выпуске. MAE прогноза и инерции посчитаны на общих архивных датах. Поздние промеры проверяют конкретный выпуск.</p>
     </div></div>
     {[...groups].map(([key, group]) => {
       const { segment, forecast_issued_at, forecast_source_ref } = group[0];
-      return <div key={key}>
+      return <div key={key} className="hydro-validation-group">
         <p><strong>{segment}</strong> · выпуск <time dateTime={forecast_issued_at}>{stamp(forecast_issued_at)}</time> · <SourceLink source={forecast_source_ref} label="Данные выпуска"/></p>
         <div className="table-wrap" role="region" aria-label={`Ошибки прогнозов. ${segment}`} tabIndex={0}>
           <table><thead><tr>

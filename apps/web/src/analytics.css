@@ -85,6 +85,11 @@
 .hydro-review, .allocation-comparison { padding: 14px; border: 1px solid var(--analysis-grid); border-radius: 9px; }
 .analysis-section-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 10px; }
 .analysis-section-heading p { margin-top: 2px; color: var(--muted); font-size: 12px; }
+.hydro-validation .analysis-section-heading { margin-bottom: 16px; }
+.hydro-validation .analysis-section-heading p { margin-top: 8px; line-height: 1.6; }
+.hydro-validation-group + .hydro-validation-group { margin-top: 20px; }
+.hydro-validation-group > p { margin-bottom: 12px; line-height: 1.55; }
+.hydro-validation :is(th, td) { padding-block: 12px; line-height: 1.55; }
 .hydro-switch.segmented { flex-wrap: wrap; margin-bottom: 9px; }
 .hydro-switch button { min-height: 34px; text-align: left; }
 .hydro-date { margin-bottom: 6px; color: var(--analysis-ink); font-size: 12px; font-weight: 650; }

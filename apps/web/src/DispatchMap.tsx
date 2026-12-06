@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, List, MapPin, Search, ShieldAlert, X } from "lucide-react";
-import { AtlasCanvas, AtlasSources, overviewReach, type AtlasReach } from "./BasinMap";
+import { ChevronRight, List, MapPin, Search, ShieldAlert, Waves, X } from "lucide-react";
+import { AtlasCanvas, AtlasSources, locateOnRiver, overviewReach, type AtlasReach } from "./BasinMap";
 import { basinData, type BasinData, type Position } from "./basin-data";
 import waterways from "./regional-rivers.json";
 import winterRoad from "./winter-road.json";
+import { hydrologicalSampleTime, hydrologicalStations } from "./hydrological-stations";
 import type { Action } from "./contracts";
-import { modeLabel, nodeLabel, stamp, tonnes } from "./presentation";
+import { date, modeLabel, nodeLabel, number, stamp, time, tonnes } from "./presentation";
 
 // Relief extent and generalized Natural Earth rivers from Severny-Alliance-React.
 // Source links and the individual GeoNames IDs are available in AtlasSources.
 const basins = Object.values(basinData).filter((data): data is BasinData => !!data);
+const rivers = waterways.rivers as Record<(typeof hydrologicalStations)[number]["river"], Position[][]>;
 const region: BasinData = {
-  lines: waterways.lines as Position[][],
+  lines: Object.values(rivers).flat(),
   context: [...basins.flatMap(data => data.context), ...waterways.context as BasinData["context"]],
   places: [
     ...basins.flatMap(data => data.places),
@@ -19,6 +21,9 @@ const region: BasinData = {
     { id: "deputatsky", label: "Депутатский", position: [139.9811, 69.3108] },
   ],
 };
+const stationsOnRiver = hydrologicalStations.map(station => ({
+  ...station, ...locateOnRiver(rivers[station.river], station.position),
+}));
 
 const normalize = (text: string) => text.trim().toLocaleLowerCase("ru").replaceAll("ё", "е");
 const name = (action: Action) => action.origin === action.destination
@@ -74,13 +79,13 @@ function MapSearch({ items, pick }: { items: MapItem[]; pick: (item: MapItem) =>
     <div className="atlas-search-field">
       <MapPin size={18} aria-hidden/>
       <input ref={field} value={query} onChange={event => setQuery(event.target.value)}
-        aria-label="Найти пункт или участок" placeholder="Найти пункт или участок"/>
+        aria-label="Найти пункт, участок или гидропост" placeholder="Пункт, участок или гидропост"/>
       {query && <button type="button" className="atlas-search-clear" onClick={clear} aria-label="Очистить поиск"><X size={16}/></button>}
       <button type="submit" aria-label="Найти на карте"><Search size={18}/></button>
     </div>
     {key && (matches.length ? <div className="atlas-search-results">{matches.map(item =>
       <button key={item.id} type="button" onClick={() => choose(item)}><span>{item.label}</span><small>{item.type}</small></button>
-    )}</div> : <p role="status" className="atlas-search-empty">Совпадений нет. Попробуйте название пункта или участка.</p>)}
+    )}</div> : <p role="status" className="atlas-search-empty">Совпадений нет. Попробуйте другое название.</p>)}
   </form>;
 }
 
@@ -113,10 +118,12 @@ export function DispatchMap({ basin, actions, risk, alternative, preview, title,
   }
   const items: MapItem[] = [
     ...region.places.map(place => ({ id: "place:" + place.id, label: place.label, position: place.position, type: "Пункт" })),
+    ...stationsOnRiver.map(station => ({ ...station, type: `Гидропост · ${station.river}` })),
     ...reaches.map(reach => ({ id: reach.id, label: name(reach.action), type: reach.risk ? "Участок риска" : "Участок рейса",
       position: reach.coordinates[Math.floor(reach.coordinates.length / 2)], keywords: reach.action.segment })),
   ];
   const place = region.places.find(item => "place:" + item.id === selected);
+  const station = hydrologicalStations.find(item => item.id === selected);
   const leg = legs.find(item => item.id === selected);
   const corridor = selected === "corridor" && reaches.find(item => item.id === selected);
   const scope = focused && reaches.length > 0;
@@ -158,8 +165,8 @@ export function DispatchMap({ basin, actions, risk, alternative, preview, title,
       </div>
       <figure className="atlas-figure">
         <AtlasCanvas key={String(scope)} data={region} dashboard basin={basin} route={scope}
-          reaches={reaches} selected={selected} onSelect={inspect}
-          search={focus => <MapSearch items={items} pick={item => { focus(item.position); inspect(item.id); }}/>}/>
+          reaches={reaches} stations={stationsOnRiver} selected={selected} onSelect={inspect}
+          search={focus => <MapSearch items={items} pick={item => { focus(item.position, item.id.startsWith("hydro:")); inspect(item.id); }}/>}/>
         {road && <a className="atlas-attribution" href={winterRoad.url} target="_blank" rel="noreferrer">{winterRoad.source}</a>}
         <details ref={legend} className="atlas-map-meta" data-map-utility="">
           <summary title="Легенда и источники"><List size={15}/><span className="atlas-utility-label">Легенда и источники</span></summary>
@@ -169,6 +176,7 @@ export function DispatchMap({ basin, actions, risk, alternative, preview, title,
               <span><i className={road ? "atlas-key atlas-key--road" : alternative ? "atlas-key atlas-key--alternative" : "atlas-key atlas-key--baseline"}/>{alternative ? "Предпросмотр" : "Исходный рейс"}</span>
               {riskSegment && <span><i className="atlas-key atlas-key--risk"/>Участок риска</span>}
               <span><i className="atlas-key atlas-key--place"/>Населённый пункт</span>
+              <span><Waves size={16} className="atlas-hydro-key" aria-hidden/>Гидропост</span>
             </div>
             {road && <p>Обзорная трасса зимника с подъездами по <a href="https://www.openstreetmap.org/way/462042762" target="_blank" rel="noreferrer">OpenStreetMap</a> ({winterRoad.license}). Длина и допуск берутся из документов по дороге.</p>}
             {!road && <p>{schematic ? "Линия соединяет пункты по прямой. Геометрия трассы отсутствует." : "Положение на русле показано обзорно по ближайшим точкам."}</p>}
@@ -177,7 +185,7 @@ export function DispatchMap({ basin, actions, risk, alternative, preview, title,
         </details>
       </figure>
       <div className="atlas-details" aria-live="polite">
-        {(place || leg || corridor) && <div className="atlas-inspector-frame">
+        {(place || station || leg || corridor) && <div className="atlas-inspector-frame">
           <button type="button" className="atlas-close" aria-label="Закрыть объект" onClick={() => setSelected(undefined)}><X size={18}/></button>
           <div className="atlas-inspector">
             {place && <>
@@ -188,6 +196,20 @@ export function DispatchMap({ basin, actions, risk, alternative, preview, title,
                   <button type="button" key={id} className="small-button" onClick={() => inspect(id)}>{name(action)} · {stamp(action.start)}</button>)
                 : <p>У выбранной поставки здесь нет операций.</p>}
             </>}
+            {station && <div className="atlas-hydro-details">
+              <span className="atlas-inspector-label">Гидропост · {station.river}</span><h3>{station.label}</h3>
+              <dl>
+                <div className="atlas-hydro-level">
+                  <dt>Уровень воды</dt>
+                  <dd>{number.format(station.level)} <small>см</small></dd>
+                </div>
+                <div className="atlas-hydro-change">
+                  <dt>Изменение за сутки</dt>
+                  <dd>{station.change > 0 ? "+" : station.change < 0 ? "−" : ""}{number.format(Math.abs(station.change))} см</dd>
+                </div>
+              </dl>
+              <p>Учебные данные · <time dateTime={hydrologicalSampleTime}>{date(hydrologicalSampleTime)}, {time(hydrologicalSampleTime)} UTC</time></p>
+            </div>}
             {corridor && <>
               <span className="atlas-inspector-label">Речной коридор · {title}</span>
               <h3>{name(corridor.action)}</h3>
@@ -210,7 +232,7 @@ export function DispatchMap({ basin, actions, risk, alternative, preview, title,
         </div>}
       </div>
       <details ref={extras} className="atlas-map-extras">
-        <summary title="Участки и пункты"><MapPin size={15}/><span className="atlas-utility-label">Участки и пункты</span></summary>
+        <summary title="Объекты на карте"><MapPin size={15}/><span className="atlas-utility-label">Объекты на карте</span></summary>
         <div className="atlas-segment-controls" role="group" aria-label="Участки на карте">
           {legs.map(({ action, id }) => <button key={id} type="button" aria-pressed={selected === id} onClick={() => inspect(id)}
             className={riskSegment === action.segment ? "atlas-risk-segment" : ""}>
@@ -218,6 +240,13 @@ export function DispatchMap({ basin, actions, risk, alternative, preview, title,
         </div>
         <details className="atlas-object-list"><summary>Населённые пункты на карте</summary>
           <ul>{region.places.map(item => <li key={item.id}><button className="small-button" onClick={() => inspect("place:" + item.id)}>{item.label}</button></li>)}</ul>
+        </details>
+        <details className="atlas-object-list"><summary>Гидропосты</summary>
+          <ul>{hydrologicalStations.map(item => <li key={item.id}>
+            <button type="button" className="small-button" aria-pressed={selected === item.id} onClick={() => inspect(item.id)}>
+              {item.river} · {item.label}
+            </button>
+          </li>)}</ul>
         </details>
       </details>
     </section>

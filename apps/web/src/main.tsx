@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { CalendarDays, ChevronDown, Download, History as HistoryIcon, Waves, X } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronDown, Download, History as HistoryIcon, Waves, X } from "lucide-react";
 import { readMapView, season } from "./voyages";
 import { createRoot } from "react-dom/client";
 import { demoId, fetchEvaluation, fetchSnapshot, listScenarios } from "./api";
@@ -254,9 +254,7 @@ function History({ snapshot, query, carrierLink }: { snapshot: Snapshot; query: 
     });
     return () => controller.abort();
   }, [query, retry, snapshot.scenario_id, snapshot.revision]);
-  return <><section className="panel history-panel" id="history" aria-labelledby="history-title">
-    <div className="panel-header"><div className="panel-title"><span className="heading-icon blue"><Icon name="history"/></span><h2 id="history-title" tabIndex={-1}>Исторический исход</h2></div>
-    </div>
+  return <><section className="panel history-panel" aria-label="Данные об исходе">
     <div className="panel-body">
       {carrierLink && <JointHistory key={`${carrierLink.snapshotId}/${carrierLink.runId ?? ""}/${carrierLink.decisionId ?? ""}`} link={carrierLink} outcomeRevision={result?.outcome_revision ?? undefined}/>}
       {failed ? <p role="alert" className="inline-error">Не удалось загрузить исход. <button type="button" className="small-button" onClick={() => setRetry(value => value + 1)}>Повторить</button></p> : result ? <>
@@ -333,7 +331,9 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   }));
   const { section } = navigationTarget;
   const workflow = useRef<HTMLDialogElement>(null);
-  const modalOpen = section === "carrier" || section === "journal";
+  const historical = section === "history";
+  const historyModal = historical || section === "journal";
+  const modalOpen = section === "carrier" || historyModal;
   const mapScreen = section === "dispatch" || modalOpen;
   useLayoutEffect(() => {
     if (modalOpen && workflow.current && !workflow.current.open) workflow.current.showModal();
@@ -421,6 +421,11 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
 
   useLayoutEffect(() => {
     if (!navigationTarget.focus) return;
+    if (modalOpen) {
+      const heading = workflow.current?.querySelector("h2");
+      heading?.focus({ preventScroll: true });
+      return;
+    }
     if (navigationTarget.openRisk) {
       const basis = document.querySelector<HTMLDetailsElement>("#risk-basis");
       if (basis) basis.open = true;
@@ -436,7 +441,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     }
-  }, [navigationTarget]);
+  }, [navigationTarget, modalOpen]);
 
   function go(target: Section, openRisk = false) {
     if (target !== section) {
@@ -586,21 +591,12 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
           <StationForecast snapshot={active} onShowRisk={active.risk ? showRiskBasis : undefined}/>
           <HydroMeteo snapshot={active}/>
         </>}
-        {(section === "recommendations" || section === "history") && <LotExecution snapshot={active} selectedLot={lot} onLot={setLot} showManifest/>}
+        {section === "recommendations" && <LotExecution snapshot={active} selectedLot={lot} onLot={setLot} showManifest/>}
         {section === "recommendations" && <><Recommendations snapshot={active} selectedPath={basinView ? undefined : selectedPath} onPreview={path => {
           setBasinView(false);
           setMapView({ path });
           go("dispatch");
         }}/><DecisionLog key={active.snapshot_id} snapshot={active}/></>}
-        {section === "history" && <>
-          <div className="voyage-actions">
-            <button className="small-button" onClick={() => go("dispatch")}>Вернуться на карту</button>
-            <button className="small-button" onClick={() => downloadHistory(active)}>Скачать историю CSV</button>
-          </div>
-          {carrierLink?.decisionId ? <button className="small-button" type="button" onClick={() => go("carrier")}>Открыть решение и акты</button>
-            : carrierLink?.previousDecision && <a className="small-button" href={decisionUrl(carrierLink.previousDecision, scenario.id, asOf, point, cargo, lot)}>Открыть предыдущее решение и акты</a>}
-          <History key={active.snapshot_id} snapshot={active} query={historyQuery.toString()} carrierLink={carrierLink}/>
-        </>}
         <footer className="content-footer"><details><summary>О срезе</summary>
           <p>Версия плана <code>{active.totals.plan_version ?? "не указана"}</code></p>
           <p>Идентификатор снимка <code>{active.snapshot_id}</code></p>
@@ -608,23 +604,39 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
         </details></footer>
       </div> : snapshotState}
     </main>}
-    {section === "journal" && <dialog ref={workflow} className="dispatch-modal dispatch-journal" aria-labelledby="journal-title"
+    {historyModal && <dialog ref={workflow} className={`dispatch-modal dispatch-journal${historical ? " dispatch-journal--outcome" : ""}`} aria-labelledby="journal-title"
       onCancel={event => { event.preventDefault(); go("dispatch"); }}>
-      <header><h2 id="journal-title">История и экспорт CSV</h2>
+      <header>
+        <div>
+          {historical && <button type="button" className="dispatch-secondary journal-back" onClick={() => go("journal")}><ArrowLeft size={16} aria-hidden/>К истории и экспорту</button>}
+          <h2 id="journal-title" tabIndex={-1}>{historical ? "Исторический исход" : "История и экспорт CSV"}</h2>
+          {active && <p className="delivery-hint">{points[point]} · {cargos[cargo]} · {stamp(asOf)}</p>}
+        </div>
         <button type="button" className="dispatch-dismiss" aria-label="Вернуться на карту" onClick={() => go("dispatch")}><X size={19}/></button>
       </header>
-      {active ? <>
-        <p className="delivery-hint">{points[point]} · {cargos[cargo]} · {stamp(asOf)}</p>
-        <LotExecution snapshot={active} selectedLot={lot} onLot={setLot}/>
-        <Operations snapshot={active} lot={focusedLot?.lot_id}/>
-        {carrierLink?.decisionId ? <button className="dispatch-secondary" type="button" onClick={() => go("carrier")}>Открыть решение и акты</button>
-          : carrierLink?.previousDecision && <a className="dispatch-secondary" href={decisionUrl(carrierLink.previousDecision, scenario.id, asOf, point, cargo, lot)}>Открыть предыдущее решение и акты</a>}
-        <footer>
-          <button type="button" className="dispatch-secondary" onClick={() => go("history")}>Исторический исход</button>
-          <button type="button" className="dispatch-primary" onClick={() => downloadHistory(active)}><Download size={16}/>Скачать историю CSV</button>
-        </footer>
-        <p className="delivery-hint">В CSV войдут все партии поставки и акты на выбранную дату.</p>
-      </> : snapshotState}
+      <div className="journal-body" key={section}>
+        {active ? <>
+          {historical ? <>
+            <History key={active.snapshot_id + historyQuery.toString()} snapshot={active} query={historyQuery.toString()} carrierLink={carrierLink}/>
+            <details className="detail journal-balances">
+              <summary>Партии и объёмы поставки</summary>
+              <LotExecution snapshot={active} selectedLot={lot} onLot={setLot} showManifest/>
+            </details>
+          </> : <>
+            <LotExecution snapshot={active} selectedLot={lot} onLot={setLot}/>
+            <Operations snapshot={active} lot={focusedLot?.lot_id}/>
+          </>}
+          {carrierLink?.decisionId ? <button className="dispatch-secondary" type="button" onClick={() => go("carrier")}>Открыть решение и акты</button>
+            : carrierLink?.previousDecision && <a className="dispatch-secondary" href={decisionUrl(carrierLink.previousDecision, scenario.id, asOf, point, cargo, lot)}>Открыть предыдущее решение и акты</a>}
+        </> : snapshotState}
+      </div>
+      {active && <footer>
+        <div className="journal-actions">
+          {!historical && <button type="button" className="dispatch-secondary" onClick={() => go("history")}>Открыть исторический исход</button>}
+          <button type="button" className="dispatch-primary" onClick={() => downloadHistory(active)}><Download size={16} aria-hidden/>Скачать историю CSV</button>
+        </div>
+        {!historical && <p className="delivery-hint">В CSV войдут все партии поставки и акты на выбранную дату.</p>}
+      </footer>}
     </dialog>}
     {section === "carrier" && <dialog ref={workflow} className="dispatch-tools-dialog dispatch-workflow-dialog" aria-labelledby="workflow-title"
       onCancel={event => { event.preventDefault(); go("dispatch"); }}>

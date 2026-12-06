@@ -7,6 +7,15 @@ const kmPerDegree = 111.195;
 const coordinateFormat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 3 });
 const maxZoom = 8;
 const relief = { west: 119, east: 157, south: 58, north: 78 };
+const stationOffsetAngles = [0, Math.PI, Math.PI / 4, -Math.PI / 4, Math.PI * 3 / 4, -Math.PI * 3 / 4];
+
+export type AtlasStation = {
+  id: string;
+  label: string;
+  river: string;
+  position: Position;
+  riverDirection: Position;
+};
 
 export type AtlasReach = {
   id: string;
@@ -57,6 +66,16 @@ function nearestOnLine(line: Position[], place: Position, longitudeFactor: numbe
   return nearest;
 }
 
+export function locateOnRiver(lines: Position[][], position: Position) {
+  const longitudeFactor = Math.cos(position[1] * Math.PI / 180);
+  const nearest = lines.map(line => ({ line, ...nearestOnLine(line, position, longitudeFactor) }))
+    .reduce((best, candidate) => candidate.distance < best.distance ? candidate : best);
+  const [lon, lat] = nearest.line[nearest.index];
+  const [nextLon, nextLat] = nearest.line[nearest.index + 1];
+  const riverDirection: Position = [nextLon - lon, nextLat - lat];
+  return { position: nearest.point, riverDirection };
+}
+
 export function overviewReach(data: BasinData, origin: BasinPlace, destination: BasinPlace): Position[] | undefined {
   const longitudeFactor = Math.cos((origin.position[1] + destination.position[1]) * Math.PI / 360);
   const candidates = data.lines.map(line => ({
@@ -89,15 +108,16 @@ function gridValues(min: number, max: number, interval: number) {
     (_, index) => (Math.ceil(min / interval) + index) * interval);
 }
 
-export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, route = false, dashboard, search }: {
+export function AtlasCanvas({ basin, data, reaches = [], stations = [], selected, onSelect, route = false, dashboard, search }: {
   basin: string;
   data: BasinData;
   reaches?: AtlasReach[];
+  stations?: AtlasStation[];
   selected?: string;
   onSelect?: (id: string) => void;
   route?: boolean;
   dashboard?: boolean;
-  search?: (focus: (point: Position) => void) => ReactNode;
+  search?: (focus: (point: Position, station?: boolean) => void) => ReactNode;
 }) {
   const instructions = useId();
   const element = useRef<HTMLDivElement>(null);
@@ -130,6 +150,7 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
   const reliefHeight = (relief.north - relief.south) * kmPerDegree;
   const baseScale = dashboard ? Math.max(fitScale, (width + 2) / reliefWidth, (height + 2) / reliefHeight) : fitScale;
   const scale = baseScale * zoom;
+  const stationDetailZoom = Math.min(maxZoom, Math.max(1.25 ** 2, width / (baseScale * 550), height / (baseScale * 750)));
   const [west, south, east, north] = bounds(data.places.map(place => place.position));
   const offset = constrainPan(pan[0], pan[1]);
   const centerX = width / 2 + offset[0] * scale;
@@ -155,6 +176,46 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
     return `translate(${x} ${y}) rotate(${bearing})`;
   }
 
+  const stationMarkers = [];
+  if (dashboard && zoom >= stationDetailZoom && stations.length) {
+    const settlements = data.places.map(place => project(place.position))
+      .filter(([x, y]) => x >= 7 && x <= width - 7 && y >= 28 && y <= height - 25);
+    const anchors = stations.map(station => ({ station, point: project(station.position) }))
+      .filter(({ point: [x, y] }) => x >= 12 && x <= width - 12 && y >= 28 && y <= height - 25);
+    const occupied = [...settlements, ...anchors.map(({ point }) => point)];
+    for (const { station, point: [x, y] } of anchors) {
+      let displacement: Position = [0, 0];
+      if (settlements.some(([sx, sy]) => Math.hypot(x - sx, y - sy) < 24)) {
+        const [lon, lat] = station.riverDirection;
+        const normal = Math.atan2(-lat * kmPerDegree, lon * longitudeKm) + Math.PI / 2;
+        const candidates = [28, 38, 48].flatMap(radius => stationOffsetAngles.map((angle): Position =>
+          [radius * Math.cos(normal + angle), radius * Math.sin(normal + angle)]));
+        displacement = candidates.find(([dx, dy]) => {
+          const px = x + dx;
+          const py = y + dy;
+          return px >= 14 && px <= width - 14 && py >= 28 && py <= height - 25
+            && occupied.every(([mx, my]) => Math.hypot(px - mx, py - my) >= 24);
+        }) ?? displacement;
+        occupied.push([x + displacement[0], y + displacement[1]]);
+      }
+      const [dx, dy] = displacement;
+      stationMarkers.push(<g key={station.id}
+        {...interactive(station.id, `Гидропост ${station.label}, река ${station.river}`)}
+        className="atlas-map-object atlas-map-hydro" transform={`translate(${x} ${y})`}>
+        <title>Гидропост {station.label}</title>
+        {(dx !== 0 || dy !== 0) && <>
+          <path className="atlas-hydro-leader" d={`M0 0L${dx} ${dy}`}/>
+          <circle className="atlas-hydro-anchor" r={2.5}/>
+        </>}
+        <g transform={`translate(${dx} ${dy})`}>
+          <circle className="atlas-hit" r={14}/>
+          <circle className="atlas-hydro-pin" r={10}/>
+          <path className="atlas-hydro-wave" d="M-5-2q2.5-2 5 0t5 0M-5 2q2.5-2 5 0t5 0"/>
+        </g>
+      </g>);
+    }
+  }
+
   function constrainPan(x: number, y: number, atScale = scale): Position {
     if (dashboard) {
       const halfWidth = (width / 2 + 1) / atScale;
@@ -176,8 +237,8 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
     setZoom(next);
   }
 
-  function focus([lon, lat]: Position) {
-    const next = Math.max(1.25 ** 2, zoom);
+  function focus([lon, lat]: Position, station = false) {
+    const next = Math.max(station ? stationDetailZoom : 1.25 ** 2, zoom);
     setPan(constrainPan((longitude - lon) * longitudeKm, (lat - latitude) * kmPerDegree, next * baseScale));
     setZoom(next);
   }
@@ -321,6 +382,7 @@ export function AtlasCanvas({ basin, data, reaches = [], selected, onSelect, rou
         <circle className="atlas-hit" r={17}/><circle className="atlas-dot" r={reach.risk ? 10 : 9}/>
         <path className="atlas-marker-symbol" d={reach.risk ? "M0 -4v5m0 3v.2" : "M-3 -4l5 4-5 4"}/>
       </g>)}
+      {stationMarkers}
       <g className="atlas-scale" transform={`translate(15 ${height - 19})`}>
         <path d={`M0 4V0h${scaleWidth}v4`}/>
         <text x={scaleWidth / 2} y="-6" textAnchor="middle">{coordinateFormat.format(scaleKm)} км</text>
