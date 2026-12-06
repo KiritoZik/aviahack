@@ -14,14 +14,10 @@
   "known_at": "2026-11-25T00:00:00Z",
   "basin": "yana",
   "versions": {
-    "case": "winter-yana-v1",
+    "case": "winter-yana-food-split-v2",
     "rates": "winter-fixed-trip-v1",
     "algorithm": "carrier-seasonal-v6"
   },
-  "indivisible_lots": [
-    "lot-01",
-    "lot-02"
-  ],
   "trips": [
     {
       "path_id": "winter-94",

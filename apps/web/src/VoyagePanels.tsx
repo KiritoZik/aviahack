@@ -8,7 +8,7 @@ import { SeasonalEvidence } from "./SeasonalEvidence";
 import { nodeLabel, number, rub, stamp, tonnes } from "./presentation";
 import { season, voyageDetail, type Voyage, type useMapCalculation } from "./voyages";
 import type { Action, Snapshot } from "./contracts";
-import type { CarrierLink } from "./carrier-api";
+import type { Calculation, CarrierLink } from "./carrier-api";
 
 export type Destination = "carrier" | "history" | "risk" | "seasonal" | "diagnostics" | "recommendations" | "forecast" | "plan" | "economics";
 
@@ -94,10 +94,28 @@ export function Summary({ snapshot, lot, onLot, basin, actions, state, go, link,
   </>;
 }
 
+function baselineRisks({ baseline, trips, status }: Calculation): string[] {
+  const reasons = baseline.rows.flatMap(row => row.reasons);
+  if (status !== "partial" || trips.length !== 1 || baseline.moves.length !== 1
+    || baseline.retained_moves?.length || !baseline.remaining_kg) return reasons;
+
+  // Only summarise the order when the loaded vehicle actually reaches its gross limit.
+  // Axle, volume, stock and other restrictions keep their own solver explanations.
+  const [move] = baseline.moves;
+  const road = move.leg_limits?.find(row => row.limit_kind === "road" && row.status !== "unknown"
+    && row.max_kg === move.kg && row.empty_mass_kg != null && row.gross_limit_kg === row.empty_mass_kg + move.kg);
+  if (road?.gross_limit_kg == null || road.empty_mass_kg == null) return reasons;
+
+  const requested = baseline.rows.reduce((sum, row) => sum + row.requested_kg, 0);
+  return [`Лимит полной массы — ${tonnes(road.gross_limit_kg)}. Автомобиль без груза весит ${tonnes(road.empty_mass_kg)}. `
+    + `За рейс можно перевезти ${tonnes(road.max_kg)} из ${tonnes(requested)}. `
+    + `Для оставшихся ${tonnes(baseline.remaining_kg)} нужен ещё один рейс или повышение лимита.`];
+}
+
 export function Risks({ snapshot, go, state, showSources, selected, recommended }: PanelProps) {
   const { risk } = snapshot;
   const calc = state.calculation;
-  const reasons = risk?.baseline.reasons ?? calc?.baseline.rows.flatMap(row => row.reasons) ?? [];
+  const reasons = risk?.baseline.reasons ?? (calc ? baselineRisks(calc) : []);
   const affected = calc?.baseline.rows.filter(row => row.remaining_kg > 0) ?? snapshot.allocation?.rows.filter(row => row.remaining_kg > 0) ?? [];
   const loss = risk ? risk.shortfall_kg : calc?.status === "conditional" ? null : calc?.baseline.remaining_kg;
   const comparison = selected?.id === risk?.baseline.id ? recommended : selected;

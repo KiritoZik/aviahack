@@ -149,6 +149,21 @@ async function mapOverview(page) {
 }
 
 async function winter(page, chromium, errors) {
+  await page.goto(selector("winter-yana-v1", "dispatch", earlyWinter));
+  await named(page, "Риски").click();
+  const risks = page.locator(".voyage-risks");
+  await risks.getByText(/вторая партия · 4 т остатка/).waitFor();
+  const cause = await risks.locator(".voyage-navigation-risks").innerText();
+  assert.match(cause, /полной массы.*10 т.*без груза.*6 т.*4 т из 8 т.*ещё один рейс/i);
+  assert.doesNotMatch(cause, /деление партии запрещено/i);
+  await risks.getByRole("link", { name: /приказ № 04\/1230/ }).first().waitFor();
+
+  await page.goto(selector("winter-yana-v1", "dispatch", lateWinter));
+  await named(page, "Риски").click();
+  await risks.getByRole("link", { name: /приказ № 04\/1259/ }).first().waitFor();
+  assert.equal(await risks.locator(".voyage-navigation-risks").count(), 0);
+  assert.equal(await risks.getByText("Затронутые партии").count(), 0);
+
   await page.goto(selector("yana-food-v2", "dispatch", "2026-09-22T00:00:00Z"));
   await named(page, "Сводка").click();
   await named(page, "Сезонные сценарии").click();
