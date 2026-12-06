@@ -187,6 +187,7 @@ async function winter(page, chromium, errors) {
   await conditions.waitFor();
   assert.match(await conditions.innerText(), /10 т → 20 т.*4 т → 8 т.*32\s000 ₽/);
   await page.getByText(/Эффект перепланирования на одном срезе · 0 ₽/).waitFor();
+  assert.match(await conditions.innerText(), /2 декабря пересчитан по текущей версии сценария/);
   await capture(page, "winter-cost", conditions);
   const decision = await book(page, "total_cost");
   assert.equal(decision.planning_run_id, job.id);

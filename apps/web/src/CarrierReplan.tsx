@@ -337,10 +337,8 @@ function Outcome({ label, plan, highlighted, unknown, target }: {
 }
 
 function WinterConditions({ calculation, scenarioId }: { calculation: Calculation; scenarioId: string }) {
-  const [earlier, setEarlier] = useState<Calculation>();
-  const limit = (value: Calculation) => value.trips.flatMap(trip => trip.leg_limits ?? [])
-    .find(leg => leg.limit_kind === "road")?.gross_limit_kg;
-  const current = limit(calculation);
+  const [earlier, setEarlier] = useState<Calculation | null>();
+  const current = calculation.baseline.moves[0];
   // Only compare the two published control dates. Resource failures, actual
   // receipts and later snapshots are separate experiments.
   const compare = Date.parse(calculation.as_of) === Date.parse("2026-12-05T00:00:00Z")
@@ -353,19 +351,29 @@ function WinterConditions({ calculation, scenarioId }: { calculation: Calculatio
     });
     carrierRequest<Preview>("/seasonal-preview?" + query, undefined, undefined, controller.signal)
       .then(result => { if (!controller.signal.aborted) setEarlier(result.after); })
-      .catch(() => { if (!controller.signal.aborted) setEarlier(undefined); });
+      .catch(() => { if (!controller.signal.aborted) setEarlier(null); });
     return () => controller.abort();
   }, [compare, scenarioId]);
-  const previous = earlier && limit(earlier);
-  if (!compare || !earlier || !current || !previous || previous >= current || earlier.baseline.moves.length !== 1
-    || earlier.baseline.delivered_kg >= calculation.baseline.delivered_kg
-    || earlier.baseline.rows.length !== calculation.baseline.rows.length
-    || !earlier.baseline.rows.every(row => calculation.baseline.rows.some(next => next.lot === row.lot && next.requested_kg === row.requested_kg))
-    || earlier.baseline.moves[0].path_id !== calculation.baseline.moves[0].path_id
-    || earlier.baseline.direct_cost_rub !== calculation.baseline.direct_cost_rub) return null;
-  return <p><strong>Эффект изменения внешних условий</strong> · 2 и 5 декабря. Предел полной массы {tonnes(previous)} → {tonnes(current)}.
+  if (!compare || earlier === undefined) return null;
+  const previous = earlier?.baseline.moves[0];
+  const from = previous?.leg_limits?.find(leg => leg.limit_kind === "road");
+  const to = current.leg_limits?.find(leg => leg.limit_kind === "road");
+  const sameLoads = earlier && earlier.baseline.rows.length === calculation.baseline.rows.length
+    && earlier.baseline.rows.every(row =>
+      calculation.baseline.rows.some(next => next.lot === row.lot && next.requested_kg === row.requested_kg));
+  if (!earlier || !sameLoads || !previous || earlier.baseline.moves.length !== 1
+    || previous.path_id !== current.path_id || previous.resource_id !== current.resource_id
+    || previous.latest_start !== current.latest_start || previous.acceptance_at !== current.acceptance_at
+    || earlier.baseline.direct_cost_rub !== calculation.baseline.direct_cost_rub
+    || !from?.gross_limit_kg || !to?.gross_limit_kg || from.gross_limit_kg >= to.gross_limit_kg
+    || from.segment !== to.segment || from.empty_mass_kg == null || from.empty_mass_kg !== to.empty_mass_kg
+    || from.max_kg !== previous.kg || to.max_kg !== current.kg || previous.kg >= current.kg) {
+    return <p>Для отдельного сравнения дорожных условий 2 и 5 декабря недостаточно сопоставимых данных.</p>;
+  }
+  return <p><strong>Эффект изменения внешних условий</strong> · 2 и 5 декабря.
+    Предел полной массы {tonnes(from.gross_limit_kg)} → {tonnes(to.gross_limit_kg)}.
     Исходный план {tonnes(earlier.baseline.delivered_kg)} → {tonnes(calculation.baseline.delivered_kg)} за те же {rub(calculation.baseline.direct_cost_rub)}.
-    Рост загрузки обеспечил новый дорожный допуск.</p>;
+    Рост загрузки обеспечил новый дорожный допуск. Для справки срез 2 декабря пересчитан по текущей версии сценария.</p>;
 }
 
 function Comparison({ scenarioId, result, plan, lot, onLot, onStrategy, canChoose, points, seasonal, saved }: {
