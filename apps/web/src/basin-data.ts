@@ -175,8 +175,8 @@ export const basinData: Partial<Record<string, BasinData>> = {
     places: [
       { id: "2013921", node: "ust-kuyga", label: "Усть-Куйга", position: [135.54876, 70.00208] },
       { id: "2016921", node: "severny", label: "Северный", position: [134.98472, 70.56957] },
-      { id: "2023024", label: "Казачье", position: [136.20555, 70.74153] },
-      { id: "2019184", label: "Нижнеянск", position: [136.13585, 71.4403] },
+      { id: "2023024", node: "kazachye", label: "Казачье", position: [136.20555, 70.74153] },
+      { id: "2019184", node: "nizhneyansk", label: "Нижнеянск", position: [136.13585, 71.4403] },
     ],
   },
   "Индигирка": {

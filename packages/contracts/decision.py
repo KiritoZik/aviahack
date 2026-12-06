@@ -465,7 +465,22 @@ class LotState(Record):
     locations_kg: dict[str, Mass]
 
 
+class ScheduledLeg(Action):
+    carriers: list[str]
+    draft_cm: float | None
+
+
+class ScheduledVoyage(Record):
+    lot: str
+    path_id: str
+    label: str
+    deadline: UTC
+    baseline: bool
+    actions: list[ScheduledLeg]
+
+
 class Snapshot(Record):
+    scheduled_voyages: list[ScheduledVoyage] = Field(default_factory=list, exclude_if=lambda v: not v)
     lot_states: list[LotState] = Field(default_factory=list, exclude_if=lambda v: not v)
     scenario_id: str
     snapshot_id: str

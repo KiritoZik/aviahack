@@ -1,10 +1,36 @@
-from arcticflow.monitoring.facts import lot_states
-from contracts.decision import Bundle, Snapshot, Totals
+from arcticflow.monitoring.facts import lot_states, shipments
+from contracts.decision import Bundle, ScheduledLeg, ScheduledVoyage, Snapshot, Totals
 from forecast.evidence import known_reports
 from forecast.river import forecast, passage_depth_windows
 from logistics.risks.contingency import plan_contingency
 from logistics.risks.decision import evaluate
 from logistics.routing.allocation import allocate
+
+
+def scheduled_voyages(bundle, visible_lots):
+    """Project original schedules even when no feasible assignment remains."""
+    manifest = shipments(bundle)
+    manifest[bundle.shipment.lot] = bundle.shipment
+    carriers = {resource.id: resource.carrier for resource in bundle.resources}
+    voyages = []
+    for state in visible_lots:
+        shipment = manifest[state.lot_id]
+        for path in [shipment.baseline, *shipment.alternatives, *shipment.contingency_paths]:
+            actions = [
+                ScheduledLeg(
+                    segment=leg.segment, origin=leg.origin, destination=leg.destination,
+                    mode=leg.mode, operation=leg.operation, resources=leg.resources,
+                    start=leg.start, end=leg.end,
+                    carriers=[carriers[rid] for rid in leg.resources if rid in carriers],
+                    draft_cm=round(leg.draft_m * 100, 4) if leg.draft_m is not None else None,
+                )
+                for leg in path.legs
+            ]
+            voyages.append(ScheduledVoyage(
+                lot=state.lot_id, path_id=path.id, label=path.label, deadline=shipment.deadline,
+                baseline=path is shipment.baseline, actions=actions,
+            ))
+    return voyages
 
 
 def snapshot(bundle: Bundle, as_of, point: str, cargo: str, revision: str | None = None) -> Snapshot:
@@ -66,12 +92,14 @@ def snapshot(bundle: Bundle, as_of, point: str, cargo: str, revision: str | None
         if bundle.allocation and selected and complete else None
     )
     snapshot_id = f"{bundle.id}/{as_of.isoformat()}/{point}/{cargo}"
+    visible_lots = lot_states(bundle, as_of, point, cargo)
     return Snapshot(
+        scheduled_voyages=scheduled_voyages(bundle, visible_lots),
         scenario_id=bundle.id,
         snapshot_id=f"{snapshot_id}/{revision}" if revision else snapshot_id,
         revision=revision,
         allocation=allocation,
-        lot_states=lot_states(bundle, as_of, point, cargo),
+        lot_states=visible_lots,
         contingency=contingency,
         depth_windows=passage_depth_windows([s.baseline, *s.alternatives], forecasts) if selected else [],
         origin_class=bundle.origin_class,

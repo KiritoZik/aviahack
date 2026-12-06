@@ -1,92 +1,210 @@
-import { useId, useRef } from "react";
-import { yanaWaterway } from "./basin-data";
-import type { Option, Snapshot } from "./contracts";
-import { Icon } from "./icons";
-import { modeLabel, nodeLabel, optionStatus } from "./presentation";
-import "./dispatch-map.css";
+import { useEffect, useRef, useState } from "react";
+import { List, MapPin, Search, X } from "lucide-react";
+import { AtlasCanvas, AtlasSources, overviewReach, type AtlasReach } from "./BasinMap";
+import { basinData, type BasinData, type Position } from "./basin-data";
+import waterways from "./regional-rivers.json";
+import type { Action } from "./contracts";
+import { modeLabel, nodeLabel, stamp } from "./presentation";
 
-type DispatchMapProps = { snapshot: Snapshot; selected: Option | null };
+// Relief extent and generalized Natural Earth rivers from Severny-Alliance-React.
+// Source links and the individual GeoNames IDs are available in AtlasSources.
+const basins = Object.values(basinData).filter((data): data is BasinData => !!data);
+const region: BasinData = {
+  lines: waterways.lines as Position[][],
+  context: [...basins.flatMap(data => data.context), ...waterways.context as BasinData["context"]],
+  places: [
+    ...basins.flatMap(data => data.places),
+    { id: "2027044", label: "Батагай", position: [134.6351, 67.6549] },
+    { id: "deputatsky", label: "Депутатский", position: [139.9811, 69.3108] },
+  ],
+};
 
-function MapContent({ snapshot, route, yana }: { snapshot: Snapshot; route?: Option; yana: boolean }) {
-  const baseline = snapshot.risk?.baseline;
-  const actions = route?.actions ?? [];
-  const depthRisk = yana && snapshot.risk?.status !== "fulfilled"
-    && Boolean(baseline?.reasons.some(reason => reason.includes("недостаточная глубина")));
-  const alternative = Boolean(route && route.id !== baseline?.id);
-  const routeLegend = alternative ? "Выбранный рейс" : "Плановый маршрут";
+const normalize = (text: string) => text.trim().toLocaleLowerCase("ru").replaceAll("ё", "е");
+const name = (action: Action) => action.origin === action.destination
+  ? nodeLabel(action.origin) : nodeLabel(action.origin) + " → " + nodeLabel(action.destination);
 
-  return <>
-    <div className={`dispatch-map-surface${yana ? "" : " dispatch-map-surface--scheme"}`}>
-      {yana ? <div className="dispatch-map-art">
-        <img src="/dispatch-yana-map.svg" width="740" height="310" alt="Русло Яны на участке Северный — Усть-Куйга"/>
-        {depthRisk && <svg className="dispatch-map-risk" viewBox="0 0 740 310" aria-hidden="true">
-          <g transform="translate(368.8 196.4)">
-            <circle r="18" fill="#ac4755" fillOpacity=".13"/>
-            <circle r="9.6" fill="#a33f50" stroke="white" strokeWidth="2.4"/>
-            <path d="M0-4v4.2m0 2.8v.5" fill="none" stroke="white" strokeLinecap="round" strokeWidth="2.1"/>
-          </g>
-          <text x="376" y="174" fill="#8d3745" fontSize="13" fontWeight="680" stroke="#eaf0e3" strokeLinejoin="round" strokeWidth="4" paintOrder="stroke">Риск мелководья</text>
-        </svg>}
-      </div> : actions.length > 0 ? <ol className="dispatch-map-steps" aria-label="Этапы рейса">
-        {actions.map((action, index) => <li key={`${action.segment}-${action.start}-${index}`}>
-          <Icon name={action.operation === "transfer" ? "box" : "route"} size={16}/>
-          <div>
-            <span>{action.operation === "transfer" ? "Перевалка" : modeLabel[action.mode]}</span>
-            <strong>{nodeLabel(action.origin, snapshot.points)}{action.origin !== action.destination && ` → ${nodeLabel(action.destination, snapshot.points)}`}</strong>
-          </div>
-        </li>)}
-      </ol> : <p className="dispatch-map-empty">Для выбранной поставки нет схемы рейса.</p>}
-    </div>
-    {actions.length > 0 && <div className="dispatch-map-caption">
-      <ul className="dispatch-map-legend" aria-label="Условные обозначения">
-        <li><i className="dispatch-map-line" aria-hidden="true"/>{routeLegend}</li>
-        {depthRisk && <li><i className="dispatch-map-dot" aria-hidden="true"/>{alternative ? "Риск для основного рейса" : "Риск мелководья"}</li>}
-        {!yana && route && <li>{optionStatus[route.status]}</li>}
-      </ul>
-      <span>{yana ? "Схема участка" : "Схема рейса"} · без масштаба</span>
-    </div>}
-  </>;
+type Reach = AtlasReach & { action: Action; schematic: boolean };
+type MapItem = { id: string; label: string; type: string; position: Position; keywords?: string };
+
+const mapNode = (id: string) => id.replace("kuiga", "kuyga");
+
+function pathGeometry(action: Action, basin: string): Position[] | undefined {
+  const start = region.places.find(place => place.node === mapNode(action.origin));
+  const finish = region.places.find(place => place.node === mapNode(action.destination));
+  if (!start || !finish || start === finish) return;
+  if (action.mode === "river") {
+    const data = basinData[basin];
+    if (data) return overviewReach(data, start, finish);
+    return;
+  }
+  const [x, y] = start.position;
+  const [endX, endY] = finish.position;
+  return [start.position, [(x + endX) / 2, (y + endY) / 2], finish.position];
 }
 
-export function DispatchMap({ snapshot, selected }: DispatchMapProps) {
-  const panelTitleId = useId();
-  const dialogTitleId = useId();
-  const dialogId = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const opener = useRef<HTMLButtonElement>(null);
-  const closer = useRef<HTMLButtonElement>(null);
-  const route = selected ?? snapshot.risk?.baseline;
-  const waterLeg = route?.actions[0];
-  const yana = route?.actions.length === 1 && waterLeg?.segment === yanaWaterway.segment
-    && waterLeg.mode === "river" && waterLeg.origin === "severny" && waterLeg.destination === "ust-kuyga";
-  const subtitle = yana ? `${yanaWaterway.label} · 126 км` : route?.label;
-
-  function expand() {
-    if (!dialog.current || dialog.current.open) return;
-    dialog.current.showModal();
-    closer.current?.focus();
+function MapSearch({ items, pick }: { items: MapItem[]; pick: (item: MapItem) => void }) {
+  const [query, setQuery] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  const key = normalize(query);
+  const matches = key ? items.filter(item => normalize([item.label, item.type, item.keywords].join(" ")).includes(key)).slice(0, 6) : [];
+  function clear() {
+    setQuery("");
+    field.current?.focus({ preventScroll: true });
   }
+  function choose(item: MapItem) {
+    pick(item);
+    clear();
+  }
+  return <form className="atlas-search" role="search" aria-label="Поиск на карте" onSubmit={event => {
+    event.preventDefault();
+    if (matches.length) choose(matches[0]);
+  }} onKeyDown={event => {
+    if (event.key === "Escape" && query) {
+      event.preventDefault();
+      event.stopPropagation();
+      clear();
+    }
+  }}>
+    <div className="atlas-search-field">
+      <MapPin size={18} aria-hidden/>
+      <input ref={field} value={query} onChange={event => setQuery(event.target.value)}
+        aria-label="Найти пункт или участок" placeholder="Найти пункт или участок"/>
+      {query && <button type="button" className="atlas-search-clear" onClick={clear} aria-label="Очистить поиск"><X size={16}/></button>}
+      <button type="submit" aria-label="Найти на карте"><Search size={18}/></button>
+    </div>
+    {key && (matches.length ? <div className="atlas-search-results">{matches.map(item =>
+      <button key={item.id} type="button" onClick={() => choose(item)}><span>{item.label}</span><small>{item.type}</small></button>
+    )}</div> : <p role="status" className="atlas-search-empty">Совпадений нет. Попробуйте название пункта или участка.</p>)}
+  </form>;
+}
 
-  return <section className="panel dispatch-map-card" aria-labelledby={panelTitleId}>
-    <header className="dispatch-map-head">
-      <div><h2 id={panelTitleId}>Маршрут поставки</h2>{subtitle && <p>{subtitle}</p>}</div>
-      <button ref={opener} className="dispatch-map-icon" type="button" aria-label="Развернуть карту" title="Развернуть карту" aria-haspopup="dialog" aria-controls={dialogId} disabled={!route?.actions.length} onClick={expand}>
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/>
-        </svg>
-      </button>
-    </header>
-    <MapContent snapshot={snapshot} route={route} yana={yana}/>
-    <dialog ref={dialog} id={dialogId} className="dispatch-map-dialog" aria-labelledby={dialogTitleId} onClose={() => opener.current?.focus()}>
-      <header className="dispatch-map-head">
-        <div><h2 id={dialogTitleId}>Маршрут поставки</h2>{subtitle && <p>{subtitle}</p>}</div>
-        <button ref={closer} className="dispatch-map-icon" type="button" aria-label="Закрыть карту" title="Закрыть карту" onClick={() => dialog.current?.close()}>
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-            <path d="m6 6 12 12M18 6 6 18"/>
-          </svg>
-        </button>
-      </header>
-      <MapContent snapshot={snapshot} route={route} yana={yana}/>
-    </dialog>
-  </section>;
+export function DispatchMap({ basin, actions, riskSegment, alternative, preview, title, onRisk, onPick, detail }: {
+  basin: string; actions: Action[]; riskSegment?: string; alternative: boolean; preview: boolean;
+  title?: string; onRisk: () => void; onPick: () => void; detail?: string;
+}) {
+  const [focused, setFocused] = useState(preview);
+  const [selected, setSelected] = useState<string>();
+  const extras = useRef<HTMLDetailsElement>(null);
+  const legend = useRef<HTMLDetailsElement>(null);
+  const legs = actions.map((action, index) => ({ action, id: "leg:" + index, coordinates: pathGeometry(action, basin) }));
+  const reaches: Reach[] = legs.flatMap(({ action, id, coordinates }) => coordinates ? [{
+    id, action, label: name(action), nodes: [mapNode(action.origin), mapNode(action.destination)], coordinates,
+    layer: alternative ? "alternative" : "baseline", risk: riskSegment === action.segment,
+    schematic: action.mode !== "river",
+  }] : []);
+  // An unnamed berth has no coordinates. Draw the known river corridor only.
+  if (!reaches.length && actions.length > 1 && actions.every(item => item.mode === "river")) {
+    const first = actions[0];
+    const last = actions[actions.length - 1];
+    const corridor = { ...first, destination: last.destination, end: last.end };
+    const coordinates = pathGeometry(corridor, basin);
+    if (coordinates) reaches.push({
+      id: "corridor", action: corridor, label: name(corridor), coordinates,
+      nodes: [mapNode(first.origin), mapNode(last.destination)],
+      layer: alternative ? "alternative" : "baseline", schematic: false,
+    });
+  }
+  const items: MapItem[] = [
+    ...region.places.map(place => ({ id: "place:" + place.id, label: place.label, position: place.position, type: "Пункт" })),
+    ...reaches.map(reach => ({ id: reach.id, label: name(reach.action), type: reach.risk ? "Участок риска" : "Участок рейса",
+      position: reach.coordinates[Math.floor(reach.coordinates.length / 2)], keywords: reach.action.segment })),
+  ];
+  const place = region.places.find(item => "place:" + item.id === selected);
+  const leg = legs.find(item => item.id === selected);
+  const corridor = selected === "corridor" && reaches.find(item => item.id === selected);
+  const scope = focused && reaches.length > 0;
+  const route = actions.length ? nodeLabel(actions[0].origin) + " → " + nodeLabel(actions.at(-1)!.destination) : undefined;
+  const schematic = reaches.some(item => item.schematic);
+  const incomplete = legs.some(leg => leg.action.origin !== leg.action.destination && !leg.coordinates);
+  function inspect(id: string) {
+    if (extras.current) extras.current.open = false;
+    if (legend.current) legend.current.open = false;
+    setSelected(id);
+    onPick();
+  }
+  useEffect(() => {
+    function close(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open]")) return;
+      if (extras.current?.open) extras.current.open = false;
+      else if (legend.current?.open) legend.current.open = false;
+      else setSelected(undefined);
+    }
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
+  return <div className="voyage-map-block voyage-map-original">
+    <section className="panel route-panel route-panel--canvas" aria-label="Карта поставки">
+      <div className="panel-header">
+        <div className="panel-title"><div>
+          <h1>{scope ? (alternative ? "Маршрут варианта" : "Маршрут рейса") : "Яна и Индигирка"}</h1>
+          <p>{route ?? "Маршрут для выбора не задан"}{incomplete ? " · часть пути без координат" : schematic ? " · схема" : ""}</p>
+          {alternative && title && <p>{title}</p>}
+        </div></div>
+        <div className="segmented" role="group" aria-label="Вид карты">
+          <button type="button" disabled={!reaches.length} aria-pressed={scope} onClick={() => { setFocused(true); setSelected(undefined); }}>Рейс</button>
+          <button type="button" aria-pressed={!scope} onClick={() => { setFocused(false); setSelected(undefined); }}>Обе реки</button>
+        </div>
+      </div>
+      <figure className="atlas-figure">
+        <AtlasCanvas key={String(scope)} data={region} dashboard basin={basin} route={scope}
+          reaches={reaches} selected={selected} onSelect={inspect}
+          search={focus => <MapSearch items={items} pick={item => { focus(item.position); inspect(item.id); }}/>}/>
+        <details ref={legend} className="atlas-map-meta" data-map-utility="">
+          <summary title="Легенда и источники"><List size={15}/><span className="atlas-utility-label">Легенда и источники</span></summary>
+          <div className="atlas-map-meta-content">
+            <div className="atlas-legend">
+              <span><i className="atlas-key atlas-key--river"/>Обобщённое русло</span>
+              <span><i className={alternative ? "atlas-key atlas-key--alternative" : "atlas-key atlas-key--baseline"}/>{alternative ? "Предпросмотр" : "Исходный рейс"}</span>
+              {riskSegment && <span><i className="atlas-key atlas-key--risk"/>Участок риска</span>}
+              <span><i className="atlas-key atlas-key--place"/>Населённый пункт</span>
+            </div>
+            <p>{schematic ? "Линия соединяет пункты по прямой. Геометрия трассы отсутствует." : "Положение на русле показано обзорно по ближайшим точкам."}</p>
+            <AtlasSources data={region} coordinates/>
+          </div>
+        </details>
+      </figure>
+      <div className="atlas-details" aria-live="polite">
+        {(place || leg || corridor) && <div className="atlas-inspector-frame">
+          <button type="button" className="atlas-close" aria-label="Закрыть объект" onClick={() => setSelected(undefined)}><X size={18}/></button>
+          <div className="atlas-inspector">
+            {place && <>
+              <span className="atlas-inspector-label">Населённый пункт</span><h3>{place.label}</h3>
+              <p>{place.position[1].toFixed(3)}° с. ш., {place.position[0].toFixed(3)}° в. д.</p>
+              {actions.some(action => mapNode(action.origin) === place.node || mapNode(action.destination) === place.node)
+                ? legs.filter(({ action }) => mapNode(action.origin) === place.node || mapNode(action.destination) === place.node).map(({ action, id }) =>
+                  <button type="button" key={id} className="small-button" onClick={() => inspect(id)}>{name(action)} · {stamp(action.start)}</button>)
+                : <p>У выбранной поставки здесь нет операций.</p>}
+            </>}
+            {corridor && <>
+              <span className="atlas-inspector-label">Речной коридор · {title}</span>
+              <h3>{name(corridor.action)}</h3>
+              <p>Координаты причала перевалки отсутствуют. Показано русло между известными пунктами.</p>
+              {detail && <p>{detail}</p>}
+              {legs.map(({ id, action }) => <button type="button" className="small-button" key={id} onClick={() => inspect(id)}>
+                {name(action)} · {stamp(action.start)}
+              </button>)}
+            </>}
+            {leg && <>
+              <span className="atlas-inspector-label">{modeLabel[leg.action.mode]} · {title}</span><h3>{name(leg.action)}</h3>
+              <p>{leg.action.segment}</p><p>{stamp(leg.action.start)} → {stamp(leg.action.end)}</p>
+              {detail && <p>{detail}</p>}
+              {(!leg.coordinates || leg.action.mode !== "river") && <p>Точная привязка плеча к местности отсутствует.</p>}
+              <button type="button" className="atlas-risk-button" onClick={onRisk}>Условия и ограничения</button>
+            </>}
+          </div>
+        </div>}
+      </div>
+      <details ref={extras} className="atlas-map-extras">
+        <summary title="Участки и пункты"><MapPin size={15}/><span className="atlas-utility-label">Участки и пункты</span></summary>
+        <div className="atlas-segment-controls" role="group" aria-label="Участки на карте">
+          {legs.map(({ action, id }) => <button key={id} type="button" aria-pressed={selected === id} onClick={() => inspect(id)}
+            className={riskSegment === action.segment ? "atlas-risk-segment" : ""}>
+            {riskSegment === action.segment && "Риск · "}{name(action)}</button>)}
+        </div>
+        <details className="atlas-object-list"><summary>Населённые пункты на карте</summary>
+          <ul>{region.places.map(item => <li key={item.id}><button className="small-button" onClick={() => inspect("place:" + item.id)}>{item.label}</button></li>)}</ul>
+        </details>
+      </details>
+    </section>
+  </div>;
 }

@@ -4,7 +4,6 @@ import type { Action, Evidence, ForecastDay, Option, PassageDepthEstimate, Snaps
 import { tripLabel } from "./dispatch-presentation";
 import { Icon } from "./icons";
 import { date, shortDate, stamp } from "./presentation";
-import "./dispatch-depth.css";
 
 const dayMs = 86_400_000;
 const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });

@@ -1,4 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { CalendarDays, ChevronDown, Waves, X } from "lucide-react";
+import { readMapView, season } from "./voyages";
 import { createRoot } from "react-dom/client";
 import { demoId, fetchEvaluation, fetchSnapshot, listScenarios } from "./api";
 import type { Evaluation, PublishedFact, Scenario, Snapshot, Totals } from "./contracts";
@@ -8,7 +10,6 @@ import { SeasonalCatalog, SeasonalEvidence, seasonalEpisode } from "./SeasonalEv
 import { DispatcherSounding, EvidenceDetails, RiskEvidence, SourceLink } from "./Forecast";
 import { CarrierReplan } from "./CarrierReplan";
 import { decisionUrl, readCarrierLink, type CarrierLink } from "./carrier-api";
-import { DispatchBoard } from "./DispatchBoard";
 import { LotExecution, selectedLotState } from "./LotExecution";
 import { Diagnostics } from "./Diagnostics";
 import { DecisionLog } from "./DecisionLog";
@@ -23,13 +24,17 @@ import { RouteMap } from "./RouteMap";
 import "./styles.css";
 import "./analytics.css";
 import "./dispatch-tools.css";
+import "./dispatch-depth.css";
+import "./dashboard.css";
+
+const DispatchBoard = lazy(() => import("./DispatchBoard"));
 
 const initialUrl = new URLSearchParams(location.search);
 const initialScenario = initialUrl.get("scenario") === "yana-food-v1" ? yanaId : initialUrl.get("scenario");
 const cutoffDate = new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" });
 const customCutoff = "custom";
 const navigation = [
-  { id: "dispatch", label: "Прогноз навигации", short: "Навигация", icon: "waves" },
+  { id: "dispatch", label: "Обзор поставки", short: "Навигация", icon: "waves" },
   { id: "carrier", label: "Перепланирование", short: "Пересчёт", icon: "route" },
   { id: "plan", label: "План завоза", short: "План", icon: "overview" },
   { id: "diagnostics", label: "Диагностика по датам", short: "Сигнал", icon: "clock" },
@@ -59,7 +64,7 @@ function Brand() {
 }
 
 function Field({ label, icon, value, onChange, children }: { label: string; icon: IconName; value: string; onChange: (value: string) => void; children: ReactNode }) {
-  return <label className="field"><span>{label}</span><span className="select-wrap"><Icon name={icon} size={17}/><select value={value} onChange={event => onChange(event.target.value)}>{children}</select><Icon name="down" size={14}/></span></label>;
+  return <label className="field"><span>{label}</span><span className="select-wrap"><Icon name={icon} size={17}/><select aria-label={label} value={value} onChange={event => onChange(event.target.value)}>{children}</select><Icon name="down" size={14}/></span></label>;
 }
 
 function parseCutoff(value: string) {
@@ -231,6 +236,30 @@ function outcomeUrl(revision: string) {
   return url.search;
 }
 
+function downloadHistory(snapshot: Snapshot) {
+  const rows = [
+    ["Срез UTC", "Пункт", "Груз", "Партия", "Тип записи", "Масса, кг", "Событие UTC", "Известно UTC", "Документ"],
+    ...(snapshot.lot_states ?? []).flatMap(lot => [
+      [snapshot.as_of, nodeLabel(lot.point, snapshot.points), snapshot.cargos[lot.cargo] ?? lot.cargo, lot.lot_id, "Обязательство", lot.obligation_kg],
+      [snapshot.as_of, nodeLabel(lot.point, snapshot.points), snapshot.cargos[lot.cargo] ?? lot.cargo, lot.lot_id, "Принято", lot.accepted_kg],
+      [snapshot.as_of, nodeLabel(lot.point, snapshot.points), snapshot.cargos[lot.cargo] ?? lot.cargo, lot.lot_id, "Осталось", lot.remaining_kg],
+    ]),
+    ...snapshot.receipts.map(record => [snapshot.as_of, nodeLabel(record.node, snapshot.points), snapshot.cargos[record.cargo] ?? record.cargo, record.lot,
+      record.kind === "transfer" ? "Перевалка" : "Конечный акт", record.kg, record.occurred_at, record.known_at, record.source_ref ?? record.act_id]),
+  ];
+  const csv = rows.map(row => rows[0].map((_, column) => {
+    const value = row[column] ?? "";
+    const text = String(value).replaceAll('"', '""');
+    return '"' + (/^\s*[=+@-]/.test(text) ? "'" : "") + text + '"';
+  }).join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }));
+  const download = document.createElement("a");
+  download.href = url;
+  download.download = `arcticflow-${snapshot.scenario_id}-${snapshot.as_of.slice(0, 10)}.csv`;
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function History({ snapshot, query, carrierLink }: { snapshot: Snapshot; query: string; carrierLink?: CarrierLink }) {
   const [result, setResult] = useState<Evaluation>();
   const [failed, setFailed] = useState(false);
@@ -311,7 +340,12 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const [point, setPoint] = useState(matchedUrl && entryUrl.get("point") || scenario.default_point || context?.point || "");
   const [cargo, setCargo] = useState(matchedUrl && entryUrl.get("cargo") || scenario.default_cargo || context?.cargo || "");
   const [lot, setLot] = useState(() => matchedUrl ? entryUrl.get("lot") ?? undefined : undefined);
+  const [mapView, setMapView] = useState(() => readMapView(entryUrl));
   const [carrierLink, setCarrierLink] = useState(() => matchedUrl ? readCarrierLink(entryUrl) : undefined);
+  const updateCarrierLink = useCallback((next?: CarrierLink) => {
+    setCarrierLink(next);
+    if (next?.decisionId) setMapView(current => ({ panel: current.panel }));
+  }, []);
   const [outcomeRevision, setOutcomeRevision] = useState(() => matchedUrl ? entryUrl.get("outcome_revision") : null);
   const [view, setView] = useState<{ query: string; data: Snapshot }>();
   const [failed, setFailed] = useState<{ query: string; rejected: boolean }>();
@@ -320,16 +354,23 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
     section: ((matchedUrl || !linkedScenario) && navigation.find(item => item.id === entryUrl.get("section"))?.id) || "dispatch",
   }));
   const { section } = navigationTarget;
+  const workflow = useRef<HTMLDialogElement>(null);
+  const mapScreen = section === "dispatch" || section === "carrier";
+  useLayoutEffect(() => {
+    if (section === "carrier" && workflow.current && !workflow.current.open) workflow.current.showModal();
+  }, [section]);
   const settingsDialog = useRef<HTMLDialogElement>(null);
   const sectionsDialog = useRef<HTMLDialogElement>(null);
   const overview = section === "plan" || section === "route-map" || section === "risk";
   const [basinView, setBasinView] = useState(false);
-  const [preview, setPreview] = useState<{ query: string; path: string }>();
   const query = new URLSearchParams({ as_of: asOf, point, cargo }).toString();
   useEffect(() => {
     const browserQuery = new URLSearchParams(query);
     browserQuery.set("scenario", scenario.id);
     if (section !== "dispatch") browserQuery.set("section", section);
+    if (mapView.panel) browserQuery.set("panel", mapView.panel);
+    if (mapView.path) browserQuery.set("voyage", mapView.path);
+    if (mapView.policy) browserQuery.set("policy", mapView.policy);
     if (lot) browserQuery.set("lot", lot);
     if (outcomeRevision) browserQuery.set("outcome_revision", outcomeRevision);
     if (carrierLink) {
@@ -344,7 +385,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       }
     }
     history.replaceState(null, "", `?${browserQuery}`);
-  }, [carrierLink, lot, outcomeRevision, query, scenario.id, section]);
+  }, [carrierLink, lot, mapView, outcomeRevision, query, scenario.id, section]);
 
   useEffect(() => {
     function restoreView() {
@@ -362,6 +403,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       setCargo(url.get("cargo") || scenario.default_cargo || context?.cargo || "");
       setLot(url.get("lot") || undefined);
       setCarrierLink(readCarrierLink(url));
+      setMapView(readMapView(url));
       setOutcomeRevision(url.get("outcome_revision"));
       settingsDialog.current?.close();
       sectionsDialog.current?.close();
@@ -395,7 +437,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const pointOptions = Object.entries(points);
   const cargoOptions = Object.entries(cargos);
   const basin = seasonal === "winter" ? "Яна · Усть-Куйга — Казачье" : seasonal === "autumn" ? "Индигирка" : seasonal === "air" ? "Яна · авиационный резерв" : context?.basin ?? scenario.label;
-  const selectedPath = preview?.query === query ? preview.path : undefined;
+  const selectedPath = mapView.path;
   const alternate = active?.risk?.options.find(option => option.id === selectedPath);
   const focusedLot = active ? selectedLotState(active, lot) : undefined;
   const diagnosticScope = focusedLot && focusedLot.lot_id !== active?.risk?.lot && active?.risk
@@ -436,6 +478,8 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
 
   function showCutoff(value: string) {
     setDate(value);
+    setMapView(current => ({ panel: current.panel }));
+    setOutcomeRevision(null);
     setCustom(!scenario.reference_cutoffs.includes(value));
     setCutoffDraft(cutoffInput(value));
   }
@@ -461,10 +505,10 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       <option value={customCutoff}>Своё время</option>
     </Field>
     {pointOptions.length > 1 && <Field label="Пункт приёмки" icon="pin" value={point} onChange={id => {
-      setPoint(id); setLot(undefined); setCarrierLink(undefined); setOutcomeRevision(null);
+      setPoint(id); setMapView({}); setLot(undefined); setCarrierLink(undefined); setOutcomeRevision(null);
     }}>{pointOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</Field>}
     {cargoOptions.length > 1 && <Field label="Груз" icon="box" value={cargo} onChange={id => {
-      setCargo(id); setLot(undefined); setCarrierLink(undefined); setOutcomeRevision(null);
+      setCargo(id); setMapView({}); setLot(undefined); setCarrierLink(undefined); setOutcomeRevision(null);
     }}>{cargoOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</Field>}
     {custom && <form className="cutoff-form" noValidate onSubmit={event => {
       event.preventDefault();
@@ -493,8 +537,18 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
   const scoped = section !== "economics" && section !== "seasonal";
   const currentItem = navigation.find(item => item.id === section)!;
   const moreActive = !primaryNav.some(item => item.id === section);
-  return <>
-    <header className="shell-head">
+  return <div className={mapScreen ? "dashboard-shell dashboard-shell--map" : "detail-shell"}>
+    {mapScreen ? <header className="dashboard-topbar" inert={section === "carrier"}>
+      <div className="dashboard-topbar-title">
+        <button className="dashboard-brand-mark" type="button" aria-label="Все разделы" title="Все разделы" onClick={() => sectionsDialog.current?.showModal()}><Waves size={21}/></button>
+        <div className="dashboard-breadcrumb"><span>Северный Альянс</span><strong>Обзор поставки</strong></div>
+        <button type="button" className="dashboard-history" onClick={() => go("history")}>История и экспорт CSV</button>
+      </div>
+      <button type="button" className="dashboard-context-button" aria-haspopup="dialog" onClick={() => settingsDialog.current?.showModal()}>
+        <CalendarDays size={18} aria-hidden/><span><strong>{points[point] ?? point} · {cargos[cargo] ?? cargo}</strong>
+          <small>{season(asOf)} · {stamp(asOf)}</small></span><ChevronDown size={15} aria-hidden/>
+      </button>
+    </header> : <header className="shell-head">
       <div className="shell-head-inner">
         <button type="button" className="shell-home" onClick={() => go("dispatch")} aria-label="Северный Альянс — на главный экран"><Brand/></button>
         <nav className="shell-nav" aria-label="Основная навигация">
@@ -507,7 +561,7 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
           <Icon name="calendar" size={16}/><span><span className="shell-date-label">Данные на </span>{stamp(asOf)}</span><Icon name="down" size={12}/>
         </button>}
       </div>
-    </header>
+    </header>}
     <dialog ref={sectionsDialog} className="dispatch-tools-dialog shell-dialog" aria-labelledby="dispatch-sections-title">
       <header><h2 id="dispatch-sections-title">Все разделы</h2><button className="dispatch-tools-close" type="button" aria-label="Закрыть разделы" onClick={() => sectionsDialog.current?.close()}>×</button></header>
       <nav className="dispatch-sections" aria-label="Разделы диспетчерской">
@@ -524,54 +578,25 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
       <header><h2 id="dispatch-settings-title">Поставка и дата</h2><button className="dispatch-tools-close" type="button" aria-label="Закрыть настройки" onClick={() => settingsDialog.current?.close()}>×</button></header>
       {filters}
       <p>В расчёт входят сведения, доступные к выбранной дате и времени UTC.</p>
-      <button type="button" className="button primary" onClick={() => settingsDialog.current?.close()}>Готово</button>
+      <div className="voyage-actions">
+        <button type="button" className="button primary" onClick={() => settingsDialog.current?.close()}>Готово</button>
+        <button className="small-button" onClick={() => { settingsDialog.current?.close(); go("seasonal"); }}>Сезонные сценарии</button>
+      </div>
     </dialog>
-    {section === "dispatch" ? <main className="dispatch-page" id="main-content" tabIndex={-1}>
-      <div id="dispatch">{active
-        ? <>
-          {seasonal ? <section className="carrier-replan">
-            <header className="carrier-replan-head">
-              <h1 tabIndex={-1}>{scenario.label}</h1>
-              <button className="button primary" type="button" onClick={() => go("carrier")}>{carrierLink?.decisionId ? "Открыть решение и акты" : "Перепланировать общий рейс"}</button>
-            </header>
-            <LotExecution snapshot={active} selectedLot={lot} onLot={setLot} showManifest/>
-            <SeasonalEvidence episode={seasonal} asOf={asOf}/>
-          </section> : <DispatchBoard onSeasonal={() => go("seasonal")} key={active.snapshot_id} snapshot={active} basin={basin} lot={lot} onLot={setLot} hasDecision={Boolean(carrierLink?.decisionId)} onReplan={() => go("carrier")} onShowReserve={() => go("recommendations")}/>}
-          {!carrierLink?.decisionId && carrierLink?.previousDecision && <a className="small-button" href={decisionUrl(carrierLink.previousDecision, scenario.id, asOf, point, cargo, lot)}>Открыть предыдущее решение и акты</a>}
-        </>
-        : <div className="dispatch-loading"><h1 tabIndex={-1}>Обзор поставки</h1>{snapshotState}</div>}
+    {mapScreen ? <main className="dispatch-page" inert={section === "carrier"} aria-hidden={section === "carrier"} id="main-content" tabIndex={-1}>
+      <div id="dispatch">{active ?
+        <Suspense fallback={<p className="dispatch-loading" role="status">Загрузка карты…</p>}>
+          <DispatchBoard key={active.snapshot_id} snapshot={active} basin={basin} lot={lot} onLot={id => { setLot(id); setMapView({ panel: "summary" }); }}
+          go={go} link={carrierLink} view={section === "carrier" ? { ...mapView, panel: undefined } : mapView} change={setMapView}/>
+        </Suspense>
+        : <div className="dispatch-loading"><h1>Обзор поставки</h1>{snapshotState}</div>}
       </div>
     </main> : <main className="desk shell-desk" id="main-content" tabIndex={-1}>
-      {scoped && section !== "carrier" && <header className="page-head" id="plan">
+      {scoped && <header className="page-head" id="plan">
         <p className="page-context"><Icon name="waves" size={16}/>{basin}<Icon name="right" size={13}/>План северного завоза</p>
         <div className="page-selection"><h1 tabIndex={-1}>{points[point] ?? point}</h1><span><Icon name="box" size={17}/>{cargos[cargo] ?? cargo}</span></div>
       </header>}
       {section === "seasonal" ? <div className="desk-content" id="seasonal"><SeasonalCatalog/></div>
-        : section === "carrier" ? <div id="carrier" className="desk-content"><CarrierReplan
-        scenarioId={scenario.id}
-        basin={basin}
-        point={point}
-        pointLabel={points[point] ?? point}
-        cargo={cargo}
-        asOf={asOf}
-        snapshot={active}
-        snapshotUnavailable={Boolean(snapshotError)}
-        lot={lot}
-        link={carrierLink}
-        onLot={setLot}
-        onLink={setCarrierLink}
-        onCutoff={chooseCutoff}
-        onOverview={() => go("dispatch")}
-        onDiagnosis={() => go("diagnostics")}
-        onSeasonal={() => go("seasonal")}
-        onRefresh={() => setRetry(value => value + 1)}
-        onAcceptance={(knownAt, lotId) => {
-          if (Date.parse(knownAt) > Date.parse(asOf)) showCutoff(knownAt);
-          setLot(lotId);
-          setCarrierLink(current => current ? { ...current, live: true } : current);
-          setRetry(value => value + 1);
-        }}
-      /></div>
         : section === "diagnostics" ? <div className="desk-content">
           {active && <>
             <LotExecution snapshot={active} selectedLot={lot} onLot={setLot}/>
@@ -605,11 +630,15 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
         </>}
         {(section === "recommendations" || section === "history") && <LotExecution snapshot={active} selectedLot={lot} onLot={setLot}/>}
         {section === "recommendations" && <><Recommendations snapshot={active} selectedPath={basinView ? undefined : selectedPath} onPreview={path => {
-          setPreview({ query, path });
           setBasinView(false);
-          go("route-map");
+          setMapView({ path });
+          go("dispatch");
         }}/><DecisionLog key={active.snapshot_id} snapshot={active}/></>}
         {section === "history" && <>
+          <div className="voyage-actions">
+            <button className="small-button" onClick={() => go("dispatch")}>Вернуться на карту</button>
+            <button className="small-button" onClick={() => downloadHistory(active)}>Скачать историю CSV</button>
+          </div>
           {carrierLink?.decisionId ? <button className="small-button" type="button" onClick={() => go("carrier")}>Открыть решение и акты</button>
             : carrierLink?.previousDecision && <a className="small-button" href={decisionUrl(carrierLink.previousDecision, scenario.id, asOf, point, cargo, lot)}>Открыть предыдущее решение и акты</a>}
           <History key={active.snapshot_id} snapshot={active} query={historyQuery.toString()} carrierLink={carrierLink}/>
@@ -621,7 +650,29 @@ function Desk({ scenario, catalog, onScenario }: { scenario: Scenario; catalog: 
         </details></footer>
       </div> : snapshotState}
     </main>}
-  </>;
+    {section === "carrier" && <dialog ref={workflow} className="dispatch-tools-dialog dispatch-workflow-dialog" aria-labelledby="workflow-title"
+      onCancel={event => { event.preventDefault(); go("dispatch"); }}>
+      <header><h2 id="workflow-title">Перепланирование</h2>
+        <button type="button" className="small-button" aria-label="Поставка и дата" title="Поставка и дата" onClick={() => settingsDialog.current?.showModal()}><CalendarDays size={17}/><span>Поставка и дата</span></button>
+        <button type="button" className="small-button" aria-label="Закрыть" onClick={() => go("dispatch")}><X size={18}/><span>Закрыть</span></button>
+      </header>
+      <div id="carrier" className="desk-content"><CarrierReplan
+        scenarioId={scenario.id} basin={basin} point={point} pointLabel={points[point] ?? point}
+        cargo={cargo} asOf={asOf} snapshot={active} snapshotUnavailable={Boolean(snapshotError)}
+        preferredPolicy={mapView.policy} previewPath={mapView.path}
+        lot={lot} link={carrierLink} onLot={setLot} onLink={updateCarrierLink} onCutoff={chooseCutoff}
+        onOverview={() => { setMapView({ panel: "summary" }); go("dispatch"); }}
+        onDiagnosis={() => go("diagnostics")} onSeasonal={() => go("seasonal")}
+        onRefresh={() => setRetry(value => value + 1)}
+        onAcceptance={(knownAt, lotId) => {
+          if (Date.parse(knownAt) > Date.parse(asOf)) showCutoff(knownAt);
+          setLot(lotId);
+          setCarrierLink(current => current ? { ...current, live: true } : current);
+          setRetry(value => value + 1);
+        }}
+      /></div>
+    </dialog>}
+  </div>;
 }
 
 function App() {

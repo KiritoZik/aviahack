@@ -230,7 +230,7 @@ function limitOrigin(leg: CarrierLimit) {
   return evidenceStatus[leg.status];
 }
 
-function LegLimits({ limits }: { limits: CarrierLimit[] }) {
+export function LegLimits({ limits }: { limits: CarrierLimit[] }) {
   return <ul className="carrier-replan-reasons">{limits.map((leg, index) => <li key={`${leg.limit_kind}-${leg.segment}-${index}`}>
     <p><strong>{leg.segment}</strong> · {limitLabel[leg.limit_kind]} · {limitOrigin(leg)}</p>
     <p>{displayTime(leg.start)} — {displayTime(leg.end)}</p>
@@ -424,6 +424,8 @@ function Comparison({ result, plan, lot, onLot, onStrategy, canChoose, points, s
 }
 
 type CarrierProps = {
+  preferredPolicy?: PlanKind;
+  previewPath?: string;
   scenarioId: string;
   basin: string;
   point: string;
@@ -466,7 +468,7 @@ async function loadRun(runId: string, token: string, signal: AbortSignal, onJob:
 }
 
 export function CarrierReplan({
-  scenarioId, basin, point, pointLabel, cargo, asOf, snapshot, snapshotUnavailable, lot, link,
+  scenarioId, basin, point, pointLabel, cargo, asOf, snapshot, snapshotUnavailable, lot, link, preferredPolicy, previewPath,
   onLot, onLink, onCutoff, onOverview, onDiagnosis, onSeasonal, onAcceptance, onRefresh,
 }: CarrierProps) {
   const titleId = useId();
@@ -478,7 +480,7 @@ export function CarrierReplan({
   const [example, setExample] = useState<Preview>();
   const [seasonalPreview, setSeasonalPreview] = useState<{ asOf: string; result?: Preview; error?: string }>();
   const [previewRetry, setPreviewRetry] = useState(0);
-  const defaultPolicy = seasonal === "autumn" ? "direct_cost" : "critical";
+  const defaultPolicy = preferredPolicy ?? (seasonal === "autumn" ? "direct_cost" : "critical");
   const [exampleStrategy, setExampleStrategy] = useState<PlanKind>(defaultPolicy);
   const [workStrategy, setWorkStrategy] = useState<PlanKind>(defaultPolicy);
   const [demoDepth, setDemoDepth] = useState("");
@@ -636,11 +638,13 @@ export function CarrierReplan({
     }
   }
 
-  function runDemo(depth_cm: number) {
+  function runDemo(depth_cm: number, firstHour = false) {
     if (!demo) return;
     void perform("demo", async signal => {
       const filters = new URLSearchParams({ as_of: demo.as_of, reference: "true" });
-      const result = await carrierRequest<Preview>(`/preview?${filters}`, undefined, { ...demo.observation, depth_cm }, signal);
+      const result = firstHour
+        ? (await carrierRequest<Demo>(`/demo?first_hour_depth_cm=${depth_cm}`, undefined, undefined, signal)).preview
+        : await carrierRequest<Preview>(`/preview?${filters}`, undefined, { ...demo.observation, depth_cm }, signal);
       setExample(result);
       setExampleStrategy("critical");
       setExampleScope(scope);
@@ -845,6 +849,8 @@ export function CarrierReplan({
         </dl>
       </details>}
     </section>
+    {previewPath && snapshot?.risk?.options.filter(option => option.id === previewPath).map(option =>
+      <p className="carrier-replan-context" key={option.id}>На карте выбран рейс «{option.label}». Подтверждение закрепит рейсы и объёмы выбранной политики общего расчёта.</p>)}
     {isYana && demo && <details className="panel carrier-replan-card carrier-replan-disclosure">
       <summary><Icon name="waves" size={17}/>Учебная проверка промера<span>{stamp(demo.as_of)}</span></summary>
       <p className="carrier-replan-context">Проверьте чувствительность к глубине на учебном срезе {stamp(demo.as_of)}.</p>
@@ -854,14 +860,17 @@ export function CarrierReplan({
         <button className="carrier-replan-preset" type="button" disabled={Boolean(busy)} onClick={() => {
           const nextDepth = demoDepth === "93" ? demo.observation.depth_cm : 93;
           setDemoDepth(String(nextDepth));
-          runDemo(nextDepth);
-        }}>{demoDepth === "93" ? `Вернуть ${number.format(demo.observation.depth_cm)} см` : "Проверить 93 см"}</button>
+          runDemo(nextDepth, nextDepth === 93);
+        }}>{demoDepth === "93" ? `Вернуть ${number.format(demo.observation.depth_cm)} см` : "Проверить 93 см на один час"}</button>
         <button className="button primary" type="submit" disabled={Boolean(busy)}>{busy === "demo" ? "Расчёт…" : "Проверить глубину"}<Icon name="arrow" size={17}/></button>
         {showExample && run && <button type="button" className="small-button" onClick={() => setExampleScope("")}>Вернуться к сохранённому расчёту</button>}
       </form>
     </details>}
     {demoError && <div className="panel carrier-replan-card"><p role="alert">{demoError}</p><button className="small-button" type="button" onClick={() => { setDemoError(""); setDemoRetry(i => i + 1); }}>Повторить загрузку</button></div>}
-    {displayExample && preview && <p className="carrier-replan-context">Учебный расчёт · {stamp(preview.as_of)}</p>}
+    {displayExample && preview && <p className="carrier-replan-context">Учебный расчёт · {stamp(preview.as_of)}
+      {preview.event?.validity && <><br/>{preview.event.segment} · {number.format(preview.event.depth_cm)} см с {stamp(preview.event.validity.start)} до {stamp(preview.event.validity.end)}.
+        Вне интервала действует промер {number.format(demo!.observation.depth_cm)} см.</>}
+    </p>}
     {seasonal && !link && !seasonalAtCutoff && <p className="carrier-replan-status" role="status">Расчёт сценария…</p>}
     {seasonalAtCutoff?.error && !link && <p className="inline-error" role="alert">{seasonalAtCutoff.error} <button type="button" className="small-button" onClick={() => {
       setSeasonalPreview(undefined); setPreviewRetry(value => value + 1);

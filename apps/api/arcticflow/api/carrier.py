@@ -1,11 +1,11 @@
 import time
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
-from contracts.decision import UTC, Bundle, PaidExpense
+from contracts.decision import UTC, Bundle, PaidExpense, Period
 from contracts.event_replan import EventReplanInput
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.exc import OperationalError
 
 from arcticflow.api.decisions import Revision
@@ -83,12 +83,22 @@ def preview_observation(observation: ManualSounding | Observation, as_of: UTC | 
 
 
 @router.get("/demo", response_model=Demo)
-def demo():
+def demo(first_hour_depth_cm: Annotated[float | None, Query(ge=0, le=1000, allow_inf_nan=False)] = None):
     # The published control exercise stays reproducible after private dispatch work.
     with database() as connection:
         bundle = Bundle.model_validate(load_source(connection)["bundle"])
     event = replay_observation(DEMO_OBSERVATION)
     before, after = prepare(bundle, event.known_at, event, [])
+    if first_hour_depth_cm is not None:
+        start = min(leg.start for trip in after.trips for leg in trip.path.legs
+                    if leg.segment == event.segment and leg.operation == "sail")
+        correction = ManualSounding(
+            schema_version=2, segment=event.segment, validity=Period(start=start, end=start + timedelta(hours=1)),
+            depth_cm=first_hour_depth_cm, observed_at=event.known_at, published_at=event.known_at,
+            known_at=event.known_at, source_ref="Учебное уточнение на первый час прохода по участку",
+        )
+        original, event = event, replay_observation(correction)
+        before, after = prepare(bundle, event.known_at, event, [], prior=original)
     preview = calculate_preview(before, after, event)
     return Demo(label=LABEL, as_of=preview.as_of, observation=DEMO_OBSERVATION, preview=preview)
 

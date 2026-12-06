@@ -63,6 +63,20 @@ class CarrierApiTests(unittest.TestCase):
             "source_ref": "Учебный акт Усть-Куйги № 01",
         } | updates
 
+    def test_reference_hour_leaves_the_rest_of_the_route_at_the_original_depth(self):
+        data = self.expect(self.client.get(BASE + "/demo", params={"first_hour_depth_cm": 93}))
+        preview = data["preview"]
+        self.assertEqual(data["observation"]["depth_cm"], 104)
+        for side, expected in (("before", (8000, 7000, 169000)), ("after", (4000, 11000, 68000))):
+            plan = next(p for p in preview[side]["plans"] if p["strategy"] == "critical")
+            self.assertEqual((plan["delivered_kg"], plan["remaining_kg"], plan["direct_cost_rub"]), expected)
+        shared = next(t for t in preview["after"]["trips"] if t["path_id"] == "yana-shared-voyage")
+        limits = [item for item in shared["leg_limits"] if item["limit_kind"] == "depth"]
+        self.assertEqual([(item["start"], item["end"], item["depth_cm"]) for item in limits], [
+            ("2026-09-23T00:00:00Z", "2026-09-23T01:00:00Z", 93),
+            ("2026-09-23T01:00:00Z", "2026-09-23T12:00:00Z", 104),
+        ])
+
     def test_public_preview_and_unauthenticated_write(self):
         self.assertEqual(self.demo["label"], "Северный Альянс")
         before, after = (self.demo["preview"][name] for name in ("before", "after"))

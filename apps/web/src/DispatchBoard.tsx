@@ -1,212 +1,156 @@
-import { useId, useRef, useState } from "react";
-import type { Option, Risk, Snapshot } from "./contracts";
-import { DispatchDecision } from "./DispatchDecision";
-import { DispatchDepth, dispatchDepthMargin } from "./DispatchDepth";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { ChartColumn, ClipboardList, Layers, Route, ShieldAlert, X } from "lucide-react";
+import type { Snapshot } from "./contracts";
+import { decisionUrl, type CarrierLink } from "./carrier-api";
+import { EvidenceDetails, SourceLink } from "./Forecast";
+import { selectedLotState } from "./LotExecution";
 import { DispatchMap } from "./DispatchMap";
-import { tripLabel } from "./dispatch-presentation";
-import { DispatcherSounding, EvidenceDetails, SourceLink } from "./Forecast";
-import { Icon } from "./icons";
-import { LotExecution } from "./LotExecution";
-import { nodeLabel, number, optionStatus, rub, shortDate, stamp, time, tonnes } from "./presentation";
-import "./dispatch-board.css";
+import { SeasonalEvidence } from "./SeasonalEvidence";
+import { Indicators, Risks, Routes, Summary, type Destination, type PanelProps } from "./VoyagePanels";
+import { planVoyage, riverChoices, useMapCalculation, voyageDetail, type MapView, type Voyage } from "./voyages";
+import { number, stamp } from "./presentation";
 
-type BoardProps = {
+const panels = [
+  { id: "summary", label: "Сводка", icon: ClipboardList, content: Summary },
+  { id: "risks", label: "Риски", icon: ShieldAlert, content: Risks },
+  { id: "routes", label: "Варианты", icon: Route, content: Routes },
+  { id: "metrics", label: "Показатели", icon: ChartColumn, content: Indicators },
+] as const;
+
+interface BoardProps {
   snapshot: Snapshot;
   basin: string;
+  link?: CarrierLink;
   lot?: string;
-  hasDecision: boolean;
   onLot: (lot: string) => void;
-  onReplan: () => void;
-  onShowReserve: () => void;
-  onSeasonal: () => void;
-};
-
-const signed = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1, signDisplay: "exceptZero" });
-const hours = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
-const timeLabel = (instant: string) => `${shortDate(instant)} · ${time(instant)}`;
-
-function estimate(risk: Risk, option: Option, totalKg: number | null, acceptedKg: number) {
-  const baseline = risk.baseline;
-  const isBaseline = baseline.id === option.id;
-  const strategy = risk.strategies.find(plan => plan.path_id === option.id);
-  const feasible = !isBaseline && option.status === "feasible" && option.kg > 0;
-  const keepsBaseline = baseline.status === "feasible" && baseline.kg > 0;
-  const projectedKg = isBaseline ? risk.expected_kg : strategy?.deadline_kg
-    ?? (feasible && risk.expected_kg !== null ? risk.expected_kg + option.kg : null);
-  const shortfallKg = isBaseline ? risk.shortfall_kg
-    : totalKg !== null && projectedKg !== null ? Math.max(0, totalKg - projectedKg) : null;
-  const remainingKg = strategy?.remaining_kg
-    ?? (totalKg !== null && projectedKg !== null ? Math.max(0, totalKg - acceptedKg
-      - (keepsBaseline ? baseline.kg : 0) - (feasible ? option.kg : 0)) : null);
-  const costRub = isBaseline ? (keepsBaseline ? baseline.cost_rub : null) : strategy?.total_cost_rub
-    ?? (feasible && risk.expected_kg !== null ? baseline.cost_rub + option.cost_rub : null);
-  const arrival = isBaseline ? (keepsBaseline ? baseline.acceptance_at : null) : strategy?.final_at
-    ?? (feasible && risk.expected_kg !== null ? (keepsBaseline && Date.parse(baseline.acceptance_at) > Date.parse(option.acceptance_at)
-      ? baseline.acceptance_at : option.acceptance_at) : null);
-  return { projectedKg, shortfallKg, remainingKg, costRub, arrival };
+  go: (section: Destination) => void;
+  view: MapView;
+  change: (view: MapView) => void;
 }
 
-function RouteStatus({ option, margin }: { option: Option; margin: number | null }) {
-  const tone = option.status === "excluded" ? "danger" : option.status === "conditional" || option.remaining_request_kg > 0 ? "warn" : "ok";
-  const label = option.status === "excluded" && option.reasons.includes("Прошёл срок мобилизации")
-    ? "Срок мобилизации прошёл"
-    : option.status === "excluded" && margin !== null && margin < 0 ? "Недостаточная глубина"
-    : option.status === "feasible" && option.remaining_request_kg > 0 ? "Ограниченная загрузка"
-    : option.status === "feasible" && margin !== null && margin >= 0 ? "Достаточная глубина" : optionStatus[option.status];
-  return <span className={`dispatch-route-status ${tone}`}>
-    <Icon name={tone === "ok" ? "check" : "alert"} size={13}/>{label}
-  </span>;
-}
-
-function BoardContent({ snapshot, basin, lot, hasDecision, onLot, onReplan, onShowReserve, onSeasonal }: BoardProps) {
-  const { risk } = snapshot;
-  const baseline = risk?.baseline ?? null;
-  const options = risk ? [risk.baseline, ...risk.options] : [];
-  const recommendedId = risk?.strategies.find(plan => plan.strategy === "deliverability")?.path_id ?? risk?.strategies[0]?.path_id;
-  const initialPreview = risk?.options.find(option => option.id === recommendedId && option.status === "feasible")
-    ?? risk?.options.find(option => option.status === "feasible" && option.kg > 0) ?? baseline;
-  const storageKey = `arcticflow:dispatch-plan:${snapshot.snapshot_id}`;
-  const [workingId, setWorkingId] = useState(() => {
-    try {
-      const saved = sessionStorage.getItem(storageKey);
-      return options.find(option => option.id === saved && (option.id === baseline?.id || option.status === "feasible"))?.id;
-    } catch {
-      return undefined;
-    }
-  });
-  const [previewId, setPreviewId] = useState(workingId ?? initialPreview?.id);
-  const [decisionOpen, setDecisionOpen] = useState(false);
-  const selected = options.find(option => option.id === previewId) ?? initialPreview;
-  const applied = options.find(option => option.id === workingId) ?? baseline;
+export default function DispatchBoard({ snapshot, basin, lot, onLot, link, go, view, change }: BoardProps) {
+  const state = useMapCalculation(snapshot, link);
+  const { episode, calculation, saved } = state;
+  const [manualIce, setManualIce] = useState<string>();
+  const [sourcesOpen, setSourcesOpen] = useState(false);
   const sourceDialog = useRef<HTMLDialogElement>(null);
-  const sourceTrigger = useRef<HTMLButtonElement>(null);
-  const sourceTitle = useId();
-  const sourceId = useId();
-  const decisionId = useId();
-  const routesTitleId = useId();
-
-  const lotState = snapshot.lot_states?.find(item => item.lot_id === risk?.lot);
-  const lotAcceptedKg = lotState?.accepted_kg ?? snapshot.receipts.filter(r => r.kind === "final" && r.lot === risk?.lot
-    && r.node === snapshot.point && r.point === snapshot.point && r.cargo === snapshot.cargo).reduce((sum, r) => sum + r.kg, 0);
-  const totalKg = lotState?.obligation_kg ?? (risk && risk.expected_kg !== null && risk.shortfall_kg !== null ? risk.expected_kg + risk.shortfall_kg : null);
-  const working = risk && applied ? estimate(risk, applied, totalKg, lotAcceptedKg) : null;
-  const forecast = selected && risk ? estimate(risk, selected, totalKg, lotAcceptedKg) : null;
-  const margin = dispatchDepthMargin(snapshot, selected);
-  const timing = selected?.status === "feasible" && selected.kg > 0 ? selected.latest_start : null;
-  const slack = timing ? (Date.parse(timing) - Date.parse(snapshot.as_of)) / 3_600_000 : null;
-  const origin = baseline?.actions[0]?.origin;
-  const point = snapshot.points[snapshot.point] ?? snapshot.point;
-  const cargo = snapshot.cargos[snapshot.cargo];
-  const fromNotice22 = snapshot.evidence.some(item => /глубин/i.test(item.measure) && item.source_ref.includes("rech-22"));
-  const hasReservePlans = Boolean(snapshot.contingency?.plans.length && !risk?.strategies.length);
-  const previewUnavailable = selected?.status !== "feasible";
-  const decisionLead = hasReservePlans && previewUnavailable;
-
-  function apply(option: Option) {
-    if (option.id !== baseline?.id && option.status !== "feasible") return;
-    setWorkingId(option.id);
-    setPreviewId(option.id);
-    setDecisionOpen(false);
-    try {
-      sessionStorage.setItem(storageKey, option.id);
-    } catch {
-      // The calculation still works when storage is disabled.
-    }
+  const toolbar = useRef<HTMLDivElement>(null);
+  const board = useRef<HTMLDivElement>(null);
+  const drawer = useRef<HTMLElement>(null);
+  const panelId = useId();
+  const titleId = useId();
+  const active = panels.find(item => item.id === view.panel);
+  const current = selectedLotState(snapshot, lot);
+  const original = snapshot.scheduled_voyages?.find(row => row.lot === current?.lot_id && row.baseline);
+  const voyages = calculation && calculation.status !== "conditional"
+    ? [calculation.baseline, ...calculation.plans].map(planVoyage) : riverChoices(snapshot);
+  const recommended = voyages.find(item => item.id === snapshot.risk?.strategies[0]?.path_id);
+  const policy = view.policy ?? saved?.strategy ?? (episode === "autumn" ? "direct_cost" : "critical");
+  const preview = voyages.find(item => item.id === view.path);
+  const retained = saved && planVoyage(saved);
+  const selected = preview ?? retained ?? voyages.find(item => item.id === policy) ?? voyages[0];
+  const assigned = selected?.plan && [...selected.plan.moves, ...(selected.plan.retained_moves ?? [])]
+    .filter(move => move.assignments.some(item => item.lot === current?.lot_id)).flatMap(move => move.actions ?? []);
+  const focused = assigned?.length ? assigned : selected?.actions;
+  const useSelected = !!focused?.length && (current?.lot_id === snapshot.risk?.lot || !!episode || !!preview || !!assigned?.length);
+  const actions = useSelected ? focused : original?.actions ?? [];
+  const routeTitle = useSelected ? selected?.option?.label ?? selected?.label : original?.label;
+  const riskSegment = snapshot.risk?.status !== "fulfilled" && snapshot.risk?.shortfall_kg
+    ? snapshot.risk.segment : calculation?.trips.flatMap(trip => trip.leg_limits ?? [])
+      .find(limit => limit.status === "unknown" || limit.max_kg === 0)?.segment;
+  function close() {
+    toolbar.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus({ preventScroll: true });
+    change({ ...view, panel: undefined });
   }
-
-  return <div className="dispatch-board">
-    <header className="dispatch-board-heading">
-      <div>
-        <h1 tabIndex={-1}>Прогноз навигации</h1>
-        <p className="dispatch-board-context"><Icon name="waves" size={17}/><span>{basin === "Яна" || basin === "Индигирка" ? `Река ${basin}` : basin}</span><span className="dispatch-board-divider" aria-hidden="true">·</span><span>{origin ? `${nodeLabel(origin, snapshot.points)} → ` : ""}{point}</span>{cargo && <span className="dispatch-board-cargo">{cargo}</span>}</p>
+  useEffect(() => {
+    function escape(event: KeyboardEvent) {
+      if (active && event.key === "Escape" && !event.defaultPrevented && !document.querySelector("dialog[open]")) close();
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  });
+  useLayoutEffect(() => {
+    const root = board.current!;
+    const panel = drawer.current!;
+    const inspector = root.querySelector<HTMLElement>(".atlas-details")!;
+    const extras = root.querySelector<HTMLElement>(".atlas-map-extras")!;
+    panel.scrollTop = 0;
+    // Evaluate controls at their resting positions so a shift cannot oscillate.
+    function arrange() {
+      const bottom = root.getBoundingClientRect().bottom;
+      function overlaps(frame: DOMRect, item: HTMLElement) {
+        const offset = parseFloat(getComputedStyle(item).getPropertyValue("--map-rest-bottom"));
+        const end = bottom - offset;
+        return frame.height > 0 && frame.top < end && frame.bottom > end - item.offsetHeight;
+      }
+      const bounds = panel.getBoundingClientRect();
+      root.toggleAttribute("data-shift-utilities", Array.from(root.querySelectorAll<HTMLElement>("[data-map-utility]")).some(el => overlaps(bounds, el)));
+      root.toggleAttribute("data-shift-extras", getComputedStyle(inspector).visibility === "visible" && overlaps(inspector.getBoundingClientRect(), extras));
+    }
+    const observer = new ResizeObserver(arrange);
+    for (const element of [root, panel, inspector, extras]) observer.observe(element);
+    root.addEventListener("toggle", arrange, true);
+    arrange();
+    return () => { root.removeEventListener("toggle", arrange, true); observer.disconnect(); };
+  }, [active, view.path, selected?.id]);
+  function choose(voyage: Voyage) {
+    change({ path: voyage.id, policy: voyage.plan?.strategy, panel: "routes" });
+    go("carrier");
+  }
+  const props: PanelProps = {
+    snapshot, lot, onLot, actions, state, go, basin, link, selected, voyages,
+    showOnMap: item => change({ path: item.id, policy: item.plan?.strategy, panel: active?.id === "metrics" ? "metrics" : undefined }),
+    choose, recommended, manualIce, setManualIce, preview,
+    showSources: () => { setSourcesOpen(true); sourceDialog.current?.showModal(); },
+  };
+  const river = episode === "autumn" || basin === "Индигирка" ? "Индигирка" : "Яна";
+  return <div className="dispatch-board" ref={board}>
+    <DispatchMap key={[selected?.id, view.path, current?.lot_id].join("/")} actions={actions} basin={river}
+      preview={!!preview} title={routeTitle} riskSegment={riskSegment}
+      alternative={!!preview && preview.id !== voyages[0]?.id}
+      detail={selected && useSelected ? voyageDetail(selected) : undefined} onRisk={() => change({ ...view, panel: "risks" })}
+      onPick={() => { if (active && matchMedia("(max-width: 830px)").matches) change({ ...view, panel: undefined }); }}/>
+    <div className="map-dashboard">
+      <div ref={toolbar} className="map-dashboard-toolbar" role="group" aria-label="Панели диспетчерской">
+        {panels.map(({ id, label, icon: Symbol }) => <button key={id} type="button" data-panel={id}
+          aria-expanded={id === view.panel} aria-controls={panelId} onClick={() => change({ ...view, panel: id === view.panel ? undefined : id })}>
+          <Symbol size={18} aria-hidden/><span>{label}</span>
+        </button>)}
       </div>
-      <div className="carrier-replan-links">
-        <button className="small-button" type="button" onClick={onSeasonal}><Icon name="calendar" size={16}/>Сезонные сценарии</button>
-        <button className="dispatch-board-replan" type="button" onClick={onReplan}><Icon name="route" size={17}/>{hasDecision ? "Открыть сохранённое решение" : "Перепланировать общий рейс"}</button>
-      </div>
-    </header>
-    <LotExecution snapshot={snapshot} selectedLot={lot} onLot={onLot}/>
-    <DispatcherSounding items={snapshot.evidence}/>
-    <div className="dispatch-board-workspace">
-      <section className="dispatch-board-decision" aria-labelledby={`${decisionId}-title`}>
-        <header><h2 id={`${decisionId}-title`}>Расчёт отдельного рейса</h2>
-          {risk && <p>{cargo && `${cargo} · `}Принято {tonnes(lotAcceptedKg)}{totalKg !== null && ` из ${tonnes(totalKg)}`}</p>}
+      <section className="map-dashboard-panel" ref={drawer} id={panelId} hidden={!active} aria-labelledby={titleId}>
+        <header className="map-dashboard-panel-header">
+          <h2 id={titleId}>{active?.label}</h2>
+          <button type="button" onClick={close} aria-label="Свернуть панель"><X size={20}/></button>
         </header>
-        {selected ? <>
-          <div className="dispatch-board-applied" aria-live="polite">
-            <span>Рейс в расчёте <strong>{applied && tripLabel(applied)}</strong></span>
-            {working?.shortfallKg != null && <span className={working.shortfallKg > 0 ? "is-risk" : undefined}>Недопоставка {tonnes(working.shortfallKg)}</span>}
-          </div>
-          <div id={decisionId} className="dispatch-board-preview" aria-live="polite" aria-atomic="true">
-            <h3><small>{selected.id === applied?.id ? "Выбран для расчёта" : "Предпросмотр рейса"}</small>{tripLabel(selected)}</h3>
-            <dl className="dispatch-board-numbers">
-              <div><dt>К сроку</dt><dd>{tonnes(forecast?.projectedKg ?? null)}</dd></div>
-              <div><dt>Запас глубины</dt><dd className={margin === null ? undefined : margin < 0 ? "is-risk" : "is-ready"}>{margin === null ? "—" : `${signed.format(margin)} см`}</dd></div>
-              <div><dt>Приёмка, UTC</dt><dd>{forecast?.arrival ? <time dateTime={forecast.arrival}>{timeLabel(forecast.arrival)}</time> : "—"}</dd></div>
-            </dl>
-            {timing && slack !== null && slack >= 0 ? <p className="dispatch-board-window"><Icon name="clock" size={15}/><span>На подготовку <strong>{hours.format(slack)} ч</strong> · до <time dateTime={timing}>{timeLabel(timing)} UTC</time></span></p>
-              : previewUnavailable && <p className="dispatch-board-window"><RouteStatus option={selected} margin={margin}/></p>}
-            {selected.status === "feasible" && forecast?.remainingKg != null && forecast.remainingKg > 0 && <p className="dispatch-board-remainder">Остаток к перевозке {tonnes(forecast.remainingKg)}</p>}
-          </div>
-          <div className="dispatch-board-decision-actions">
-            {decisionLead && <button className="dispatch-board-primary" type="button" onClick={onShowReserve}><Icon name="route" size={17}/>Открыть резервный план</button>}
-            <button className={decisionLead ? "dispatch-board-replan" : "dispatch-board-primary"} type="button" onClick={() => setDecisionOpen(true)} aria-haspopup="dialog">
-              <Icon name="switch" size={16}/>{selected.id !== applied?.id && !previewUnavailable ? "Выбрать этот рейс" : "Сменить рейс в расчёте"}
-            </button>
-          </div>
-        </> : <p className="dispatch-board-routes-empty">Для выбранной поставки расчёт рейсов недоступен.</p>}
+        {active && <div className="map-dashboard-content">
+          {state.pending && <p role="status">Получаем расчёт рейса…</p>}
+          {state.error && <p role="alert">{state.error} <button className="small-button" onClick={state.retry}>Повторить</button></p>}
+          <active.content {...props}/>
+          {link?.previousDecision && !link.decisionId && <a className="small-button" href={decisionUrl(link.previousDecision, snapshot.scenario_id,
+            snapshot.as_of, snapshot.point, snapshot.cargo, lot)}>Открыть предыдущее решение и акты</a>}
+        </div>}
       </section>
-
-      {risk && <section className="dispatch-board-routes" aria-labelledby={routesTitleId}>
-        <header className="dispatch-board-routes-head">
-          <h2 id={routesTitleId}>Рейсы для поставки</h2>
-          <p>Срок приёмки <time dateTime={risk.deadline}>{stamp(risk.deadline)}</time></p>
-        </header>
-        <ul className="dispatch-route-list">
-          {options.map(option => {
-            const active = selected?.id === option.id;
-            const summary = estimate(risk, option, totalKg, lotAcceptedKg);
-            return <li key={option.id}>
-              <button className="dispatch-route-button" type="button" aria-pressed={active} aria-controls={decisionId} onClick={() => setPreviewId(option.id)}>
-                <i className="dispatch-route-picker" aria-hidden="true"/>
-                <span className="dispatch-route-main">
-                  <strong>{tripLabel(option)}{applied?.id === option.id && <small className="dispatch-route-in-plan">В расчёте</small>}</strong>
-                  <RouteStatus option={option} margin={dispatchDepthMargin(snapshot, option)}/>
-                </span>
-                <span className="dispatch-route-value"><strong>{tonnes(summary.projectedKg)}</strong><small>К сроку</small></span>
-                <span className="dispatch-route-value"><strong>{summary.costRub === null ? "—" : rub(summary.costRub)}</strong><small>Затраты</small></span>
-                <Icon name="right" size={17}/>
-              </button>
-            </li>;
-          })}
-        </ul>
-        {hasReservePlans && !decisionLead && <div className="dispatch-board-reserve"><button type="button" className="dispatch-tools-link" onClick={onShowReserve}>Открыть резервный план<Icon name="right" size={14}/></button></div>}
-      </section>}
     </div>
-    <div className="dispatch-board-grid">
-      <DispatchMap snapshot={snapshot} selected={selected}/>
-      <DispatchDepth snapshot={snapshot} options={options} selected={selected} onSelect={setPreviewId}/>
-    </div>
-    <footer className="dispatch-board-footer">
-      <p>{fromNotice22 ? "Глубина — по РЕЧ-22. " : ""}Партия, флот и тарифы — учебные.</p>
-      <button ref={sourceTrigger} className="dispatch-board-source-link" type="button" aria-haspopup="dialog" aria-controls={sourceId} onClick={() => sourceDialog.current?.showModal()}><Icon name="layers" size={14}/>Источники и допущения</button>
+    <footer className="dispatch-board-footer" data-map-utility="">
+      <button type="button" className="dispatch-board-source-link" aria-haspopup="dialog" onClick={props.showSources}>
+        <Layers size={14}/><span className="atlas-utility-label">Источники и допущения</span>
+      </button>
     </footer>
-    <dialog ref={sourceDialog} id={sourceId} className="dispatch-board-sources" aria-labelledby={sourceTitle} onClose={() => sourceTrigger.current?.focus()}>
-      <header><h2 id={sourceTitle}>Источники и допущения</h2><button className="small-button" type="button" onClick={() => sourceDialog.current?.close()} autoFocus>Закрыть</button></header>
-      <p>Срез <time dateTime={snapshot.as_of}>{stamp(snapshot.as_of)}</time></p>
-      {risk?.basis && <section><h3>Основания расчёта</h3><p>{risk.basis}</p></section>}
-      {selected && selected.reasons.length > 0 && <section><h3>Условия рейса «{tripLabel(selected)}»</h3><ul>{selected.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul></section>}
-      {snapshot.evidence.map(item => <EvidenceDetails key={`${item.source_ref}/${item.measure}/${item.issued_at}/${item.period.start}`} item={item}/>)}
-      {snapshot.published_facts?.map(fact => <section key={`${fact.source_ref}/${fact.scope}/${fact.measure}/${fact.as_at}`}>
-        <h3>{fact.measure}</h3><p>{fact.scope} · {number.format(fact.value_t)} т · доступно с <time dateTime={fact.known_at}>{stamp(fact.known_at)}</time></p>
+    <dialog ref={sourceDialog} className="dispatch-board-sources" aria-label="Источники и допущения" onClose={() => setSourcesOpen(false)}>
+      {sourcesOpen && <>
+      <header><h2>Источники и допущения</h2><button className="small-button" onClick={() => sourceDialog.current?.close()}>Закрыть</button></header>
+      <p>Данные к {stamp(snapshot.as_of)}</p>
+      {episode && <SeasonalEvidence episode={episode} asOf={snapshot.as_of} {...state.evidenceAccess}/>}
+      {snapshot.risk && <section><h3>Основания расчёта</h3><p>{snapshot.risk.basis}</p></section>}
+      {selected && selected.reasons.length > 0 && <section><h3>Условия рейса «{selected.label}»</h3>
+        <ul>{selected.reasons.map((reason, i) => <li key={i}>{reason}</li>)}</ul></section>}
+      {snapshot.evidence.map((item,i) => <EvidenceDetails key={i} item={item}/>)}
+      {snapshot.published_facts?.map(fact => <section key={fact.source_ref + fact.scope + fact.measure + fact.as_at}>
+        <h3>{fact.measure}</h3><p>{fact.scope} · {number.format(fact.value_t)} т · доступно с {stamp(fact.known_at)}</p>
         <p>{fact.quality} <SourceLink source={fact.source_ref}/></p>
       </section>)}
-      <section><h3>Учебные параметры</h3><p>Партия, план, условия рейсов и ставки относятся к сценарию. Итог по выбранному рейсу — расчёт к сроку. Факт отражают конечные акты приёмки.</p></section>
+      <section><h3>Параметры перевозки</h3><p>Заявки, ресурсы и ставки заданы сценарием. Факт исполнения учитывается при конечной приёмке.</p></section>
+      </>}
     </dialog>
-    {decisionOpen && <DispatchDecision key={snapshot.snapshot_id} snapshot={snapshot} selected={selected} applied={applied} onApply={apply} onClose={() => setDecisionOpen(false)}/>}
   </div>;
-}
-
-export function DispatchBoard(props: BoardProps) {
-  return <BoardContent key={props.snapshot.snapshot_id} {...props}/>;
 }

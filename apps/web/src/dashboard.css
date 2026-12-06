@@ -1,0 +1,2635 @@
+/* Карта и выдвижные панели из утверждённого Severny-Alliance-React. */
+.dashboard-shell {
+  --brand-navy: #14243b;
+  --brand-blue: #1d59d2;
+  --brand-gray: #f1f4f9;
+  --brand-white: white;
+  --brand-line: #dce4ef;
+  --brand-muted: #52637a;
+  --brand-radius: 17px;
+  --control-radius: 10px;
+  --board-gap: clamp(12px, 1.4vw, 20px);
+  --board-padding: clamp(15px, 1.65vw, 23px);
+  --river-map: #eef4ed;
+  --route-ink: #2161dc;
+  --risk-alert: #d5223d;
+  --risk-ink: #af172f;
+  --dispatch-surface: #f3f6fa;
+  --dispatch-control: #eaf0f7;
+  --dispatch-selected: #dceaff;
+  --dispatch-focus: #c9deff;
+  --dispatch-blue: var(--brand-blue);
+  --dispatch-ink: var(--brand-navy);
+  --dispatch-muted: var(--brand-muted);
+  color: var(--brand-navy);
+}
+.dashboard-shell :where(button, input, select) {
+  font-family: Inter, Arial, sans-serif;
+}
+.dashboard-shell--map
+  :where(
+    button,
+    input,
+    select,
+    .panel,
+    .panel-header,
+    .segmented,
+    .atlas-canvas,
+    .atlas-tools,
+    .dispatch-depth,
+    .dispatch-depth-chart,
+    .dispatch-depth-signal
+  ) {
+  border: 0;
+  box-shadow: none;
+}
+.dashboard-shell--map
+  :is(.atlas-svg text, .atlas-hit, .atlas-dot, .atlas-reach-outline) {
+  stroke: none;
+}
+.dashboard-shell--map :focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: -2px;
+}
+
+.dispatch-page {
+  --dispatch-ink: #1c3040;
+  --dispatch-muted: #526677;
+  --dispatch-line: #d6e2ea;
+  --dispatch-blue: #265d80;
+  --dispatch-dark: #14364c;
+  --dispatch-teal: #0059bb;
+  --dispatch-red: #963950;
+  --dispatch-radius: 12px;
+  width: 100%;
+  min-width: 0;
+  max-width: 1570px;
+  color: var(--dispatch-ink);
+  margin-inline: auto;
+  padding: clamp(18px, 2.4vw, 35px) clamp(16px, 3vw, 45px) 25px;
+}
+.dispatch-board-footer {
+  color: var(--dispatch-muted);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px 12px;
+  font-size: 12px;
+  display: flex;
+}
+.dispatch-board-source-link {
+  min-height: 38px;
+  color: var(--dispatch-dark);
+  background: 0 0;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 3px;
+  font-size: 13px;
+  font-weight: 630;
+  display: inline-flex;
+}
+.dispatch-board-sources {
+  border-radius: var(--dispatch-radius);
+  width: min(680px, 100vw - 28px);
+  max-height: min(740px, 100dvh - 45px);
+  color: var(--dispatch-ink);
+  background: #fff;
+  padding: 18px 21px;
+  overflow: auto;
+}
+.dispatch-board-sources::backdrop {
+  background: #102a4460;
+}
+.dispatch-board-sources > header {
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  display: flex;
+}
+.dispatch-board-sources > :is(p, section, article) {
+  margin-top: 12px;
+}
+.dispatch-board-sources > section > :is(p, ul) {
+  margin-top: 4px;
+}
+.dispatch-board-sources > :is(section, article) {
+  padding-top: 10px;
+}
+@media (width<=660px) {
+  .dispatch-board-replan,
+  .dispatch-board-source-link {
+    min-height: 44px;
+  }
+}
+@media (width<=385px) {
+  .dispatch-page {
+    padding-inline: 12px;
+  }
+}
+:where(.dashboard-shell--map) .atlas-map-object {
+  cursor: pointer;
+}
+:where(.dashboard-shell--map) .atlas-map-object .atlas-hit {
+  fill: transparent;
+  pointer-events: all;
+}
+:where(.dashboard-shell--map) .atlas-map-object text {
+  fill: var(--desk-ink);
+  stroke: #f0f3ea;
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: 12px;
+  font-weight: 650;
+}
+:where(.dashboard-shell--map) .atlas-map-object .atlas-dot {
+  fill: var(--desk-action);
+  stroke: #fff;
+  stroke-width: 2px;
+}
+:where(.dashboard-shell--map) .atlas-map-object .atlas-marker-symbol {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+:where(.dashboard-shell--map) .atlas-map-object.is-risk .atlas-dot {
+  fill: var(--desk-risk);
+}
+:where(.dashboard-shell--map)
+  .atlas-map-object:is(:hover, :focus-visible, [aria-pressed="true"])
+  .atlas-hit {
+  fill: #bcdbe8;
+  stroke: var(--desk-action);
+  stroke-width: 2px;
+}
+:where(.dashboard-shell--map) .atlas-map-object:focus-visible .atlas-hit {
+  stroke-width: 3px;
+  stroke: #123647;
+}
+:where(.dashboard-shell--map) .atlas-object-list {
+  margin: 12px 0 0;
+  padding: 10px 0;
+}
+:where(.dashboard-shell--map) .atlas-object-list summary {
+  color: var(--desk-action);
+  font-weight: 650;
+  cursor: pointer;
+}
+:where(.dashboard-shell--map) .atlas-object-list ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+}
+:where(.dashboard-shell--map) .atlas-object-list [aria-pressed="true"] {
+  background: var(--desk-action);
+  color: #fff;
+}
+:where(.dashboard-shell--map) .atlas-details {
+  min-width: 0;
+}
+:where(.dashboard-shell--map) .atlas-details .atlas-inspector {
+  margin-top: 6px;
+}
+:where(.dashboard-shell--map) .atlas-details .atlas-inspector h3 {
+  margin: 3px 0;
+}
+:where(.dashboard-shell--map) .atlas-related {
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+}
+:where(.dashboard-shell--map) .atlas-risk-reason {
+  color: var(--desk-risk);
+  font-weight: 620;
+}
+:where(.dashboard-shell--map) .atlas-selection-hint {
+  color: var(--desk-muted);
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+:where(.dashboard-shell--map) .atlas-close {
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  :where(.dashboard-shell--map) .atlas-object-list button {
+    min-height: 38px;
+  }
+}
+.dispatch-page {
+  max-width: 1160px;
+}
+.dispatch-page {
+  --dispatch-ink: var(--brand-navy);
+  --dispatch-muted: var(--brand-muted);
+  --dispatch-line: var(--brand-line);
+  --dispatch-radius: var(--brand-radius);
+}
+.dispatch-board {
+  display: grid;
+  gap: clamp(30px, 5vw, 56px);
+}
+.dispatch-board > * {
+  min-width: 0;
+}
+.voyage-section-head {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 20px;
+}
+.voyage-section-head :is(h1, h2, p) {
+  margin: 0;
+}
+.voyage-section-head h1 {
+  font-size: clamp(28px, 3.2vw, 38px);
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--brand-navy);
+}
+.voyage-section-head h2,
+.voyage-metrics > h2,
+.voyage-map-block .panel-title h2 {
+  font-size: clamp(22px, 2.4vw, 26px);
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--brand-navy);
+}
+.voyage-section-head p,
+.voyage-empty {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--brand-muted);
+}
+.voyage-section-context {
+  margin-bottom: 4px;
+}
+.voyage-definitions {
+  width: 100%;
+  margin: 0;
+}
+.voyage-definitions > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 5px 24px;
+  padding: 13px 0;
+}
+.voyage-definitions dt {
+  color: var(--brand-muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.voyage-definitions dd {
+  margin: 0;
+  color: var(--brand-navy);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.voyage-definitions dd small {
+  display: block;
+  margin-top: 4px;
+  color: var(--brand-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.voyage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  margin-top: 18px;
+}
+.voyage-actions button {
+  min-height: 40px;
+  font-size: 15px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.voyage-link {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 0;
+  background: transparent;
+  color: var(--brand-navy);
+  text-align: left;
+  text-underline-offset: 0.17em;
+}
+.voyage-text-button {
+  border-radius: var(--control-radius);
+  padding: 8px 13px;
+  color: var(--brand-navy);
+  background: var(--brand-white);
+}
+.voyage-text-button:hover {
+  background: var(--brand-gray);
+}
+.voyage-explanation {
+  margin-top: 12px;
+  color: var(--brand-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.voyage-explanation summary {
+  min-height: 39px;
+  padding-block: 8px;
+  color: var(--brand-navy);
+  cursor: pointer;
+}
+.voyage-explanation ul {
+  margin: 4px 0 0;
+  padding-left: 22px;
+}
+.voyage-explanation li + li {
+  margin-top: 6px;
+}
+.voyage-map-block .route-panel {
+  border-radius: var(--brand-radius);
+}
+.voyage-map-block .panel-header {
+  padding: clamp(16px, 2vw, 24px);
+}
+.voyage-map-block .panel-title p {
+  font-size: 15px;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+.voyage-map-block .panel-title .heading-icon {
+  display: none;
+}
+.voyage-map-label {
+  color: var(--brand-muted);
+}
+:where(.dashboard-shell--map) .atlas-canvas {
+  background: #f3f6fa;
+  border-radius: var(--control-radius);
+}
+:where(.dashboard-shell--map) .atlas-map-object text {
+  fill: var(--brand-navy);
+  stroke: #f3f6fa;
+}
+:where(.dashboard-shell--map)
+  .atlas-map-object:is(:hover, :focus-visible, [aria-pressed="true"])
+  .atlas-hit {
+  fill: #e4eef8;
+  stroke: var(--brand-blue);
+}
+.desk .atlas-river,
+.dispatch-page .atlas-river {
+  stroke: #88b7da;
+}
+:where(.dashboard-shell--map) .atlas-reach--baseline {
+  stroke: var(--brand-navy);
+}
+:where(.dashboard-shell--map) .atlas-reach--alternative {
+  stroke: var(--brand-blue);
+}
+:where(.dashboard-shell--map) .atlas-map-object .atlas-dot {
+  fill: var(--brand-blue);
+}
+:where(.dashboard-shell--map) .atlas-inspector-frame {
+  margin-block: 12px 16px;
+  padding: 18px 20px;
+  border-block: 1px solid var(--brand-line);
+  background: var(--brand-white);
+}
+:where(.dashboard-shell--map) .atlas-inspector-frame .atlas-inspector {
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+:where(.dashboard-shell--map)
+  .atlas-inspector-frame
+  .atlas-inspector
+  :is(p, dd),
+:where(.dashboard-shell--map) .atlas-selection-hint {
+  font-size: 15px;
+  line-height: 1.5;
+}
+:where(.dashboard-shell--map) .atlas-tools button,
+:where(.dashboard-shell--map) .atlas-segment-controls button,
+:where(.dashboard-shell--map) .atlas-object-list button {
+  border-radius: var(--control-radius);
+}
+.voyage-metrics {
+  display: grid;
+  gap: 22px;
+}
+.voyage-metrics > h2 {
+  margin: 0;
+}
+.voyage-metrics .dispatch-depth {
+  border-radius: var(--brand-radius);
+}
+.voyage-metrics .dispatch-depth-head p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.voyage-supply h3 {
+  margin: 0 0 14px;
+  color: var(--brand-navy);
+  font-size: 19px;
+}
+.desk :is(.button.primary, .segmented [aria-pressed="true"]),
+.dispatch-page .segmented [aria-pressed="true"] {
+  background: var(--brand-gray);
+  color: var(--brand-navy);
+  border-radius: var(--control-radius);
+}
+@media (max-width: 660px) {
+  .voyage-definitions > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    padding-block: 11px;
+  }
+  .voyage-actions {
+    gap: 7px 17px;
+  }
+}
+.voyage-definitions {
+  max-width: 760px;
+}
+@media (min-width: 661px) {
+  .voyage-definitions > div {
+    grid-template-columns: minmax(185px, 0.7fr) minmax(0, 1fr);
+  }
+}
+.dispatch-board {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--board-gap);
+}
+.dispatch-board > * {
+  grid-column: 1 / -1;
+}
+.voyage-conditions,
+.voyage-options,
+.voyage-supply,
+.dispatch-board-footer {
+  min-width: 0;
+  padding: var(--board-padding);
+  border-radius: var(--brand-radius);
+  background: var(--brand-white);
+}
+.dispatch-board .voyage-brief {
+  display: flex;
+  flex-direction: column;
+}
+.voyage-section-head h1,
+.voyage-section-head h2,
+.voyage-map-block .panel-title h2 {
+  font-size: clamp(20px, 2.25vw, 26px);
+}
+.voyage-definitions > div {
+  gap: 5px 16px;
+}
+.voyage-brief .voyage-definitions > div,
+.voyage-conditions .voyage-definitions > div {
+  grid-template-columns: minmax(115px, 0.75fr) minmax(0, 1fr);
+}
+.voyage-metrics {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--board-gap);
+}
+.voyage-metrics > h2 {
+  grid-column: 1 / -1;
+  font-size: clamp(20px, 2.25vw, 26px);
+}
+.voyage-metrics .dispatch-depth {
+  grid-column: span 7;
+  min-width: 0;
+  background: var(--brand-white);
+}
+.voyage-metrics .voyage-supply {
+  grid-column: span 5;
+}
+.voyage-metrics .dispatch-depth-head {
+  padding-top: var(--board-padding);
+}
+.voyage-metrics .dispatch-depth-signal {
+  color: var(--brand-muted);
+  background: var(--brand-gray);
+}
+.voyage-supply .voyage-definitions > div {
+  grid-template-columns: minmax(0, 1fr) max-content;
+}
+.dispatch-board .dispatch-board-footer {
+  gap: 8px 18px;
+}
+@media (max-width: 860px) {
+  .voyage-metrics > :is(.dispatch-depth, .voyage-supply) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 540px) {
+  .voyage-brief .voyage-definitions > div,
+  .voyage-conditions .voyage-definitions > div {
+    grid-template-columns: 1fr;
+  }
+  .voyage-supply .voyage-definitions > div {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+}
+.dashboard-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.dashboard-brand-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: var(--control-radius);
+  background: #e8f1fa;
+  color: var(--brand-blue);
+}
+.dashboard-topbar {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 12px clamp(16px, 2.4vw, 36px);
+  background: var(--brand-white);
+}
+.dashboard-topbar-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--brand-navy);
+  font-size: 15px;
+  font-weight: 700;
+}
+.dashboard-context-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: var(--control-radius);
+  color: var(--brand-navy);
+  background: var(--brand-white);
+  text-align: left;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.dashboard-context-button:hover {
+  background: var(--brand-gray);
+}
+.dashboard-context-button > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dashboard-context-button strong {
+  font-size: 13px;
+}
+.dashboard-context-button small {
+  font-size: 12px;
+  color: var(--brand-muted);
+}
+.dashboard-context-button svg {
+  flex: 0 0 auto;
+}
+.dashboard-shell > main {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  width: 100%;
+  max-width: 1480px;
+}
+.voyage-brief {
+  padding: 0;
+  background: transparent;
+  gap: var(--board-gap);
+}
+.voyage-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+.voyage-intro .voyage-section-head {
+  margin: 0;
+}
+.voyage-intro .voyage-section-head h1 {
+  font-size: clamp(24px, 2.7vw, 34px);
+}
+.voyage-intro .voyage-intro-route {
+  color: var(--brand-navy);
+  font-size: 16px;
+}
+.voyage-intro-facts,
+.voyage-intro-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0;
+}
+.voyage-intro-facts {
+  column-gap: 18px;
+  font-size: 14px;
+}
+.voyage-intro-facts dt {
+  color: var(--brand-muted);
+}
+.voyage-intro-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.voyage-intro .voyage-actions {
+  margin-top: 0;
+}
+.voyage-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--board-gap);
+  margin: 0;
+}
+.voyage-figure {
+  min-width: 0;
+  padding: clamp(14px, 1.9vw, 24px);
+  border-radius: var(--brand-radius);
+  background: var(--brand-white);
+}
+.voyage-figure dt {
+  margin-bottom: 6px;
+  color: var(--brand-muted);
+  font-size: 14px;
+}
+.voyage-figure dd {
+  margin: 0;
+  color: var(--brand-navy);
+  font-size: clamp(17px, 1.65vw, 23px);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 590px) {
+  .voyage-figures {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .voyage-figure {
+    padding: 11px 14px;
+  }
+  .dashboard-topbar {
+    gap: 8px 12px;
+  }
+  .dashboard-context-button {
+    flex: 1 1 180px;
+  }
+}
+.dispatch-board > .voyage-brief {
+  grid-column: span 7;
+}
+.dispatch-board > .voyage-risks {
+  grid-column: span 5;
+}
+.dispatch-board > :is(.voyage-brief, .voyage-risks) {
+  padding: var(--board-padding);
+  border-radius: var(--brand-radius);
+  background: var(--brand-white);
+}
+.dispatch-board .voyage-brief {
+  gap: 18px;
+}
+.voyage-risks .voyage-section-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.voyage-risks .voyage-section-head h2 svg {
+  flex: 0 0 auto;
+  color: var(--brand-blue);
+}
+.voyage-risks .voyage-definitions > div {
+  grid-template-columns: minmax(0, 1fr) max-content;
+}
+.voyage-risks dd {
+  font-variant-numeric: tabular-nums;
+}
+.voyage-risk-note {
+  margin-block: 14px 6px;
+  padding: 12px 14px;
+  border-radius: var(--control-radius);
+  background: var(--brand-gray);
+}
+.voyage-risk-note h3 {
+  margin: 0 0 4px;
+  color: var(--brand-navy);
+  font-size: 14px;
+}
+.voyage-risk-note p {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--brand-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.voyage-risks .voyage-link {
+  margin-top: 8px;
+}
+.voyage-brief .voyage-figures {
+  gap: 8px;
+}
+.voyage-brief .voyage-figure {
+  padding: 12px;
+  background: var(--brand-gray);
+  border-radius: var(--control-radius);
+}
+.voyage-brief .voyage-figure dd {
+  font-size: clamp(16px, 1.4vw, 19px);
+}
+.voyage-brief .voyage-figure dt {
+  font-size: 13px;
+}
+.voyage-mitigation {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: var(--board-gap);
+  align-items: stretch;
+}
+.voyage-map-block .panel-header {
+  gap: 12px 20px;
+  align-items: flex-start;
+}
+.voyage-map-block .panel-title {
+  align-items: flex-start;
+}
+.voyage-map-block .panel-title .heading-icon {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--brand-blue);
+  background: #e8f3ff;
+}
+.voyage-map-block .panel-title .voyage-map-help {
+  color: var(--brand-muted);
+  font-size: 13px;
+}
+.voyage-map-block .atlas-canvas {
+  height: clamp(420px, 63vh, 640px);
+  margin: 0;
+  background: #f0f6fc;
+  border-radius: 0;
+  border-block: 1px solid var(--brand-line);
+}
+.voyage-map-block .atlas-map-object text {
+  stroke: #f0f6fc;
+  font-size: 13px;
+}
+.voyage-map-block .atlas-context {
+  stroke: #b6cadd;
+}
+.voyage-map-block .atlas-river {
+  stroke: #75a8d1;
+}
+.voyage-map-block .atlas-reach--baseline {
+  stroke: var(--brand-navy);
+}
+.voyage-map-block .atlas-reach--alternative {
+  stroke: var(--brand-blue);
+}
+.voyage-map-block .atlas-risk-line {
+  stroke: #62c2f5;
+  stroke-width: 3.5px;
+}
+.voyage-map-block .atlas-map-object.is-risk .atlas-dot {
+  fill: var(--brand-navy);
+  stroke: #92d8ff;
+}
+.voyage-map-block .atlas-key--risk {
+  background: #62c2f5;
+}
+.voyage-map-block .atlas-legend {
+  padding-block: 12px;
+  gap: 8px 18px;
+}
+.voyage-map-block .atlas-selection-hint {
+  display: none;
+}
+.voyage-map-block .atlas-inspector-frame {
+  background: #f4f8fc;
+}
+@media (max-width: 1100px) {
+  .dispatch-board > :is(.voyage-brief, .voyage-risks) {
+    grid-column: 1 / -1;
+  }
+  .voyage-mitigation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 660px) {
+  .voyage-map-block .atlas-canvas {
+    height: clamp(320px, 54vh, 450px);
+  }
+  .voyage-map-block .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .voyage-map-block .panel-title .heading-icon {
+    display: none;
+  }
+  .voyage-map-block .atlas-legend {
+    gap: 5px 12px;
+  }
+}
+.dispatch-board > .voyage-map-original {
+  grid-column: span 7;
+}
+.dispatch-board > .voyage-brief {
+  grid-column: span 5;
+}
+.dispatch-board
+  > :is(.voyage-risks, .voyage-cargo, .voyage-facts, .voyage-adjustments) {
+  grid-column: 1 / -1;
+}
+.voyage-facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.voyage-facts .voyage-figure {
+  padding: 11px 15px;
+}
+.voyage-facts .voyage-figure dt {
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.voyage-facts .voyage-figure dd {
+  font-size: clamp(15px, 1.5vw, 18px);
+}
+.voyage-map-original .atlas-canvas {
+  height: clamp(300px, 38vh, 390px);
+}
+.voyage-map-original .route-panel {
+  min-height: 100%;
+}
+.voyage-brief .voyage-actions {
+  margin-top: auto;
+}
+.voyage-cargo {
+  min-width: 0;
+  padding: var(--board-padding);
+  border-radius: var(--brand-radius);
+  background: var(--brand-white);
+}
+.voyage-cargo .voyage-section-head {
+  margin-bottom: 12px;
+}
+.voyage-cargo .voyage-figure {
+  padding: 12px 14px;
+  background: var(--brand-gray);
+}
+.voyage-cargo .voyage-figure dd {
+  font-size: 17px;
+}
+.voyage-cargo .voyage-figure small {
+  margin-left: 6px;
+  color: var(--brand-muted);
+  font-weight: 400;
+}
+.voyage-adjustments {
+  display: grid;
+  gap: var(--board-gap);
+}
+.voyage-adjustments > h2 {
+  margin: 0;
+  color: var(--brand-navy);
+  font-size: clamp(20px, 2.25vw, 26px);
+  line-height: 1.25;
+}
+.voyage-map-block .atlas-reach--shared {
+  stroke: var(--brand-blue);
+  stroke-width: 5px;
+}
+:where(.dashboard-shell--map) .atlas-key--shared {
+  background: var(--brand-blue);
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+}
+@media (max-width: 1010px) {
+  .dispatch-board > :is(.voyage-map-original, .voyage-brief) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 660px) {
+  .voyage-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .voyage-facts .voyage-figure {
+    padding: 9px 10px;
+  }
+  .voyage-map-original .atlas-canvas {
+    height: clamp(285px, 46vh, 350px);
+  }
+}
+:where(.dashboard-shell--map) .atlas-search {
+  position: absolute;
+  z-index: 3;
+  top: 13px;
+  left: 13px;
+  width: min(292px, calc(100% - 65px));
+  color: var(--brand-navy);
+  cursor: auto;
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: auto;
+}
+:where(.dashboard-shell--map) .atlas-search-field {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  gap: 7px;
+  padding-left: 10px;
+  background: #fff;
+  border-radius: 9px;
+}
+:where(.dashboard-shell--map) .atlas-search-field > svg {
+  flex: 0 0 auto;
+  color: var(--brand-blue);
+}
+:where(.dashboard-shell--map) .atlas-search-field input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  align-self: stretch;
+  color: var(--brand-navy);
+  background: transparent;
+  padding: 8px 0;
+  font: inherit;
+  font-size: 13px;
+}
+:where(.dashboard-shell--map) .atlas-search-field input::placeholder {
+  color: var(--brand-muted);
+  opacity: 1;
+}
+:where(.dashboard-shell--map) .atlas-search-field button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  align-self: stretch;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 0 8px 8px 0;
+  background: transparent;
+  color: var(--brand-blue);
+  cursor: pointer;
+}
+:where(.dashboard-shell--map) .atlas-search-field .atlas-search-clear {
+  flex-basis: 27px;
+  color: var(--brand-muted);
+}
+:where(.dashboard-shell--map) .atlas-search-results,
+:where(.dashboard-shell--map) .atlas-search-empty {
+  margin: 6px 0 0;
+  padding: 4px;
+  border-radius: 9px;
+  background: #fff;
+  list-style: none;
+}
+:where(.dashboard-shell--map) .atlas-search-results button {
+  display: grid;
+  width: 100%;
+  gap: 2px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  color: var(--brand-navy);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+:where(.dashboard-shell--map) .atlas-search-results button:hover,
+:where(.dashboard-shell--map) .atlas-search-field button:hover {
+  background: var(--brand-gray);
+}
+:where(.dashboard-shell--map) .atlas-search-results small,
+:where(.dashboard-shell--map) .atlas-search-empty {
+  color: var(--brand-muted);
+  font-size: 12px;
+}
+:where(.dashboard-shell--map) .atlas-search-empty {
+  padding: 8px 10px;
+}
+.voyage-map-block .atlas-tools {
+  background: #fff;
+  border-radius: 10px;
+}
+.voyage-map-block .atlas-tools button {
+  color: var(--brand-navy);
+}
+.voyage-map-block .atlas-tools button:disabled {
+  color: #78899a;
+}
+.voyage-map-block .atlas-map-object.is-anchor .atlas-dot {
+  r: 7;
+}
+.voyage-map-block .atlas-inspector-frame {
+  margin: 3px 14px 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #fff;
+}
+.voyage-map-block .atlas-inspector-frame .atlas-close {
+  color: var(--brand-blue);
+}
+:where(.dashboard-shell--map) .atlas-search-results {
+  max-height: min(212px, 36vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dashboard-brand-mark {
+  flex-basis: 39px;
+  height: 39px;
+  color: #fff;
+  background: #255ed7;
+}
+.dashboard-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 11px;
+  border-radius: var(--control-radius);
+  background: #fff;
+  color: var(--brand-blue);
+  white-space: nowrap;
+}
+.dashboard-back:hover {
+  background: var(--brand-gray);
+}
+.dashboard-topbar {
+  min-height: 68px;
+  padding-block: 9px;
+}
+.dashboard-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+}
+.dashboard-breadcrumb > span {
+  color: var(--brand-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.dashboard-breadcrumb > strong {
+  padding-left: 12px;
+}
+.dashboard-history {
+  margin-inline-start: 8px;
+  padding: 0;
+  background: transparent;
+  color: var(--brand-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+  cursor: default;
+}
+.dashboard-context-button {
+  padding-inline: 12px;
+  background: var(--brand-gray);
+}
+.dashboard-context-button > svg:first-child {
+  color: var(--brand-blue);
+}
+.dashboard-shell > main {
+  padding-inline: clamp(14px, 2.4vw, 36px);
+}
+.dashboard-shell > .dispatch-page {
+  padding-top: clamp(16px, 2.3vw, 32px);
+}
+.voyage-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  align-items: end;
+  justify-content: space-between;
+}
+.voyage-heading h3 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 40px);
+  font-weight: 750;
+  letter-spacing: -0.042em;
+  line-height: 1.12;
+}
+.voyage-heading p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  align-items: center;
+  margin: 8px 0 0;
+  color: var(--brand-muted);
+  font-size: 14px;
+}
+.voyage-heading p svg {
+  color: var(--brand-blue);
+}
+.voyage-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: var(--control-radius);
+  background: var(--brand-blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+}
+.voyage-primary:hover {
+  background: #184bb4;
+}
+.voyage-facts {
+  gap: var(--board-gap);
+}
+.voyage-facts .voyage-figure {
+  padding: clamp(11px, 1.25vw, 17px);
+  border-radius: var(--brand-radius);
+}
+.voyage-facts .voyage-figure dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 33px;
+  margin-bottom: 9px;
+  font-size: 12px;
+  font-weight: 550;
+}
+.voyage-facts .voyage-figure dd {
+  font-size: clamp(14px, 1.6vw, 25px);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.voyage-figure-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 33px;
+  height: 33px;
+  color: var(--brand-blue);
+  background: #eaf1ff;
+  border-radius: 9px;
+}
+.dispatch-board > .voyage-map-original {
+  grid-column: span 8;
+}
+.dispatch-board > .voyage-side {
+  grid-column: span 4;
+  display: grid;
+  align-content: start;
+  gap: var(--board-gap);
+}
+.voyage-side > section {
+  min-width: 0;
+  padding: var(--board-padding);
+  border-radius: var(--brand-radius);
+  background: var(--brand-white);
+}
+.dispatch-board .voyage-brief {
+  gap: 0;
+}
+.voyage-side .voyage-section-head {
+  margin: 0 0 12px;
+}
+.voyage-side .voyage-section-head h2,
+.voyage-map-block .panel-title h2 {
+  font-size: clamp(17px, 1.5vw, 22px);
+  letter-spacing: -0.02em;
+}
+.voyage-side .voyage-section-head p {
+  font-size: 13px;
+}
+.voyage-side .voyage-definitions > div {
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  padding-block: 9px;
+}
+.voyage-side .voyage-definitions dt {
+  font-size: 12px;
+}
+.voyage-side .voyage-definitions dd {
+  font-size: 13px;
+  text-align: right;
+}
+.voyage-stops {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: var(--control-radius);
+  background: #eff5ff;
+  list-style: none;
+}
+.voyage-stops li {
+  position: relative;
+  padding-left: 23px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.voyage-stops li + li {
+  padding-top: 10px;
+}
+.voyage-stops li:before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+}
+.voyage-stops li + li:before {
+  top: 15px;
+  background: var(--route-ink);
+}
+.voyage-stops li + li:after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 8px;
+  height: 19px;
+}
+.voyage-risk-note {
+  padding: 12px;
+  border-radius: var(--control-radius);
+  background: #fff3e7;
+}
+.voyage-risk-note h3,
+.voyage-risks .voyage-section-head h2 svg {
+  color: var(--risk-ink);
+}
+.voyage-risk-note p {
+  color: #664631;
+  font-size: 13px;
+}
+.voyage-risks .voyage-link {
+  font-size: 13px;
+}
+.voyage-map-block .panel-header {
+  padding: var(--board-padding);
+  align-items: center;
+}
+.voyage-map-block .panel-title p {
+  font-size: 13px;
+}
+.voyage-map-block .panel-title .voyage-map-help {
+  font-size: 12px;
+}
+.voyage-map-block .segmented {
+  padding: 3px;
+  background: var(--brand-gray);
+}
+.voyage-map-block .segmented button {
+  min-height: 33px;
+}
+.voyage-map-block .segmented button[aria-pressed="true"] {
+  color: var(--brand-blue);
+  background: #fff;
+}
+.voyage-map-block .atlas-canvas {
+  margin-inline: 12px;
+  background: var(--river-map);
+  border-radius: 13px;
+}
+.voyage-map-original .atlas-canvas {
+  height: clamp(340px, 44vh, 500px);
+}
+.voyage-map-block .atlas-graticule path {
+  stroke: #ccdcd5;
+}
+.voyage-map-block .atlas-context {
+  stroke: #9fbfd2;
+}
+.voyage-map-block .atlas-river {
+  stroke: #7aaecd;
+}
+.voyage-map-block .atlas-map-object text {
+  fill: #203848;
+  stroke: var(--river-map);
+}
+.voyage-map-block .atlas-map-object.is-anchor text {
+  font-weight: 750;
+}
+.voyage-map-block .atlas-reach--baseline {
+  stroke: var(--route-ink);
+}
+.voyage-map-block .atlas-reach--alternative,
+.voyage-map-block .atlas-reach--shared {
+  stroke: #176f70;
+}
+.voyage-map-block .atlas-key--shared {
+  background: #176f70;
+}
+.voyage-map-block .atlas-risk-line {
+  stroke: var(--risk-alert);
+}
+.voyage-map-block .atlas-map-object.is-risk .atlas-dot {
+  fill: var(--risk-alert);
+  stroke: #fff;
+}
+.voyage-map-block .atlas-key--risk {
+  height: 0;
+  background: transparent;
+}
+.voyage-map-block .atlas-object-list {
+  margin-top: 0;
+  padding: 10px 16px;
+}
+:where(.dashboard-shell--map) .atlas-search-field,
+.voyage-map-block .atlas-tools {
+  border-radius: 12px;
+}
+.voyage-map-block .atlas-tools button {
+  border-radius: 0;
+}
+@media (max-width: 1080px) {
+  .dispatch-board > :is(.voyage-map-original, .voyage-side) {
+    grid-column: 1 / -1;
+  }
+  .dispatch-board > .voyage-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+@media (max-width: 660px) {
+  .dispatch-board > .voyage-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .voyage-map-original .atlas-canvas {
+    height: clamp(300px, 48vh, 360px);
+  }
+  .voyage-map-block .atlas-canvas {
+    margin-inline: 8px;
+  }
+  .dashboard-breadcrumb > strong {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  .dashboard-topbar-title {
+    flex-basis: 100%;
+  }
+  .dashboard-context-button {
+    flex: 1;
+  }
+}
+.dashboard-shell--map {
+  height: 100dvh;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.dashboard-shell--map .dashboard-topbar {
+  min-height: 60px;
+  padding: 7px clamp(12px, 2vw, 24px);
+}
+.dashboard-shell--map > .dispatch-page {
+  min-height: 0;
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+}
+.dashboard-shell--map #dispatch,
+.dashboard-shell--map .dispatch-board {
+  height: 100%;
+}
+.dashboard-shell--map .dispatch-board {
+  --map-edge: 16px;
+  --map-controls-edge: var(--map-edge);
+  --map-dashboard-width: 412px;
+  --map-left-panel-width: min(330px, calc(100% - 2 * var(--map-edge)));
+  --map-inspector-top: 137px;
+  --map-inspector-bottom: 12px;
+  position: relative;
+  display: block;
+  isolation: isolate;
+  background: var(--river-map);
+}
+.voyage-map-original,
+.route-panel--canvas {
+  height: 100%;
+}
+.voyage-map-original .route-panel--canvas {
+  position: relative;
+  border-radius: 0;
+}
+.route-panel--canvas .atlas-figure {
+  display: contents;
+}
+.voyage-map-original .route-panel--canvas .atlas-canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  touch-action: none;
+}
+.route-panel--canvas .atlas-search {
+  top: var(--map-edge);
+  left: var(--map-edge);
+  width: var(--map-left-panel-width);
+}
+.route-panel--canvas .atlas-search-field {
+  min-height: 48px;
+}
+.route-panel--canvas .atlas-search-field input {
+  font-size: 14px;
+}
+.route-panel--canvas .atlas-north {
+  --map-rest-bottom: 238px;
+  top: auto;
+  right: calc(var(--map-controls-edge) + 17px);
+  bottom: var(--map-rest-bottom);
+}
+.voyage-map-original .route-panel--canvas .atlas-tools {
+  --map-rest-bottom: 96px;
+  right: var(--map-controls-edge);
+  bottom: var(--map-rest-bottom);
+}
+.voyage-map-original .route-panel--canvas .atlas-tools button {
+  width: 44px;
+  height: 44px;
+}
+.voyage-map-original .route-panel--canvas .panel-header {
+  position: absolute;
+  z-index: 1;
+  top: 76px;
+  left: var(--map-edge);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  width: var(--map-left-panel-width);
+  min-height: 0;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: #fff;
+}
+.route-panel--canvas .panel-title {
+  padding-inline: 4px;
+}
+.route-panel--canvas .panel-title .heading-icon {
+  display: none;
+}
+.voyage-map-original .route-panel--canvas .panel-title h1 {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.voyage-map-original .route-panel--canvas .panel-title p {
+  margin-top: 1px;
+  font-size: 11px;
+}
+.route-panel--canvas .segmented {
+  margin-left: auto;
+}
+.route-panel--canvas :is(.atlas-search-results, .atlas-search-empty) {
+  position: absolute;
+  top: calc(var(--map-inspector-top) - var(--map-edge));
+  width: 100%;
+  margin: 0;
+}
+.route-panel--canvas .atlas-search-results {
+  max-height: min(260px, 40vh);
+}
+.route-panel--canvas .atlas-canvas {
+  isolation: auto;
+}
+.route-panel--canvas .atlas-search {
+  z-index: 6;
+}
+.route-panel--canvas .atlas-tools {
+  z-index: 2;
+}
+.route-panel--canvas .atlas-details {
+  position: absolute;
+  z-index: 3;
+  left: var(--map-edge);
+  top: var(--map-inspector-top);
+  width: var(--map-left-panel-width);
+  max-height: calc(
+    100% - var(--map-inspector-top) - var(--map-inspector-bottom)
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 14px;
+}
+.voyage-map-original .route-panel--canvas .atlas-inspector-frame {
+  margin: 0;
+  border-radius: 14px;
+}
+.route-panel--canvas .atlas-no-map {
+  position: absolute;
+  inset: 32% 20% auto;
+  text-align: center;
+}
+.route-panel--canvas :is(.atlas-map-meta, .atlas-map-extras) {
+  position: absolute;
+  z-index: 4;
+  bottom: 48px;
+  max-width: calc(100% - 2 * var(--map-edge));
+  max-height: min(270px, 40dvh);
+  overflow: auto;
+  border-radius: 11px;
+  background: #fff;
+}
+.route-panel--canvas .atlas-map-extras {
+  --map-rest-bottom: 48px;
+  left: var(--map-edge);
+  bottom: var(--map-rest-bottom);
+}
+.route-panel--canvas .atlas-map-meta {
+  --map-rest-bottom: 60px;
+  right: var(--map-controls-edge);
+  bottom: var(--map-rest-bottom);
+}
+.route-panel--canvas :is(.atlas-map-meta, .atlas-map-extras) > summary {
+  padding: 8px 12px;
+  color: var(--brand-navy);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.route-panel--canvas .atlas-map-extras[open] {
+  width: min(320px, calc(100% - 2 * var(--map-edge)));
+}
+.route-panel--canvas :is(.atlas-map-meta, .atlas-map-extras) > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+.route-panel--canvas .atlas-map-meta > summary svg {
+  flex: none;
+}
+.route-panel--canvas .atlas-map-meta[open] {
+  width: min(340px, calc(100% - 2 * var(--map-edge)));
+}
+.route-panel--canvas .atlas-object-list {
+  margin-top: 0;
+}
+.dashboard-shell--map .dispatch-board-footer {
+  position: absolute;
+  z-index: 2;
+  --map-rest-bottom: 12px;
+  right: var(--map-controls-edge);
+  bottom: var(--map-rest-bottom);
+  width: fit-content;
+  padding: 2px 9px;
+  border-radius: 8px;
+}
+.dashboard-shell--map .dispatch-board-footer p {
+  display: none;
+}
+.map-dashboard {
+  position: absolute;
+  inset: var(--map-edge) var(--map-edge) auto auto;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  width: var(--map-dashboard-width);
+  max-width: calc(100% - 2 * var(--map-edge));
+  pointer-events: none;
+}
+.map-dashboard-toolbar,
+.map-dashboard-panel {
+  pointer-events: auto;
+}
+.map-dashboard-toolbar {
+  display: flex;
+  justify-content: space-evenly;
+  padding: 4px 0;
+  border-radius: 13px;
+  background: #fff;
+}
+.map-dashboard-toolbar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 5px 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--brand-navy);
+  font-size: 12px;
+  font-weight: 650;
+}
+.map-dashboard-toolbar button svg {
+  flex: 0 0 auto;
+  color: var(--brand-blue);
+}
+.map-dashboard-toolbar button:is(:hover, [aria-expanded="true"]) {
+  background: #eaf1ff;
+  color: var(--brand-blue);
+}
+.map-dashboard-panel {
+  min-width: 0;
+  max-height: min(690px, calc(100dvh - 203px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 17px;
+  background: #fff;
+}
+.map-dashboard-panel-header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  background: #fff;
+}
+.map-dashboard-panel-header h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.map-dashboard-panel-header button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--brand-gray);
+  color: var(--brand-navy);
+}
+.map-dashboard-content:not([hidden]) {
+  display: grid;
+  gap: 13px;
+  padding: 14px;
+}
+.map-dashboard-content > * {
+  min-width: 0;
+}
+.map-dashboard-content .voyage-heading {
+  align-items: start;
+  gap: 10px;
+}
+.map-dashboard-content .voyage-heading h3 {
+  font-size: 25px;
+}
+.map-dashboard-content .voyage-heading p {
+  font-size: 13px;
+}
+.map-dashboard-content .voyage-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.map-dashboard-content .voyage-facts .voyage-figure {
+  padding: 9px;
+  background: var(--brand-gray);
+  border-radius: 10px;
+}
+.map-dashboard-content .voyage-facts .voyage-figure dt {
+  margin-bottom: 4px;
+}
+.map-dashboard-content .voyage-facts .voyage-figure dd {
+  font-size: 14px;
+}
+.map-dashboard-content .voyage-facts .voyage-figure-icon {
+  flex-basis: 27px;
+  height: 27px;
+}
+.map-dashboard-content
+  :is(
+    .voyage-brief,
+    .voyage-cargo,
+    .voyage-conditions,
+    .voyage-options,
+    .voyage-supply,
+    .voyage-risks
+  ) {
+  padding: 12px;
+  border-radius: 12px;
+}
+.map-dashboard-content
+  :is(
+    .voyage-cargo,
+    .voyage-brief,
+    .voyage-conditions,
+    .voyage-options,
+    .voyage-risks
+  )
+  .voyage-section-head {
+  margin-bottom: 10px;
+}
+.map-dashboard-content
+  :is(.voyage-section-head h2, .voyage-adjustments > h2, .voyage-metrics > h2) {
+  font-size: 18px;
+}
+.map-dashboard-content .voyage-cargo .voyage-figures {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.map-dashboard-content .voyage-cargo .voyage-figure {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.map-dashboard-content .voyage-cargo .voyage-figure dd {
+  white-space: nowrap;
+  font-size: 14px;
+}
+.map-dashboard-content :is(.voyage-mitigation, .voyage-metrics) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.map-dashboard-content .voyage-metrics > * {
+  grid-column: 1 / -1;
+}
+@media (min-width: 831px) {
+  .route-panel--canvas .atlas-north {
+    --map-rest-bottom: 209px;
+    right: calc(var(--map-controls-edge) + 14px);
+  }
+  .voyage-map-original .route-panel--canvas .atlas-tools {
+    --map-rest-bottom: 86px;
+  }
+  .voyage-map-original .route-panel--canvas .atlas-tools button {
+    width: 38px;
+    height: 38px;
+  }
+  .route-panel--canvas .atlas-map-meta {
+    --map-rest-bottom: 48px;
+  }
+  .route-panel--canvas .atlas-map-extras {
+    --map-rest-bottom: 40px;
+  }
+  .route-panel--canvas :is(.atlas-map-meta, .atlas-map-extras) > summary {
+    min-height: 32px;
+    padding: 5px 9px;
+  }
+  .dashboard-shell--map .dispatch-board-footer {
+    --map-rest-bottom: 8px;
+    padding: 1px 7px;
+  }
+  .dispatch-board-footer .dispatch-board-source-link {
+    min-height: 32px;
+    padding-block: 4px;
+    font-size: 12px;
+  }
+  .dispatch-board[data-shift-utilities] {
+    --map-controls-edge: calc(
+      var(--map-dashboard-width) + var(--map-edge) + 10px
+    );
+  }
+  .dispatch-board[data-shift-extras] .atlas-map-extras {
+    left: calc(var(--map-edge) + var(--map-left-panel-width) + 10px);
+  }
+}
+@media (max-width: 830px) {
+  .dashboard-shell--map .dispatch-board {
+    --map-edge: 10px;
+    --map-left-panel-width: min(330px, calc(100% - 72px));
+    --map-inspector-bottom: 76px;
+  }
+  .map-dashboard {
+    inset: auto var(--map-edge) 10px;
+    width: auto;
+  }
+  .dispatch-board[data-shift-utilities] .map-dashboard {
+    left: 62px;
+  }
+  .dispatch-board[data-shift-utilities] .route-panel--canvas .atlas-tools {
+    left: var(--map-edge);
+    right: auto;
+    bottom: 172px;
+  }
+  .dispatch-board[data-shift-utilities] .route-panel--canvas .atlas-north {
+    left: calc(var(--map-edge) + 17px);
+    right: auto;
+    bottom: 314px;
+  }
+  .dispatch-board[data-shift-utilities] .atlas-map-meta {
+    left: var(--map-edge);
+    right: auto;
+    bottom: 121px;
+    z-index: 6;
+  }
+  .dashboard-shell--map
+    .dispatch-board[data-shift-utilities]
+    .dispatch-board-footer {
+    bottom: 34px;
+    padding: 0;
+  }
+  .dispatch-board[data-shift-utilities]
+    :is(
+      .atlas-map-meta > summary,
+      .atlas-map-extras > summary,
+      .dispatch-board-source-link
+    ),
+  .dispatch-board[data-shift-extras] .atlas-map-meta > summary {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    min-height: 42px;
+    padding: 0;
+  }
+  .dispatch-board[data-shift-utilities]
+    :is(.atlas-map-meta, .atlas-map-extras, .dispatch-board-source-link)
+    .atlas-utility-label,
+  .dispatch-board[data-shift-extras]
+    :is(.atlas-map-extras, .atlas-map-meta)
+    .atlas-utility-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .map-dashboard-toolbar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    padding: 4px;
+  }
+  .map-dashboard-toolbar button {
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 2px;
+    min-height: 48px;
+    font-size: 10px;
+  }
+  .map-dashboard-panel {
+    max-height: min(60dvh, calc(100dvh - 215px));
+  }
+  .route-panel--canvas .atlas-north {
+    --map-rest-bottom: 274px;
+    right: 26px;
+  }
+  .voyage-map-original .route-panel--canvas .atlas-tools {
+    --map-rest-bottom: 132px;
+  }
+  .route-panel--canvas .atlas-map-meta {
+    --map-rest-bottom: 84px;
+  }
+  .route-panel--canvas .atlas-map-meta > summary {
+    min-height: 42px;
+  }
+  .route-panel--canvas .atlas-map-extras {
+    --map-rest-bottom: 84px;
+  }
+  .dispatch-board[data-shift-extras] .atlas-map-extras {
+    inset: var(--map-inspector-top) var(--map-edge) auto auto;
+  }
+  .dispatch-board[data-shift-extras] .atlas-map-extras > summary {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .dispatch-board:has(.map-dashboard-panel:not([hidden]))
+    .route-panel--canvas
+    .atlas-details {
+    visibility: hidden;
+  }
+  .dashboard-shell--map .dispatch-board-footer {
+    --map-rest-bottom: 122px;
+    min-height: 44px;
+    right: auto;
+    left: var(--map-edge);
+  }
+  .dispatch-board:has(.atlas-inspector-frame) .dispatch-board-footer {
+    visibility: hidden;
+  }
+}
+@media (max-width: 460px) {
+  .dashboard-shell--map .dashboard-topbar {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .dashboard-shell--map .dashboard-topbar-title {
+    flex: none;
+  }
+  .dashboard-breadcrumb {
+    display: none;
+  }
+  .dashboard-history {
+    max-width: 90px;
+    margin-inline-start: 0;
+    font-size: 11px;
+  }
+  .dashboard-shell--map .dashboard-context-button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 5px 7px;
+    gap: 6px;
+  }
+  .dashboard-shell--map .dashboard-context-button > span {
+    flex: 1;
+  }
+}
+@media (max-width: 360px) {
+  .dashboard-shell--map .dispatch-board {
+    --map-inspector-top: 174px;
+  }
+  .voyage-map-original .route-panel--canvas .panel-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .route-panel--canvas .segmented {
+    margin-left: 0;
+    justify-self: start;
+  }
+}
+.map-dashboard-content .voyage-brief .voyage-definitions > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+}
+.map-dashboard-content .voyage-brief .voyage-definitions dd {
+  text-align: right;
+}
+.voyage-risks > .voyage-primary {
+  margin-top: 12px;
+}
+.dashboard-shell > .risk-analysis-page {
+  max-width: 1040px;
+}
+.voyage-decision-switch {
+  display: grid;
+  gap: 4px;
+}
+.voyage-decision-trigger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: var(--control-radius);
+  background: #fff;
+  color: var(--brand-navy);
+  font-size: 13px;
+  font-weight: 650;
+}
+.voyage-decision-trigger:is(:hover, [aria-expanded="true"]) {
+  background: #eaf1ff;
+  color: var(--brand-blue);
+}
+.voyage-conditions .voyage-section-head h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.voyage-option-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.voyage-option-card {
+  display: grid;
+  gap: 16px;
+  padding: clamp(12px, 1.5vw, 18px);
+  border-radius: var(--control-radius);
+  background: var(--dispatch-surface);
+  min-width: 0;
+}
+.voyage-option-card[data-working="true"] {
+  --brand-muted: #394e6a;
+  background: #c8daf4;
+}
+.voyage-option-card[data-working="true"]
+  :is(.voyage-option-map, .voyage-text-button) {
+  color: #174ca9;
+}
+.voyage-option-kind {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--brand-white);
+  color: var(--brand-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.voyage-option-card h3 {
+  margin: 0;
+  color: var(--brand-navy);
+  font-size: 19px;
+  line-height: 1.25;
+}
+.voyage-option-result {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  color: var(--brand-muted);
+  font-size: 13px;
+}
+.voyage-option-result strong {
+  color: var(--brand-navy);
+  font-size: clamp(23px, 2.4vw, 31px);
+  font-weight: 700;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+}
+.voyage-option-card .voyage-definitions > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  padding: 5px 0;
+}
+.voyage-option-card .voyage-definitions :is(dt, dd) {
+  font-size: 13px;
+}
+.voyage-option-card .voyage-definitions dd {
+  text-align: right;
+}
+.voyage-option-changes {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--brand-white);
+}
+.voyage-option-changes h4 {
+  margin: 0 0 3px;
+  font-size: 13px;
+  color: var(--brand-navy);
+}
+.voyage-option-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.voyage-option-actions
+  :is(.voyage-option-choose, .voyage-option-map, .voyage-option-current) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.voyage-option-choose {
+  padding: 8px 11px;
+  background: var(--brand-blue);
+  color: var(--brand-white);
+  cursor: pointer;
+}
+.voyage-option-choose:is(:hover, :focus-visible) {
+  background: #174ca9;
+}
+.voyage-option-map {
+  padding: 8px;
+  background: transparent;
+  color: var(--brand-blue);
+  cursor: pointer;
+}
+.voyage-option-map:is(:hover, :focus-visible) {
+  background: var(--dispatch-selected);
+}
+.voyage-option-current {
+  color: var(--brand-navy);
+}
+.voyage-decision-switch small {
+  display: block;
+  margin-top: 2px;
+  color: var(--brand-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.dashboard-shell--map
+  :is(
+    svg text,
+    .atlas-hit,
+    .atlas-dot,
+    .atlas-reach-outline,
+    .atlas-course-marker
+  ) {
+  stroke: none !important;
+}
+#root :where(.dashboard-shell--map) :where(.voyage-figure dd, .risk-output strong, .voyage-definitions dd) {
+  font-variant-numeric: tabular-nums;
+}
+#root :where(.dashboard-shell--map) :where(.map-dashboard-panel-header) {
+  padding: 12px 16px;
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .map-dashboard-panel-header h2,
+    .voyage-conditions .voyage-section-head h3
+  ) {
+  font-size: 16px;
+  font-weight: 720;
+  line-height: 1.3;
+}
+#root :where(.dashboard-shell--map) :where(.map-dashboard-content:not([hidden])) {
+  gap: 20px;
+}
+#root :where(.dashboard-shell--map) :where(.map-dashboard-content .voyage-facts) {
+  gap: 8px;
+}
+#root :where(.dashboard-shell--map) :where(.map-dashboard-content .voyage-facts .voyage-figure) {
+  padding: 10px 12px;
+  background: #f0f3f7;
+  border-radius: 12px;
+}
+#root :where(.dashboard-shell--map) :where(.map-dashboard-content .voyage-facts .voyage-figure-icon) {
+  flex-basis: 18px;
+}
+#root :where(.dashboard-shell--map) :where(.map-dashboard-content .voyage-cargo .voyage-figure) {
+  padding: 5px 0;
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .atlas-search-field,
+    .atlas-search-results,
+    .atlas-search-empty,
+    .atlas-tools,
+    .atlas-inspector-frame
+  ) {
+  background: var(--brand-white);
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .atlas-search-field button,
+    .atlas-tools button,
+    .atlas-map-meta > summary,
+    .atlas-map-extras > summary
+  ) {
+  border-radius: var(--control-radius);
+}
+#root :where(.dashboard-shell--map) :where(.route-panel--canvas .atlas-tools) {
+  padding: 2px;
+}
+#root :where(.dashboard-shell--map) :where(.route-panel--canvas .atlas-map-object .atlas-hit) {
+  fill: transparent;
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .route-panel--canvas
+      .atlas-map-object:is(:hover, :focus-visible, [aria-pressed="true"])
+      .atlas-dot
+  ) {
+  fill: #153f8a;
+  transform: scale(1.14);
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .route-panel--canvas
+      .atlas-map-object.is-risk:is(
+        :hover,
+        :focus-visible,
+        [aria-pressed="true"]
+      )
+      .atlas-dot
+  ) {
+  fill: var(--risk-ink);
+}
+#root :where(.dashboard-shell--map) :where(.atlas-canvas:focus-visible) {
+  background: #e2eee2;
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    select,
+    textarea,
+    input:not([type="radio"], [type="checkbox"]),
+    .dashboard-back,
+    .atlas-inspector .small-button
+  ) {
+  background-color: var(--dispatch-surface);
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .route-panel--canvas .segmented,
+    .route-panel--canvas .segmented button,
+    .map-dashboard-toolbar button,
+    .map-dashboard-panel-header button,
+    .map-dashboard-content
+      :is(
+        .voyage-figure-icon,
+        .voyage-brief,
+        .voyage-cargo,
+        .voyage-cargo .voyage-figure,
+        .voyage-stops,
+        .voyage-conditions,
+        .voyage-options,
+        .voyage-supply,
+        .voyage-risk-note,
+        .dispatch-depth,
+        .dispatch-depth-signal,
+        .dispatch-depth-picker select,
+        .voyage-primary,
+        .voyage-text-button,
+        .voyage-decision-trigger
+      )
+  ) {
+  background: transparent;
+  border-radius: 0;
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .map-dashboard-content
+      :is(
+        .voyage-brief,
+        .voyage-cargo,
+        .voyage-conditions,
+        .voyage-options,
+        .voyage-supply,
+        .voyage-risk-note
+      ),
+    .map-dashboard-content .voyage-stops
+  ) {
+  padding-inline: 0;
+}
+#root :where(.dashboard-shell--map) :where(.map-dashboard-content :is(.voyage-primary, .voyage-text-button)) {
+  padding-inline: 0;
+  color: var(--brand-blue);
+}
+#root :where(.dashboard-shell--map) :where(.map-dashboard-content .voyage-risk-note h3) {
+  color: var(--risk-ink);
+}
+#root :where(.dashboard-shell--map) :where(.voyage-decision-trigger) {
+  border-radius: var(--control-radius);
+  color: var(--brand-blue);
+  text-align: left;
+}
+#root :where(.dashboard-shell--map) :where(.voyage-decision-trigger:hover) {
+  background: var(--dispatch-control);
+}
+#root :where(.dashboard-shell--map) :where(.route-panel--canvas .segmented) {
+  padding-block: 0;
+}
+#root :where(.dashboard-shell--map) :where(.atlas-search-field input) {
+  background: transparent;
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .dashboard-context-button,
+    .dashboard-back,
+    .atlas-map-extras > summary,
+    .atlas-map-meta > summary,
+    .dispatch-board-source-link,
+    select
+  ):hover {
+  background-color: var(--dispatch-control);
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .map-dashboard-content
+      :is(.voyage-primary, .voyage-text-button, .voyage-decision-trigger),
+    .map-dashboard-panel-header button,
+    .map-dashboard-toolbar button,
+    .route-panel--canvas .segmented button
+  ):hover {
+  color: #174ca9;
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .map-dashboard-toolbar button[aria-expanded="true"],
+    .voyage-decision-trigger[aria-expanded="true"],
+    .route-panel--canvas .segmented button[aria-pressed="true"]
+  ) {
+  color: #174ca9;
+  font-weight: 750;
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .atlas-key:not(.atlas-key--place):not(.atlas-key--baseline):not(
+        .atlas-key--alternative
+      ):not(.atlas-key--risk):not(.atlas-key--shared)
+  ) {
+  --swatch: #7aaecd;
+}
+#root :where(.dashboard-shell--map) :where(.atlas-key--alternative, .atlas-key--shared, .line-key.green) {
+  --swatch: #176f70;
+}
+#root :where(.dashboard-shell--map) :where(.atlas-key--risk, .line-key.orange) {
+  --swatch: var(--risk-alert);
+}
+#root :where(.dashboard-shell--map) :where(.dispatch-depth-legend i) {
+  --swatch: var(--depth-blue);
+}
+#root :where(.dashboard-shell--map) :where(.dispatch-depth-legend i.cautious) {
+  --swatch: var(--depth-cautious);
+}
+#root :where(.dashboard-shell--map) :where(.voyage-stops li):before {
+  background: #81a9ec;
+}
+#root :where(.dashboard-shell--map) :where(.voyage-stops li + li):before {
+  background: var(--route-ink);
+}
+#root :where(.dashboard-shell--map) :where(.voyage-stops li + li):after {
+  width: 1px;
+  background: #82a7ea;
+}
+@media (max-width: 470px) {
+  .map-dashboard-content .dispatch-depth-head {
+    flex-direction: column;
+  }
+  .map-dashboard-content .dispatch-depth-picker {
+    max-width: 100%;
+  }
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .dashboard-brand-mark,
+    .dashboard-context-button,
+    .dashboard-back,
+    .desk .badge,
+    .risk-evidence-source .badge,
+    .dispatch-depth-picker,
+    .atlas-risk-button,
+    .atlas-inspector .small-button
+  ) {
+  background: transparent;
+}
+#root :where(.dashboard-shell--map) :where(.dashboard-brand-mark) {
+  color: var(--brand-blue);
+}
+#root :where(.dashboard-shell--map) :where(.atlas-risk-button) {
+  color: var(--risk-ink);
+}
+#root :where(.dashboard-shell--map) :where(.dashboard-context-button:hover, .dashboard-back:hover) {
+  color: var(--brand-blue);
+  background: transparent;
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .map-dashboard-panel,
+    .route-panel--canvas .panel-header,
+    .atlas-inspector-frame,
+    .atlas-search-field
+  ) {
+  background: var(--brand-white);
+}
+#root :where(.dashboard-shell--map) :where(.atlas-canvas:focus-visible) .atlas-relief {
+  filter: brightness(0.97);
+}
+:where(.dashboard-shell--map) .atlas-relief,
+:where(.dashboard-shell--map) .atlas-water-label {
+  pointer-events: none;
+}
+.voyage-map-block .atlas-graticule {
+  opacity: 0.53;
+}
+.voyage-map-block .atlas-context {
+  stroke: #91b6cc;
+  stroke-width: 1.15px;
+}
+.voyage-map-block .atlas-river {
+  stroke: #548fb1;
+  stroke-width: 2.3px;
+}
+:where(.dashboard-shell--map) .atlas-water-label {
+  fill: #2d6384;
+  font-size: 15px;
+  font-weight: 720;
+  font-style: italic;
+}
+:where(.dashboard-shell--map) .atlas-sea-label {
+  fill: #3e7087;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+}
+@media (max-width: 830px) {
+  :where(.dashboard-shell--map) .atlas-water-label {
+    font-size: 12px;
+  }
+  :where(.dashboard-shell--map) .atlas-sea-label {
+    display: none;
+  }
+}
+:where(.dashboard-shell--map) .atlas-inspector-frame {
+  position: relative;
+}
+:where(.dashboard-shell--map) .atlas-inspector-frame .atlas-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--brand-navy);
+}
+:where(.dashboard-shell--map) .atlas-inspector-frame .atlas-close:hover {
+  background: var(--dispatch-control);
+}
+:where(.dashboard-shell--map)
+  .atlas-inspector-frame
+  :is(.atlas-inspector-label, .atlas-inspector h3) {
+  padding-inline-end: 30px;
+}
+:where(.dashboard-shell--map) .atlas-inspector-frame .atlas-inspector-label {
+  display: block;
+}
+:where(.dashboard-shell--map) .atlas-inspector-frame .atlas-inspector-head {
+  padding-inline-end: 26px;
+}
+:where(.dashboard-shell--map)
+  .atlas-inspector-frame
+  .atlas-inspector-head
+  :is(.atlas-inspector-label, h3) {
+  padding-inline-end: 0;
+}
+@media (max-width: 360px) {
+  #root :where(.dashboard-shell--map) :where(.map-dashboard-content .voyage-facts) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#root :where(.dashboard-shell--map)
+  :where(
+    .map-dashboard-toolbar [data-panel="risks"] svg,
+    .map-dashboard-toolbar [data-panel="risks"][aria-expanded="true"],
+    .voyage-value-at-risk dd,
+    .risk-output .risk-output-alert,
+    .atlas-risk-reason,
+    .atlas-risk-segment,
+    .atlas-risk-button,
+    .dispatch-depth-signal.bad
+  ) {
+  color: var(--risk-ink);
+}
+#root :where(.dashboard-shell--map) .atlas-search-field input:focus {
+  background: transparent;
+  color: var(--brand-navy);
+  caret-color: var(--brand-navy);
+}
+#root :where(.dashboard-shell--map) :where(.map-dashboard-content .dispatch-depth-chart) {
+  flex-basis: 246px;
+  min-height: 246px;
+}
+#root :where(.dashboard-shell--map) :where(.dispatch-depth-threshold) {
+  stroke: var(--risk-alert);
+  stroke-width: 1.8px;
+}
+#root :where(.dashboard-shell--map) :where(.dispatch-depth-threshold-label) {
+  z-index: 1;
+  padding: 2px 6px;
+  background: transparent;
+  color: var(--risk-ink);
+  font-size: 13px;
+  font-weight: 720;
+}
+#root :where(.dashboard-shell--map) .dispatch-depth-day:is(:hover, :focus, [aria-pressed="true"]) {
+  background: transparent;
+}
+#root :where(.dashboard-shell--map) .dispatch-depth-day:focus-visible time {
+  color: var(--brand-blue);
+  font-weight: 750;
+}
+#root :where(.dashboard-shell--map) :where(.dispatch-depth-point.cautious) {
+  background: var(--depth-cautious);
+}
+@media (max-width: 470px) {
+  #root :where(.dashboard-shell--map) :where(.map-dashboard-content .dispatch-depth-chart) {
+    flex-basis: 220px;
+    min-height: 220px;
+  }
+}
+.map-dashboard-content .voyage-metrics {
+  gap: var(--board-gap);
+}
+.map-dashboard-content .voyage-metrics > section {
+  padding: 0;
+}
+.map-dashboard-content
+  .voyage-metrics
+  :is(.voyage-ice h3, .dispatch-depth-head h2, .voyage-supply h3) {
+  margin: 0;
+  color: var(--brand-navy);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.map-dashboard-content .voyage-metrics :is(.voyage-ice h3, .voyage-supply h3) {
+  margin-bottom: 8px;
+}
+.map-dashboard-content .voyage-metrics .dispatch-depth-head {
+  padding: 0 0 4px;
+}
+.map-dashboard-content .voyage-metrics .dispatch-depth-stamp {
+  margin-inline: 0;
+}
+.map-dashboard-content
+  .voyage-metrics
+  :is(
+    .dispatch-depth-readout,
+    .dispatch-depth-legend,
+    .dispatch-depth-empty,
+    .dispatch-depth-signal
+  ) {
+  padding-inline: 0;
+}
+.map-dashboard-content .voyage-metrics .dispatch-depth-chart {
+  padding-inline-start: 0;
+}
+.voyage-ice .voyage-definitions > div {
+  grid-template-columns: minmax(0, 1fr) max-content;
+}
+.voyage-ice .voyage-definitions dd {
+  text-align: right;
+}
+.ice-probability-form .voyage-actions {
+  gap: 8px 14px;
+  margin-top: 6px;
+}
+.voyage-navigation-risks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-inline-start: 18px;
+  margin: 8px 0 12px;
+  color: var(--risk-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dispatch-workflow-dialog {
+  width: min(940px, 100% - 24px);
+  max-width: calc(100vw - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.dispatch-workflow-dialog > header {
+  flex-wrap: wrap;
+}
+.dispatch-workflow-dialog > header h2 {
+  margin: 0 auto 0 0;
+}
+.dispatch-workflow-dialog > .desk-content { min-width: 0; }
+.dashboard-shell--map .dashboard-brand-mark {
+  border: 0;
+  padding: 0;
+  flex-shrink: 0;
+}
+.dashboard-shell--map .dashboard-history { cursor: pointer; }
+.voyage-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.map-dashboard-content .lot-execution {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.map-dashboard-content .lot-execution-head { flex-wrap: wrap; }
+.map-dashboard-content .lot-execution-head h2 { font-size: 16px; }
+.map-dashboard-content .lot-execution-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.map-dashboard-content .lot-execution-totals dt { overflow-wrap: anywhere; font-size: 12px; }
+@media (max-width: 600px) {
+  .dispatch-workflow-dialog { padding: 14px; max-height: 94dvh; }
+  .dispatch-workflow-dialog > header { gap: 8px; }
+  .dispatch-workflow-dialog > header h2 { width: 100%; }
+}
+
+#root .dashboard-shell--map .route-panel--canvas :is(.segmented, .segmented button, .atlas-tools button, .atlas-inspector-frame, .atlas-search-field input) {
+  border: 0;
+  box-shadow: none;
+}
+.dashboard-shell--map .dashboard-history:hover { color: var(--brand-blue); }
+
+.ice-probability-form { margin-top: 8px; }
+.ice-probability-form .voyage-actions { gap: 8px 14px; margin-top: 6px; }
+.ice-probability-form input { width: 86px; min-height: 40px; padding: 8px; border-radius: 8px; background: var(--brand-gray); }
+.ice-probability-form p { margin: 6px 0; }
+.voyage-risks .voyage-section-head h2 { display: flex; gap: 8px; align-items: center; }
+.voyage-risks .voyage-section-head h2 svg { color: var(--risk-alert); }
+.voyage-risks > p, .voyage-saved, .voyage-conditions, .voyage-brief .voyage-preview {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.voyage-option-card .detail summary { color: var(--brand-blue); }
+.voyage-option-card .detail p { font-size: 13px; line-height: 1.5; }
+.map-dashboard-content .carrier-replan-reasons { padding-left: 14px; overflow-wrap: anywhere; }
+.map-dashboard-content .carrier-replan-detail > div { flex-wrap: wrap; }
+.map-dashboard-content .voyage-metrics .seasonal-evidence { margin: 14px 0 0; }
+.dispatch-workflow-dialog .carrier-replan-head h1 { font-size: clamp(23px, 3vw, 32px); }
+.dispatch-workflow-dialog > header { position: sticky; z-index: 3; top: -22px; padding-block: 12px; background: white; }
+@media (max-width: 600px) {
+  .dispatch-workflow-dialog > header { top: -14px; }
+  .dispatch-workflow-dialog > header h2 { width: auto; font-size: 15px; }
+  .dispatch-workflow-dialog > header .small-button { width: 40px; min-height: 40px; padding: 0; justify-content: center; }
+  .dispatch-workflow-dialog > header .small-button span { display: none; }
+}

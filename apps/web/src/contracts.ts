@@ -222,7 +222,17 @@ export interface PassageDepthEstimate extends Period {
   calibration_cases: number;
 }
 
+export interface ScheduledVoyage {
+  lot: string;
+  path_id: string;
+  label: string;
+  deadline: string;
+  baseline: boolean;
+  actions: Array<Action & { carriers: string[]; draft_cm: number | null }>;
+}
+
 export interface Snapshot {
+  scheduled_voyages?: ScheduledVoyage[];
   contingency?: import("./Contingency").ContingencyAnalysis | null;
   revision?: string;
   allocation?: Allocation | null;

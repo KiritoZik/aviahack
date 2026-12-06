@@ -90,8 +90,48 @@ async function copy(page) {
   return new URL(page.url()).searchParams.get("scenario");
 }
 
+async function mapOverview(page) {
+  await page.goto(base + "/");
+  const panel = page.locator(".map-dashboard-panel");
+  await page.locator(".atlas-canvas").waitFor();
+  assert.equal(await panel.isVisible(), false);
+  await named(page, "Сводка").click();
+  await panel.getByText("Продовольствие", { exact: true }).first().waitFor();
+  await named(page, "Риски").click();
+  await panel.getByText(/Мелководье/).waitFor();
+  await named(page, "Риски").click();
+  await panel.waitFor({ state: "hidden" });
+  await named(page, "Показатели").click();
+  await panel.getByText("Указать вероятность вручную").click();
+  await panel.getByLabel("Вероятность от 0 до 1").fill("0,25");
+  await named(page, "Применить").click();
+  await panel.getByText("Сценарное допущение диспетчера").waitFor();
+  await page.keyboard.press("Escape");
+  await panel.waitFor({ state: "hidden" });
+  await named(page, "Варианты").click();
+  await panel.getByText("Сравнение вариантов", { exact: false }).click();
+  const reserve = panel.locator(".voyage-option-card").filter({ hasText: "Малый резерв" });
+  await reserve.getByText("44 000 ₽", { exact: true }).first().waitFor();
+  await named(reserve, "Маршрут на карте").click();
+  await panel.waitFor({ state: "hidden" });
+  await page.reload();
+  await page.locator(".route-panel .panel-title").getByText(/резервное судно/).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("voyage"), "yana-reserve");
+  assert.equal(new URL(page.url()).searchParams.has("decision_id"), false);
+  await page.locator(".dashboard-context-button").click();
+  await page.getByRole("combobox", { name: "Сценарий", exact: true }).selectOption("demo-indigirka-coal-v1");
+  await page.getByText("Чокурдах → Белая Гора", { exact: true }).first().waitFor();
+  const search = page.getByLabel("Найти пункт или участок");
+  await search.fill("Чок");
+  await search.press("Enter");
+  await page.locator(".atlas-inspector").getByRole("heading", { name: "Чокурдах" }).waitFor();
+  await page.goBack();
+  await page.locator(".route-panel .panel-title").getByText(/резервное судно/).waitFor();
+}
+
 async function winter(page, chromium, errors) {
   await page.goto(selector("yana-food-v2", "dispatch", "2026-09-22T00:00:00Z"));
+  await named(page, "Сводка").click();
   await named(page, "Сезонные сценарии").click();
   await page.getByRole("heading", { name: "Сезонные сценарии" }).waitFor();
   await page.locator(".seasonal-value").getByText("10 т", { exact: false }).waitFor();
@@ -171,6 +211,14 @@ async function winter(page, chromium, errors) {
   await named(page, "К обзору исполнения").click();
   await verifyLot(page, 2, 2);
   await page.getByText("Весь манифест · принято 2 т · осталось 6 т", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText("Весь манифест · принято 2 т · осталось 6 т", { exact: true }).waitFor();
+  await named(page, "История и экспорт CSV").click();
+  const csvDownload = page.waitForEvent("download");
+  await named(page, "Скачать историю CSV").click();
+  const csv = await readFile(await (await csvDownload).path(), "utf8");
+  assert.ok(csv.includes(first.lot_id) && csv.includes("2000") && csv.includes("Конечный акт"));
+  await named(page, "Вернуться на карту").click();
   await named(page, "Открыть решение и акты").click();
   await verifyLot(page, 2, 2);
   const journal = section.getByRole("list", { name: "Операции по решению" });
@@ -221,6 +269,22 @@ async function springAndOctober(page) {
   assert.equal(later.plan.direct_cost_rub, 48000);
   assert.ok(Date.parse(later.plan.latest_start) > Date.parse(first.plan.latest_start));
   assert.equal(later.as_of, oct);
+  for (const [decision, departure] of [[first, "3 окт, 16:00"], [later, "5 окт, 02:00"]]) {
+    const history = new URL(selector(decision.scenario_id, "history", oct));
+    history.searchParams.set("snapshot_id", decision.snapshot_id);
+    history.searchParams.set("run_id", decision.planning_run_id);
+    history.searchParams.set("decision_id", decision.id);
+    await page.goto(history.href);
+    await named(page, "Вернуться на карту").click();
+    await page.locator(".route-panel .panel-title").getByText("Белая Гора → Чокурдах").waitFor();
+    await named(page, "Показатели").click();
+    const metrics = page.locator(".voyage-metrics");
+    await metrics.getByText("Выход · " + departure + " UTC").waitFor();
+    await metrics.getByText(/Индигирка, Белая Гора — Чокурдах/).first().waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("decision_id"), decision.id);
+    await named(page, "Сводка").click();
+    await page.locator(".voyage-saved").getByText(new Intl.NumberFormat("ru-RU").format(decision.plan.direct_cost_rub) + " ₽", { exact: false }).waitFor();
+  }
 }
 
 async function airReserve(page) {
@@ -288,6 +352,8 @@ async function waterAndHistory(page) {
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
     page.on("pageerror", error => errors.push(error.message));
+    await mapOverview(page);
+    console.log("Карта: переключение панелей, ручное допущение, предпросмотр, поиск и возврат по истории.");
     await winter(page, runtime, errors);
     console.log("Зимник: 4 → 8 т, одна бронь, прибытие, повтор акта, по партии 2/2 т, по манифесту 2/6 т.");
     await springAndOctober(page);
