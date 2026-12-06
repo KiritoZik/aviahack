@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const { chromium } = require("playwright");
+const { chooseLot, assertLot } = require("./browser_lot.cjs");
 const { capture } = require("./browser_capture.cjs");
 const { readFile } = require("node:fs/promises");
 const example = require("../data/fixtures/yana-carrier-104.json");
@@ -144,16 +145,14 @@ async function checkLimitingDocument(page) {
     await depth.fill("104");
     await page.getByRole("button", {name:"Проверить глубину"}).click();
     await updated.locator(".carrier-replan-outcome-value strong").getByText("8 т", {exact:true}).waitFor();
-    const execution = page.getByRole("region", {name:"Исполнение партии"});
-    const selectedLot = execution.getByRole("combobox", {name:"Партия"});
-    await selectedLot.selectOption("yana-municipal-equipment-lot-v1");
+    await chooseLot(page, "yana-municipal-equipment-lot-v1");
     await page.getByRole("button",{name:"Лента и первый сигнал"}).click();
     await page.getByRole("heading",{name:"Лента 17–24 сентября"}).waitFor();
     const days = page.locator(".diagnostics-days");
     assert.equal(await days.locator("> li").count(), 8);
     assert.equal(await days.locator('> li').filter({hasText:"Первый сигнал риска"}).locator("button time").getAttribute("datetime"), "2026-09-21T00:00:00Z");
     assert.ok(await days.locator('time[datetime="2026-09-22T00:00:00Z"]').count() >= 2);
-    assert.equal(await selectedLot.inputValue(), "yana-municipal-equipment-lot-v1");
+    await assertLot(page, "yana-municipal-equipment-lot-v1");
     assert.equal(new URL(page.url()).searchParams.get("scenario"), example.scenario_id);
     await page.getByRole("button",{name:"Перейти к перепланированию"}).click();
     await auth(page);
@@ -209,7 +208,7 @@ async function checkLimitingDocument(page) {
     const acceptance = page.getByRole("region", {name:"Конечная приёмка"});
     await acceptance.getByText("В сохранённом решении для выбранной партии нет назначенного объёма.").waitFor();
     assert.equal(await acceptance.getByRole("button", {name:"Записать приёмку"}).count(), 0);
-    await selectedLot.selectOption(receipt.lot_id);
+    await chooseLot(page, receipt.lot_id);
     await accept(page, acceptance, receipt, "Браузерный прогон · акт № 1");
     await closeEnough(page, receipt.accepted_kg / 1000, receipt.remaining_kg / 1000);
     await page.getByRole("button",{name:"К обзору исполнения"}).click();
@@ -247,11 +246,13 @@ async function checkLimitingDocument(page) {
     assert.ok(Date.parse(lateDepth.actual_available_at) > Date.parse(example.as_of));
     await page.getByRole("region",{name:"Проверка прогноза по горизонтам"}).getByRole("row")
       .filter({has:page.locator('time[datetime="2026-09-25"]')}).getByRole("cell", {name:/^105/}).waitFor();
-    const aviation = page.getByRole("region",{name:"Исторический исход"}).locator(".evidence-item", {
+    const history = page.getByRole("dialog", {name:"Исторический исход"});
+    const aviation = history.locator(".evidence-item", {
       hasText:"Овощи доставлены двумя рейсами из Якутска",
     });
     await aviation.getByText("11 · т", {exact:true}).waitFor();
     await page.getByRole("region",{name:"Сводки после среза"}).getByText(rubles.format(148860) + " т",{exact:true}).waitFor();
+    await history.getByText("Партии и объёмы поставки", {exact:true}).click();
     await closeEnough(page, 0, (receipt.accepted_kg + receipt.remaining_kg) / 1000);
     const joint = page.getByRole("region", {name:"Сохранённое сравнение общего рейса"});
     const baseline = joint.getByRole("heading", {name:"Продолжение утверждённых назначений"}).locator("..");

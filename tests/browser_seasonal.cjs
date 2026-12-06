@@ -4,6 +4,7 @@ const { readFile } = require("node:fs/promises");
 const { chromium } = require("playwright");
 
 const { capture } = require("./browser_capture.cjs");
+const { chooseLot, assertLot } = require("./browser_lot.cjs");
 const project = process.env.COMPOSE_PROJECT_NAME;
 assert.ok(project && project !== "arcticflow", "Для браузерной приёмки нужен отдельный Compose-проект");
 const compose = (...args) => execFileSync("docker", ["compose", "-p", project, ...args], { encoding: "utf8" }).trim();
@@ -87,7 +88,7 @@ async function verifyWinterOverview(page, lot, asOf) {
   const current = summary.getByRole("region", { name: "Исполнение партии" });
   const manifest = summary.getByRole("region", { name: "Весь манифест" });
   await verifyLot(page, lot === "lot-01" ? 2 : 0, lot === "lot-01" ? 2 : 4);
-  assert.equal(await current.getByRole("combobox").inputValue(), lot);
+  await assertLot(page, lot);
   assert.deepEqual(await current.locator("dd").allTextContents(), lot === "lot-01"
     ? ["4 т", "2 т", "2 т"] : ["4 т", "0 т", "4 т"]);
   assert.deepEqual(await manifest.locator("dd").allTextContents(), ["8 т", "2 т", "6 т"]);
@@ -159,7 +160,7 @@ async function mapOverview(page) {
   await scenario.selectOption("demo-indigirka-coal-v1");
   await named(page, "Применить").click();
   await page.getByText("Чокурдах → Белая Гора", { exact: true }).first().waitFor();
-  const search = page.getByLabel("Найти пункт или участок");
+  const search = page.getByLabel("Найти пункт, участок или гидропост");
   await search.fill("Чок");
   await search.press("Enter");
   await page.locator(".atlas-inspector").getByRole("heading", { name: "Чокурдах" }).waitFor();
@@ -279,9 +280,8 @@ async function winter(page, chromium, errors) {
   assert.equal(repeated.id, first.id);
   assert.equal(repeated.known_at, first.known_at);
   await named(page, "К обзору исполнения").click();
-  const picker = page.getByRole("region", { name: "Исполнение партии" }).getByRole("combobox");
   await verifyWinterOverview(page, "lot-01", first.known_at);
-  await picker.selectOption("lot-02");
+  await chooseLot(page, "lot-02");
   await verifyWinterOverview(page, "lot-02", first.known_at);
   await page.reload();
   await verifyWinterOverview(page, "lot-02", first.known_at);
@@ -290,9 +290,9 @@ async function winter(page, chromium, errors) {
   await historyDialog.waitFor();
   assert.equal(await historyDialog.getByText("Весь манифест").count(), 0);
   await historyDialog.getByText(/По этой партии пока нет актов/).waitFor();
-  await historyDialog.getByRole("combobox", { name: "Партия" }).selectOption("lot-01");
+  await chooseLot(page, "lot-01");
   await historyDialog.getByText("Принято получателем").waitFor();
-  await historyDialog.getByRole("combobox", { name: "Партия" }).selectOption("lot-02");
+  await chooseLot(page, "lot-02");
   await verifyLot(page, 0, 4);
   const csvDownload = page.waitForEvent("download");
   await named(page, "Скачать историю CSV").click();
@@ -306,7 +306,7 @@ async function winter(page, chromium, errors) {
   }
   await named(page, "Вернуться на карту").click();
   await verifyWinterOverview(page, "lot-02", first.known_at);
-  await picker.selectOption("lot-01");
+  await chooseLot(page, "lot-01");
   await verifyWinterOverview(page, "lot-01", first.known_at);
   await named(page, "Открыть решение и акты").click();
   await verifyLot(page, 2, 2);
