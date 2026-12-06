@@ -23,6 +23,7 @@ class PathLimits:
     uses: dict[str, ResourceUse]
     latest_start: datetime
     limits: list[EventLegLimit]
+    limiting_depth_index: int | None
     limiting_event: ReachDepthEvent | None
     blocked: bool
 
@@ -149,17 +150,33 @@ def _draft_capacity(
     return min(capacities)
 
 
+def _interval(leg: Leg, start: datetime, end: datetime) -> dict:
+    bounds = {"segment": leg.segment, "start": start, "end": end}
+    if (start, end) != (leg.start, leg.end):
+        bounds.update(leg_start=leg.start, leg_end=leg.end)
+    return bounds
+
+
+def _wind_gaps(wind: list[DepthCondition], leg: Leg):
+    cursor = leg.start
+    for item in sorted(wind, key=lambda row: row.validity.start):
+        if cursor < item.validity.start:
+            yield cursor, item.validity.start
+        cursor = max(cursor, item.validity.end)
+    if cursor < leg.end:
+        yield cursor, leg.end
+
+
 def _environmental_limits(
     leg: Leg, conditions: list[DepthCondition], reports: list[Evidence],
-    required_wind: DepthCondition | None,
+    required_wind: DepthCondition | None, *, original: Leg, legacy_explanations: bool,
 ) -> tuple[list[EventLegLimit], bool]:
     limits = []
     blocked = False
     for item in conditions:
-        common = dict(
-            segment=leg.segment, start=leg.start, end=leg.end,
-            source_ref=item.source_ref, known_at=item.known_at, status=item.status,
-        )
+        bounds = (_interval(leg, leg.start, leg.end) if legacy_explanations else
+                  _interval(original, max(leg.start, item.validity.start), min(leg.end, item.validity.end)))
+        common = dict(**bounds, source_ref=item.source_ref, known_at=item.known_at, status=item.status)
         if item.wind_m_s is not None and item.wind_limit_m_s is not None:
             over_limit = item.wind_m_s > item.wind_limit_m_s
             blocked |= over_limit
@@ -176,12 +193,18 @@ def _environmental_limits(
             ))
     if required_wind is not None:
         wind = [item for item in conditions if item.wind_m_s is not None and item.wind_limit_m_s is not None]
-        if not _covering(wind, leg):
-            limits.append(EventLegLimit(
-                segment=leg.segment, start=leg.start, end=leg.end, limit_kind="wind",
-                source_ref=required_wind.source_ref, known_at=required_wind.known_at, status="unknown",
-                reason="Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
-            ))
+        if legacy_explanations:
+            if not _covering(wind, leg):
+                limits.append(EventLegLimit(
+                    segment=leg.segment, start=leg.start, end=leg.end, limit_kind="wind",
+                    source_ref=required_wind.source_ref, known_at=required_wind.known_at, status="unknown",
+                    reason="Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                ))
+        else:
+            limits.extend(EventLegLimit(
+                **_interval(original, start, end), limit_kind="wind", status="unknown",
+                reason="Нет прогноза ветра на этот интервал для проверки учебного предела",
+            ) for start, end in _wind_gaps(wind, leg))
     for report in reports:
         messages = ice_conflicts([report], leg)
         limits.extend(EventLegLimit(
@@ -200,6 +223,7 @@ def assess_path(
     *,
     remaining_only: bool = False,
     legacy_full_leg_depth: bool = False,
+    legacy_explanations: bool = False,
 ) -> PathLimits:
     if not legacy_full_leg_depth and scenario is not None and scenario.known_at > data.as_of:
         scenario = None
@@ -213,7 +237,8 @@ def assess_path(
     limits, assessed_legs = [], []
     capacities = [resources[rid].capacity_kg for rid in uses]
     volumes = [fraction(resources[rid].capacity_m3) for rid in uses]
-    limiting_event = None
+    depth_rows: list[tuple[int, ReachDepthEvent | None]] = []
+    legacy_event = None
     required_winds = {
         row.segment: row for row in (scenario.conditions if scenario else [])
         if row.known_at <= data.as_of and row.wind_limit_m_s is not None
@@ -277,7 +302,10 @@ def assess_path(
         if leg.operation == "transport" and leg.mode == "air":
             limits.append(air_admission_limit(leg, trip, data))
             wind = required_winds.get(leg.segment)
-            weather, denied = _environmental_limits(leg, _leg_conditions(scenario, leg, data.as_of), [], wind)
+            weather, denied = _environmental_limits(
+                leg, _leg_conditions(scenario, leg, data.as_of), [], wind,
+                original=original, legacy_explanations=legacy_explanations,
+            )
             if wind is None:
                 weather.append(EventLegLimit(
                     **common, limit_kind="wind", status="unknown",
@@ -297,8 +325,8 @@ def assess_path(
             intervals = _depth_intervals(data, trip, leg, conditions)
         leg_depths = []
         for start, end, event, forecast, depth in intervals:
-            if event and (limiting_event is None or event.known_at > limiting_event.known_at):
-                limiting_event = event
+            if legacy_explanations and event and (legacy_event is None or event.known_at > legacy_event.known_at):
+                legacy_event = event
             leg_depths.append(depth)
             upper_depth = depth if depth is not None or forecast is None else fraction(forecast.depth_cm)
             max_kg = _draft_capacity(trip, leg, resources, upper_depth) if upper_depth is not None else None
@@ -322,17 +350,19 @@ def assess_path(
                 else:
                     reason += (f". Прогноз {forecast.depth_cm:g} см ограничивает допустимую массу "
                                f"величиной {max_kg:g} кг")
-            parent = ({"leg_start": original.start, "leg_end": original.end}
-                      if not legacy_full_leg_depth and (start, end) != (original.start, original.end) else {})
+            depth_rows.append((len(limits), event))
             limits.append(EventLegLimit(
-                segment=leg.segment, start=start, end=end, **parent, limit_kind="depth", max_kg=max_kg,
+                **_interval(leg if legacy_full_leg_depth else original, start, end), limit_kind="depth", max_kg=max_kg,
                 depth_cm=float(depth) if depth is not None else None,
                 required_depth_cm=float(draft), margin_cm=float(margin),
                 spare_cm=float(depth - draft) if depth is not None else None,
                 source_ref=source, known_at=known_at, status=status if depth is not None else "unknown",
                 reason=reason,
             ))
-        environmental, denied = _environmental_limits(leg, conditions, reports, required_winds.get(leg.segment))
+        environmental, denied = _environmental_limits(
+            leg, conditions, reports, required_winds.get(leg.segment),
+            original=original, legacy_explanations=legacy_explanations,
+        )
         if trip.ice_admission and not required_winds.get(leg.segment):
             environmental.append(EventLegLimit(segment=leg.segment, start=leg.start, end=leg.end,
                                                 limit_kind="wind", status="unknown",
@@ -345,10 +375,16 @@ def assess_path(
             "draft_m": float((draft - margin) / 100),
             "depth_m": float(depth / 100) if depth is not None else None,
         }))
+    # Keep the winning interval and its supporting observation together, including ties.
+    depth_index, sounding = min(
+        (row for row in depth_rows if limits[row[0]].max_kg is not None),
+        key=lambda row: limits[row[0]].max_kg, default=(None, None),
+    )
     return PathLimits(
         path=trip.path.model_copy(update={"legs": assessed_legs}), max_kg=min(capacities),
         max_m3=min(volumes), uses=uses, latest_start=latest,
-        limits=limits, limiting_event=limiting_event, blocked=blocked,
+        limits=limits, limiting_depth_index=depth_index, blocked=blocked,
+        limiting_event=legacy_event if legacy_explanations else sounding,
         conditional=any(limit.status == "unknown" for limit in limits) or any(
             leg.window is None for leg in assessed_legs
         ),

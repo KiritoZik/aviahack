@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { Check, ChevronDown, Package } from "lucide-react";
+import { useId, useRef } from "react";
 import type { LotState, Snapshot } from "./contracts";
 import { nodeLabel, stamp, tonnes } from "./presentation";
 
@@ -25,6 +26,8 @@ export function LotExecution({ snapshot, selectedLot, onLot, showManifest = fals
   showManifest?: boolean;
 }) {
   const titleId = useId();
+  const picker = useRef<HTMLDetailsElement>(null);
+  const trigger = useRef<HTMLElement>(null);
   const lots = snapshot.lot_states ?? [];
   const selected = selectedLotState(snapshot, selectedLot);
   if (!selected) return null;
@@ -35,15 +38,45 @@ export function LotExecution({ snapshot, selectedLot, onLot, showManifest = fals
     remaining_kg: sum.remaining_kg + lot.remaining_kg,
   }), { obligation_kg: 0, accepted_kg: 0, remaining_kg: 0 }) : null;
   const cargoLabels = new Map(snapshot.allocation?.rows.map(row => [row.lot, row.cargo_label]));
+  const options = lots.map((lot, index) => ({
+    id: lot.lot_id,
+    name: cargoLabels.get(lot.lot_id) ?? `${snapshot.cargos[lot.cargo] ?? lot.cargo} · партия ${index + 1}`,
+    point: nodeLabel(lot.point, snapshot.points),
+    weight: tonnes(lot.obligation_kg),
+  }));
+  const current = options.find(option => option.id === selected.lot_id)!;
+  function closePicker() {
+    if (picker.current) picker.current.open = false;
+    trigger.current?.focus();
+  }
   return <>
   <section className="panel lot-execution" aria-labelledby={titleId}>
     <div className="lot-execution-head">
       <h2 id={titleId}>Исполнение партии</h2>
-      {lots.length > 1 && <label className="carrier-replan-field">Партия
-        <select value={selected.lot_id} onChange={event => onLot(event.target.value)}>{lots.map((lot, index) => <option value={lot.lot_id} key={lot.lot_id}>
-          {cargoLabels.get(lot.lot_id) ?? `${snapshot.cargos[lot.cargo] ?? lot.cargo} · партия ${index + 1}`} · {nodeLabel(lot.point, snapshot.points)} · {tonnes(lot.obligation_kg)}
-        </option>)}</select>
-      </label>}
+      {lots.length > 1 && <details ref={picker} className="lot-picker" onKeyDown={event => {
+        if (event.key !== "Escape" || !picker.current?.open) return;
+        event.preventDefault();
+        event.stopPropagation();
+        closePicker();
+      }}>
+        <summary ref={trigger} className="choice-control" aria-label={`Партия: ${current.name}, ${current.point}, ${current.weight}`}>
+          <Package size={18} aria-hidden/>
+          <span className="lot-picker-copy"><strong>{current.name}</strong><small>{current.point} · {current.weight}</small></span>
+          <ChevronDown size={16} className="lot-picker-chevron" aria-hidden/>
+        </summary>
+        <ul className="lot-picker-options" aria-label="Партии поставки">
+          {options.map(option => <li key={option.id}>
+            <button type="button" aria-pressed={option.id === current.id} onClick={() => {
+              closePicker();
+              if (option.id !== current.id) onLot(option.id);
+            }}>
+              <span className="lot-picker-copy"><strong>{option.name}</strong><small>{option.point}</small></span>
+              <span className="lot-picker-weight">{option.weight}</span>
+              {option.id === current.id && <Check size={16} className="lot-picker-check" aria-hidden/>}
+            </button>
+          </li>)}
+        </ul>
+      </details>}
     </div>
     <Balance values={selected}/>
     {Object.keys(selected.locations_kg).length > 0 && <details className="carrier-replan-disclosure">

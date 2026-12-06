@@ -184,6 +184,15 @@
 .carrier-replan-reasons { margin: 6px 0 0; padding-left: 17px; color: var(--muted); font-size: 12px; }
 .carrier-replan-reasons li + li { margin-top: 3px; }
 .carrier-replan-limit { margin-top: 9px; padding: 8px 10px; border-radius: 5px; background: var(--replan-background); }
+.carrier-replan-basis {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--replan-accent);
+  background: white;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.carrier-replan-basis p { margin: 3px 0; font-size: 12px; color: var(--muted); }
 .carrier-replan-block { display: grid; gap: 9px; }
 .carrier-replan-block + .carrier-replan-block { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--replan-line); }
 .carrier-replan-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 8px 10px; margin: 0; padding: 0; border: 0; min-width: 0; }

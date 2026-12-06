@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { SourceLink } from "./Forecast";
 import { number, shortDate, tonnes } from "./presentation";
 import depthThresholdReport from "./water-depth-threshold.json";
+import depthCheck from "./yana-depth-check.json";
 
 interface QualityHorizon {
   lead_days: number;
@@ -69,6 +70,66 @@ function QualityTable({ series }: { series: QualitySeries }) {
   </div>;
 }
 
+const comparisonNumber = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function WarningMatrix({ data }: { data: typeof depthCheck.archive | typeof depthCheck.synthetic }) {
+  return <>
+    <div className="table-wrap" role="region" aria-label="Предупреждение и последующий промер" tabIndex={0}>
+      <table>
+        <thead><tr>
+          <th scope="col">Осторожная оценка</th>
+          <th scope="col">Промер ниже {depthCheck.threshold_cm} см</th>
+          <th scope="col">Промер от {depthCheck.threshold_cm} см</th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">Предупредили</th><td>{data.tp}</td><td>{data.fp}</td></tr>
+          <tr><th scope="row">Не предупредили</th><td>{data.fn}</td><td>{data.tn}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Распознано мелководий <strong>{data.tp} из {data.hazards}</strong>.
+      Пропущено {data.fn}, лишних ограничений {data.fp}. Верных решений {data.correct} из {data.n}.</p>
+  </>;
+}
+
+function YanaDepthComparison() {
+  const { archive, synthetic } = depthCheck;
+  return <details className="detail">
+    <summary>Проверка формулы глубины · архив и синтетика</summary>
+    <p>Яна, № 1399. Горизонт +{depthCheck.lead_days_from_origin} суток от местной даты промера.
+      К глубине прибавляем долю изменения уровня поста за три дня. Вес выбираем по уже опубликованным фактам.
+      Для предупреждения вычитаем поправку на прошлые завышения. При нехватке данных оценка неизвестна.</p>
+    <section aria-label="Архив РЕЧ-22 · сентябрь">
+      <h3>Архив РЕЧ-22 · сентябрь</h3>
+      <p>Выпуски {dates(archive.issue_dates_utc[0], archive.issue_dates_utc[1])} UTC.
+        Промеры {dates(archive.target_dates[0], archive.target_dates[1])} по местному календарю.</p>
+      <p>MAE инерции — {comparisonNumber.format(archive.baseline_mae_cm)} см,
+        при весе 0,5 — {comparisonNumber.format(archive.fixed_trend_mae_cm)} см,
+        у рабочей формулы — <strong>{comparisonNumber.format(archive.central_mae_cm)} см</strong>.
+        Выигрыш к инерции — {number.format(archive.gain_cm)} см ({comparisonNumber.format(archive.gain_pct)}%).
+        В сентябре точнее оказался постоянный вес.</p>
+      <WarningMatrix data={archive}/>
+      <p>У инерции пропусков {archive.baseline_fn}, лишних ограничений {archive.baseline_fp}.
+        Всего за сезон {archive.season_n} пар, из них {archive.season_unknown} без осторожной оценки.
+        До 1 сентября факт был известен для {archive.early} ранней пары. Ещё {archive.crossing} пары пересекают границу.
+        Результат одного сезона не даёт вероятности успеха рейса.</p>
+    </section>
+    <section aria-label="Синтетический стресс-тест">
+      <h3>Синтетический стресс-тест</h3>
+      <p>Четыре ряда по {synthetic.days_per_series} дней моделируют стабильную глубину, плавный и внезапный спад,
+        пропуски промеров. Выпуски {dates(synthetic.issue_dates_utc[0], synthetic.issue_dates_utc[1])} UTC.
+        Проверено <strong>{synthetic.n} из {synthetic.planned_pairs}</strong> пар.
+        Для {synthetic.excluded} пар нет исходного или целевого промера.
+        MAE рабочей формулы — {comparisonNumber.format(synthetic.central_mae_cm)} см,
+        инерции — {comparisonNumber.format(synthetic.baseline_mae_cm)} см.</p>
+      <WarningMatrix data={synthetic}/>
+      <p>На даты трёх пропущенных предупреждений ({synthetic.missed_origins.map(shortDate).join(", ")}) глубина ещё не падала.
+        В сценарии она резко снизилась со 193 до 154 см, а гидропост отреагировал на сутки позже.
+        Частоту таких событий на реке этот опыт не измеряет.</p>
+    </section>
+  </details>;
+}
+
 function score({ numerator, denominator }: { numerator: number; denominator: number }) {
   return denominator ? `${numerator} из ${denominator}` : "Недостаточно данных (0 из 0)";
 }
@@ -81,7 +142,7 @@ function DepthThresholdPanel({ series, lowerMethod }: { series: QualitySeries; l
     <h3>Допуск по глубине · Яна, участок № 1399</h3>
     <p>{threshold.path_label}, загрузка {tonnes(threshold.load_kg)}. Порог {number.format(threshold.required_cm)} см включает
       осадку {number.format(threshold.draft_cm)} см и запас под килем {number.format(threshold.margin_cm)} см.</p>
-    {summary ? <p>Прогноз на {summary.lead_days} сут. по {summary.checked} парам. Ложный допуск у осторожного прогноза
+    {summary ? <p>За весь архив на {summary.lead_days} сут. проверено {summary.checked} пар. Ложный допуск у осторожного прогноза
       — <strong>{score(summary.adjusted.false_clearance)}</strong>, у инерции — {score(summary.persistence.false_clearance)}.
       Ложное ограничение — <strong>{score(summary.adjusted.false_restriction)}</strong> и {score(summary.persistence.false_restriction)} соответственно.</p>
       : <p>Недостаточно данных для сравнения по порогу.</p>}
@@ -163,7 +224,10 @@ function QualityPanel({ preferred }: { preferred: string }) {
         <option value={item.id} key={item.id}>{item.label}</option>)}</select>
     </label>
     <QualityTable series={series}/>
-    {series.id === "yana-depth" && <DepthThresholdPanel series={series} lowerMethod={report.lower_method}/>}
+    {series.id === "yana-depth" && <>
+      <YanaDepthComparison/>
+      <DepthThresholdPanel series={series} lowerMethod={report.lower_method}/>
+    </>}
     <details className="detail">
       <summary>Методика и источник</summary>
       <p><strong>{report.method_version}</strong> · {report.method}</p>

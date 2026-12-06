@@ -321,6 +321,12 @@ class OperatingForecastTests(unittest.TestCase):
         )
         self.assertEqual((current.level_cm, current.depth_cm), (463, 160))
         current.level_cm = 300  # Controlled change to the stage predictor only.
+        # The shared trip is on 23 September (+2 from the local sounding).
+        # The separate +3 archive score must not be substituted for this date.
+        from forecast.river import forecast
+        day = date(2026, 9, 23)
+        estimates = [forecast(b.hydro[0], cutoff).depths[day] for b in (self.yana, altered)]
+        self.assertEqual([(p.value, p.lower) for p in estimates], [(155.2, 135.2), (128, 108)])
         _, original = input_pair(self.yana, cutoff, None, [])
         _, changed = input_pair(altered, cutoff, None, [])
         compared_fields = {"revision", "scenarios"}
@@ -336,10 +342,16 @@ class OperatingForecastTests(unittest.TestCase):
         )
         before, after = (solve_event_replan(data) for data in (original, changed))
         self.assertEqual((before.plans[0].delivered_kg, after.plans[0].delivered_kg), (9_000, 5_500))
-        self.assertEqual(
-            [(move.path_id, move.kg) for move in after.plans[0].moves],
-            [("yana-shared-voyage", 5_500)],
-        )
+        for plan, kg in ((before, 9_000), (after, 5_500)):
+            self.assertEqual(
+                [(move.path_id, move.kg) for move in plan.plans[0].moves],
+                [("yana-shared-voyage", kg)],
+            )
+        baseline = next(trip for trip in before.trips if trip.path_id == "yana-shared-voyage")
+        self.assertTrue(any(
+            limit.limit_kind == "depth" and limit.status == "observed" and limit.depth_cm == 135
+            for limit in baseline.leg_limits
+        ))
         shared = next(trip for trip in after.trips if trip.path_id == "yana-shared-voyage")
         self.assertTrue(any(
             limit.limit_kind == "depth" and limit.status == "forecast" and limit.depth_cm == 108

@@ -14,7 +14,7 @@
   "versions": {
     "case": "september-yana-air-v1",
     "rates": "yana-air-a-fast-rates-v1",
-    "algorithm": "carrier-seasonal-v5",
+    "algorithm": "carrier-seasonal-v6",
     "flight_conditions": "air-training-wind-v1"
   },
   "scenario_weather": [

@@ -1,0 +1,270 @@
+{
+  "method": "Retrospective walk-forward replay with forecast.river.forecast and comparison against archived pairs.",
+  "series": "yana-depth",
+  "horizon_from_origin_observation_days": 3,
+  "source_csv": "docs/defense/evidence/water-walk-forward.csv",
+  "source_sha256": "a0bad7d0d7cd18290671c04e9376c1ad1678fce36938e411c9bda2c16d7d45b1",
+  "reference_commit_with_identical_csv": "ea84c65760870f9d28c64728dd9ee816c9a3112c",
+  "replay_verification": {
+    "matching_pairs": 48,
+    "availability_basis": "Часовой пояс карточек РЕЧ-22 не подтверждён. Доступность принята с 00:00 UTC следующих суток. Даты промеров и уровней относятся к местному календарю (UTC+10).",
+    "chronology": "For every release, forecast outputs from the full operational archive equal those from inputs clipped to known_at <= issued_at and the local calendar date at release. Evaluation-only labels stay outside the forecast input, and each scored target was published after its release.",
+    "input_and_forecast_sha256": {
+      "data/synthetic/yana-food-v2.json": "5ac176f12a5401a1fa1c56bb368ea1faaa3b72fb2bf9b17a29271df5c9d0986a",
+      "data/synthetic/yana-food-v2.outcomes.json": "cd0cd4067e6e2ce0088592251d22430f799878834941e84623189e405bde6d75",
+      "packages/forecast/river.py": "ebcb216fd049202f283b096e36e2fba2ad858c480f029aa0002ebb02e0080cee"
+    }
+  },
+  "cutoff_utc": "2026-09-01T00:00:00+00:00",
+  "positive_class": "observed daily depth_cm < 175; equality counts as sufficient",
+  "threshold_source": "apps/web/src/water-depth-threshold.json: scenario draft 165 cm + reserve 10 cm",
+  "early_only_outcomes_known_strictly_before_cutoff": {
+    "n": 21,
+    "origin_local": [
+      "2026-06-13",
+      "2026-08-26"
+    ],
+    "issued_utc": [
+      "2026-06-14 00:00:00+00:00",
+      "2026-08-27 00:00:00+00:00"
+    ],
+    "target_local": [
+      "2026-06-16",
+      "2026-08-29"
+    ],
+    "target_known_utc": [
+      "2026-06-17 00:00:00+00:00",
+      "2026-08-30 00:00:00+00:00"
+    ]
+  },
+  "excluded_at_boundary_from_split": {
+    "n": 2,
+    "origin_local": [
+      "2026-08-28",
+      "2026-08-29"
+    ],
+    "issued_utc": [
+      "2026-08-29 00:00:00+00:00",
+      "2026-08-30 00:00:00+00:00"
+    ],
+    "target_local": [
+      "2026-08-31",
+      "2026-09-01"
+    ],
+    "target_known_utc": [
+      "2026-09-01 00:00:00+00:00",
+      "2026-09-02 00:00:00+00:00"
+    ]
+  },
+  "late_forecasts_issued_on_or_after_cutoff": {
+    "n": 25,
+    "origin_local": [
+      "2026-08-31",
+      "2026-09-24"
+    ],
+    "issued_utc": [
+      "2026-09-01 00:00:00+00:00",
+      "2026-09-25 00:00:00+00:00"
+    ],
+    "target_local": [
+      "2026-09-03",
+      "2026-09-27"
+    ],
+    "target_known_utc": [
+      "2026-09-04 00:00:00+00:00",
+      "2026-09-28 00:00:00+00:00"
+    ]
+  },
+  "late_period": {
+    "n_point_forecast": 25,
+    "point_forecast": {
+      "persistence_cm": {
+        "MAE_cm": 30.8,
+        "RMSE_cm": 34.058773,
+        "MAE_gain_cm_vs_persistence": 0.0,
+        "MAE_gain_pct_vs_persistence": 0.0
+      },
+      "fixed_trend_cm": {
+        "MAE_cm": 21.66,
+        "RMSE_cm": 29.284638,
+        "MAE_gain_cm_vs_persistence": 9.14,
+        "MAE_gain_pct_vs_persistence": 29.675325
+      },
+      "model_cm": {
+        "MAE_cm": 28.548,
+        "RMSE_cm": 32.268071,
+        "MAE_gain_cm_vs_persistence": 2.252,
+        "MAE_gain_pct_vs_persistence": 7.311688
+      }
+    },
+    "n_with_cautious_depth": 25,
+    "n_cautious_unavailable": 0,
+    "danger_matrices_on_shared_pairs": {
+      "persistence_cm": {
+        "TP": 5,
+        "FP": 1,
+        "TN": 15,
+        "FN": 4,
+        "actual_hazards": 9,
+        "predicted_hazards": 6,
+        "clearances": 19,
+        "n": 25,
+        "precision": 0.833333,
+        "recall": 0.555556,
+        "accuracy": 0.8,
+        "false_clearance_among_clearances": 0.210526
+      },
+      "fixed_trend_cm": {
+        "TP": 9,
+        "FP": 5,
+        "TN": 11,
+        "FN": 0,
+        "actual_hazards": 9,
+        "predicted_hazards": 14,
+        "clearances": 11,
+        "n": 25,
+        "precision": 0.642857,
+        "recall": 1.0,
+        "accuracy": 0.8,
+        "false_clearance_among_clearances": 0.0
+      },
+      "model_cm": {
+        "TP": 7,
+        "FP": 1,
+        "TN": 15,
+        "FN": 2,
+        "actual_hazards": 9,
+        "predicted_hazards": 8,
+        "clearances": 17,
+        "n": 25,
+        "precision": 0.875,
+        "recall": 0.777778,
+        "accuracy": 0.88,
+        "false_clearance_among_clearances": 0.117647
+      },
+      "lower_cm": {
+        "TP": 9,
+        "FP": 5,
+        "TN": 11,
+        "FN": 0,
+        "actual_hazards": 9,
+        "predicted_hazards": 14,
+        "clearances": 11,
+        "n": 25,
+        "precision": 0.642857,
+        "recall": 1.0,
+        "accuracy": 0.8,
+        "false_clearance_among_clearances": 0.0
+      }
+    }
+  },
+  "season_reference_all_pairs": {
+    "n_point_forecast": 48,
+    "point_forecast": {
+      "persistence_cm": {
+        "MAE_cm": 28.4375,
+        "RMSE_cm": 34.285869,
+        "MAE_gain_cm_vs_persistence": 0.0,
+        "MAE_gain_pct_vs_persistence": 0.0
+      },
+      "fixed_trend_cm": {
+        "MAE_cm": 29.229167,
+        "RMSE_cm": 38.181584,
+        "MAE_gain_cm_vs_persistence": -0.791667,
+        "MAE_gain_pct_vs_persistence": -2.783883
+      },
+      "model_cm": {
+        "MAE_cm": 27.264583,
+        "RMSE_cm": 33.371554,
+        "MAE_gain_cm_vs_persistence": 1.172917,
+        "MAE_gain_pct_vs_persistence": 4.124542
+      }
+    },
+    "n_with_cautious_depth": 40,
+    "n_cautious_unavailable": 8,
+    "danger_matrices_on_shared_pairs": {
+      "persistence_cm": {
+        "TP": 5,
+        "FP": 1,
+        "TN": 30,
+        "FN": 4,
+        "actual_hazards": 9,
+        "predicted_hazards": 6,
+        "clearances": 34,
+        "n": 40,
+        "precision": 0.833333,
+        "recall": 0.555556,
+        "accuracy": 0.875,
+        "false_clearance_among_clearances": 0.117647
+      },
+      "fixed_trend_cm": {
+        "TP": 9,
+        "FP": 5,
+        "TN": 26,
+        "FN": 0,
+        "actual_hazards": 9,
+        "predicted_hazards": 14,
+        "clearances": 26,
+        "n": 40,
+        "precision": 0.642857,
+        "recall": 1.0,
+        "accuracy": 0.875,
+        "false_clearance_among_clearances": 0.0
+      },
+      "model_cm": {
+        "TP": 7,
+        "FP": 1,
+        "TN": 30,
+        "FN": 2,
+        "actual_hazards": 9,
+        "predicted_hazards": 8,
+        "clearances": 32,
+        "n": 40,
+        "precision": 0.875,
+        "recall": 0.777778,
+        "accuracy": 0.925,
+        "false_clearance_among_clearances": 0.0625
+      },
+      "lower_cm": {
+        "TP": 9,
+        "FP": 5,
+        "TN": 26,
+        "FN": 0,
+        "actual_hazards": 9,
+        "predicted_hazards": 14,
+        "clearances": 26,
+        "n": 40,
+        "precision": 0.642857,
+        "recall": 1.0,
+        "accuracy": 0.875,
+        "false_clearance_among_clearances": 0.0
+      }
+    }
+  },
+  "season_dates": {
+    "n": 48,
+    "origin_local": [
+      "2026-06-13",
+      "2026-09-24"
+    ],
+    "issued_utc": [
+      "2026-06-14 00:00:00+00:00",
+      "2026-09-25 00:00:00+00:00"
+    ],
+    "target_local": [
+      "2026-06-16",
+      "2026-09-27"
+    ],
+    "target_known_utc": [
+      "2026-06-17 00:00:00+00:00",
+      "2026-09-28 00:00:00+00:00"
+    ]
+  },
+  "limitations": [
+    "The split is a calendar retrospective within a season previously analysed, not a prospective independent season.",
+    "Output pairs are daily point-depth checks at one section. The vessel threshold is a scenario input.",
+    "The archived operational formula adapts as past outcomes arrive, including during September. This is not a frozen-weight holdout.",
+    "Confusion matrices are conditional on availability of every compared estimate; counts of abstentions are reported separately.",
+    "Chronology is checked against the archive's conservative availability timestamps. Exact upstream bulletin release times are unverified."
+  ]
+}

@@ -1,7 +1,9 @@
+import json
 import os
 import unittest
 from contextlib import ExitStack
 from datetime import UTC, date, datetime, timedelta
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -13,6 +15,7 @@ from contracts.decision import Bundle
 from forecast.hydrometeo import HydroArchive, hydrometeo_view
 
 ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / "data/processed/hydrometeo-v1.json"
 EARLY = datetime(2026, 9, 22, tzinfo=UTC)
 REVISION = "a" * 64
 
@@ -27,7 +30,7 @@ class HydrometeoTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.archive = HydroArchive.model_validate_json(
-            (ROOT / "data/processed/hydrometeo-v1.json").read_bytes()
+            ARCHIVE.read_bytes()
         )
 
     def setUp(self):
@@ -111,26 +114,110 @@ class HydrometeoTests(unittest.TestCase):
                 self.yana, REVISION, self.yana.known_at - timedelta(seconds=1), None
             )
 
-    def test_benchmark_uses_approved_discharge_at_held_out_seasons(self):
-        for basin in self.archive.basins.values():
-            discharge = basin.discharge
-            self.assertLess(discharge.train_years[1], discharge.test_years[0])
-            self.assertEqual(
-                [row.horizon_days for row in discharge.benchmark], [3, 7, 14]
-            )
-            self.assertLess(discharge.approved_days, discharge.days)
-            for row in discharge.benchmark:
-                self.assertGreater(row.test_pairs, 0)
-                self.assertTrue(
-                    all(
-                        discharge.test_years[0] <= year <= discharge.test_years[1]
-                        for year in row.test_seasons
-                    )
-                )
-        self.assertEqual(self.archive.coverage.labelled_river_ice_seasons, 0)
+    def test_import_preserves_observations_and_v1_metadata_without_model_results(self):
+        from scripts.import_hydrometeo import BASINS, discharge_summary
+
+        hydro = Path(self.enterContext(TemporaryDirectory()))
+        path = hydro / "originals/arcticgro/Yana_Yubileinaya.csv"
+        path.parent.mkdir(parents=True)
+        path.write_text(
+            "date,station_code,discharge_m3s,flag\n"
+            "2025-01-03,3861,4.5,P\n"
+            "2025-01-01,3861,0,A\n"
+            "2025-01-02,3861,NA,A\n"
+            "2025-01-04,3861,5,X\n",
+            encoding="utf-8",
+        )
+        summary = discharge_summary(hydro, BASINS["yana-food-v2"], {
+            "doi_url": "https://example.com/discharge",
+            "created": "2026-11-04T17:21:49Z",
+        })
+        self.assertEqual(summary["days"], 2)
+        self.assertEqual(summary["approved_days"], 1)
+        self.assertEqual(summary["recent_values"], [
+            {"day": "2025-01-01", "value_m3s": 0.0, "flag": "A"},
+            {"day": "2025-01-03", "value_m3s": 4.5, "flag": "P"},
+        ])
+        self.assertEqual(summary["source"]["source_ref"], "https://example.com/discharge")
+        self.assertEqual(summary["source"]["available_at"], "2026-11-04T17:21:49Z")
+        self.assertEqual(summary["source"]["license"], "CC BY 4.0")
+        self.assertEqual(list(summary.get("train_years", ())), [1978, 1991])
+        self.assertEqual(list(summary.get("test_years", ())), [1992, 1999])
+        self.assertEqual(summary.get("benchmark"), [])
 
 
 class ResearchArchiveIsolationTests(unittest.TestCase):
+    def test_retrospective_api_preserves_v1_schema_and_validates_the_older_digest(self):
+        directory = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(patch.dict(os.environ, {
+            "ARCTICFLOW_SQLITE_PATH": str(directory / "archive.sqlite3"),
+        }))
+        from arcticflow.api import decisions, main
+        from arcticflow.monitoring import carrier_ledger, seed
+
+        archive_content = ARCHIVE.read_bytes()
+        archive = json.loads(archive_content)
+        old_archive = json.loads(archive_content)
+        del old_archive["id"]
+        splits = {
+            "yana-food-v2": ([1978, 1991], [1992, 1999]),
+            "demo-indigirka-coal-v1": ([1993, 2017], [2018, 2021]),
+        }
+        for scenario_id, (training, testing) in splits.items():
+            old_archive["basins"][scenario_id]["discharge"].update({
+                "train_years": training,
+                "test_years": testing,
+                "benchmark": [{
+                    "horizon_days": 3,
+                    "train_pairs": 10,
+                    "test_pairs": 2,
+                    "test_seasons": [testing[0]],
+                    "ridge_mae_m3s": 1.0,
+                    "persistence_mae_m3s": 2.0,
+                    "ridge_rmse_m3s": 1.5,
+                    "persistence_rmse_m3s": 2.5,
+                }],
+            })
+        content = json.dumps(old_archive, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        old_archive["id"] = sha256(content.encode()).hexdigest()
+        old_path = directory / "historical.json"
+        old_path.write_text(json.dumps(old_archive), encoding="utf-8")
+        tampered_path = directory / "tampered.json"
+        tampered_path.write_text(json.dumps(old_archive | {"id": archive["id"]}), encoding="utf-8")
+
+        isolated_engine = create_engine(f"sqlite+pysqlite:///{directory / 'scenario-releases.sqlite3'}")
+        self.addCleanup(isolated_engine.dispose)
+        self.enterContext(patch.object(decisions, "engine", isolated_engine))
+        carrier_ledger.records.metadata.create_all(isolated_engine)
+        seed.load(ROOT / "data/synthetic/catalog.json", isolated_engine)
+        with TestClient(main.app) as client:
+            schemas = self.expect(client.get("/api/openapi.json"))["components"]["schemas"]
+            discharge = schemas["DischargeArchive"]
+            fields = {"train_years", "test_years", "benchmark"}
+            self.assertTrue(fields <= set(discharge["required"]))
+            self.assertEqual(discharge["properties"]["benchmark"]["items"]["$ref"], "#/components/schemas/DischargeMetric")
+            for scenario_id, (training, testing) in splits.items():
+                with self.subTest(scenario=scenario_id):
+                    url = f"/api/v1/scenarios/{scenario_id}/hydrometeo"
+                    params = {"as_of": EARLY.isoformat(), "retrospective": True}
+                    with patch.dict(os.environ, {"ARCTICFLOW_HYDROMETEO_PATH": str(ARCHIVE)}):
+                        current = self.expect(client.get(url, params=params))["research"]
+                    with patch.dict(os.environ, {"ARCTICFLOW_HYDROMETEO_PATH": str(old_path)}):
+                        legacy = self.expect(client.get(url, params=params))["research"]
+                    with patch.dict(os.environ, {"ARCTICFLOW_HYDROMETEO_PATH": str(tampered_path)}):
+                        self.assertEqual(
+                            self.expect(client.get(url, params=params), 503)["detail"],
+                            "hydrometeo_archive_unavailable",
+                        )
+                    self.assertEqual(current["archive_id"], archive["id"])
+                    self.assertEqual(legacy["archive_id"], old_archive["id"])
+                    self.assertEqual(current, legacy | {"archive_id": archive["id"]})
+                    self.assertEqual(archive["basins"][scenario_id]["discharge"]["benchmark"], [])
+                    self.assertEqual(legacy["discharge"]["benchmark"], [])
+                    self.assertEqual(legacy["discharge"]["train_years"], training)
+                    self.assertEqual(legacy["discharge"]["test_years"], testing)
+                    self.assertTrue(legacy["discharge"]["recent_values"])
+
     def test_october_weather_keeps_scenario_provenance_in_live_and_pinned_views(self):
         from arcticflow.api import carrier, decisions, hydrometeo, main
         from arcticflow.monitoring import carrier_ledger, seed
@@ -183,7 +270,7 @@ class ResearchArchiveIsolationTests(unittest.TestCase):
         from arcticflow.monitoring.planning_worker import work_once
 
         with TestClient(main.app) as client:
-            archive = ROOT / "data/processed/hydrometeo-v1.json"
+            archive = ARCHIVE
             missing_archive = directory / archive.name
             scenarios = ("yana-food-v2", "demo-indigirka-coal-v1")
             outputs = []
@@ -255,7 +342,8 @@ class ResearchArchiveIsolationTests(unittest.TestCase):
                                         self.assertTrue(check["reported_inside_window"])
                             research = client.get(url, params=params | {"retrospective": True})
                             if archive_path == archive:
-                                self.assertTrue(self.expect(research)["research"]["discharge"]["benchmark"])
+                                observed = self.expect(research)["research"]["discharge"]
+                                self.assertTrue(observed["recent_values"])
                             else:
                                 self.assertEqual(self.expect(research, 503)["detail"], "hydrometeo_archive_unavailable")
                             results[scenario_id] = (snapshot, run, operating, historical)

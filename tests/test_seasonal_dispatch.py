@@ -43,6 +43,32 @@ class SeasonalDispatchTests(unittest.TestCase):
                 else:
                     self.assertEqual(result.trips[0].status, "conditional")
 
+    def test_winter_food_can_fill_the_remaining_payload_unless_explicitly_indivisible(self):
+        data = puzzle("winter-yana-v1", "2026-12-05T00:00:00Z")
+        for capacity, expected in ((3000, [3000, 0]), (6000, [4000, 2000])):
+            with self.subTest(capacity=capacity):
+                data.fleet[0].capacity_kg = capacity
+                result = solve_event_replan(data)
+                for plan in [result.baseline, *result.plans]:
+                    self.assertEqual([r.delivered_kg for r in plan.rows], expected)
+                    self.assertEqual(plan.remaining_kg, 8000 - capacity)
+                    self.assertEqual(plan.direct_cost_rub, 32000)
+
+        # The same 2 t of free space cannot take half of a sealed 4 t consignment.
+        sealed = data.model_copy(update={"indivisible_lots": ["lot-02"]})
+        plan = solve_event_replan(sealed).plans[0]
+        self.assertEqual([r.delivered_kg for r in plan.rows], [4000, 0])
+        self.assertIn("Деление партии запрещено", plan.rows[1].reasons[0])
+
+    def test_winter_shortfall_is_explained_by_the_road_order(self):
+        result = solve_event_replan(puzzle("winter-yana-v1", "2026-12-02T00:00:00Z"))
+        for plan in [result.baseline, *result.plans]:
+            limit, = plan.moves[0].leg_limits
+            self.assertEqual((limit.gross_limit_kg, limit.empty_mass_kg, limit.max_kg), (10000, 6000, 4000))
+            reasons = " ".join(plan.rows[1].reasons)
+            self.assertIn(limit.reason, reasons)
+            self.assertNotIn("Деление партии запрещено", reasons)
+
     def test_axle_space_approach_and_other_carrier_hold(self):
         base = puzzle("winter-yana-v1", "2026-12-05T00:00:00Z")
         for mutation, expected, status in [

@@ -209,6 +209,8 @@ def hydrometeo_view(
             weather=weather,
             discharge=series.discharge.model_copy(
                 update={
+                    # Preserve the v1 response shape while retiring the old results.
+                    "benchmark": [],
                     "recent_values": [
                         reading
                         for reading in series.discharge.recent_values

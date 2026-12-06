@@ -1420,6 +1420,7 @@
   --map-controls-edge: var(--map-edge);
   --map-dashboard-width: 412px;
   --map-left-panel-width: min(330px, calc(100% - 2 * var(--map-edge)));
+  --map-inspector-width: min(386px, calc(100% - 2 * var(--map-edge)));
   --map-inspector-top: 137px;
   --map-inspector-bottom: 12px;
   position: relative;
@@ -1526,7 +1527,7 @@
   z-index: 3;
   left: var(--map-edge);
   top: var(--map-inspector-top);
-  width: var(--map-left-panel-width);
+  width: var(--map-inspector-width);
   max-height: calc(
     100% - var(--map-inspector-top) - var(--map-inspector-bottom)
   );
@@ -1537,7 +1538,21 @@
 .voyage-map-original .route-panel--canvas .atlas-inspector-frame {
   margin: 0;
   border-radius: 14px;
+  border: 0;
+  padding: 18px 20px;
 }
+.route-panel--canvas .atlas-inspector-frame .atlas-inspector {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  border: 0;
+}
+.route-panel--canvas .atlas-inspector-frame .atlas-inspector h3 { font-size: 16px; }
+.route-panel--canvas .atlas-inspector-frame .atlas-inspector .small-button {
+  text-align: left;
+  white-space: normal;
+}
+.route-panel--canvas .atlas-hydro-details { width: 100%; }
 .route-panel--canvas .atlas-no-map {
   position: absolute;
   inset: 32% 20% auto;
@@ -1795,13 +1810,14 @@
     );
   }
   .dispatch-board[data-shift-extras] .atlas-map-extras {
-    left: calc(var(--map-edge) + var(--map-left-panel-width) + 10px);
+    left: calc(var(--map-edge) + var(--map-inspector-width) + 10px);
   }
 }
 @media (max-width: 830px) {
   .dashboard-shell--map .dispatch-board {
     --map-edge: 10px;
     --map-left-panel-width: min(330px, calc(100% - 72px));
+    --map-inspector-width: min(386px, calc(100% - 62px));
     --map-inspector-bottom: 76px;
   }
   .map-dashboard {
@@ -2435,6 +2451,34 @@
   :is(.atlas-inspector-label, .atlas-inspector h3) {
   padding-inline-end: 30px;
 }
+.voyage-map-block {
+  --atlas-hydro: #087086;
+  --atlas-hydro-active: #074353;
+}
+.atlas-hydro-pin, .atlas-hydro-anchor { fill: var(--atlas-hydro); }
+.atlas-map-hydro:is(:hover, :focus-visible, [aria-pressed="true"]) .atlas-hydro-pin {
+  fill: var(--atlas-hydro-active);
+}
+.atlas-hydro-wave, .atlas-hydro-leader { fill: none; pointer-events: none; }
+.atlas-hydro-wave { stroke: #fff; stroke-width: 1.5; stroke-linecap: round; }
+.atlas-hydro-leader { stroke: var(--atlas-hydro); stroke-width: 1; }
+.atlas-hydro-anchor { pointer-events: none; }
+.atlas-hydro-key {
+  flex: none;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--atlas-hydro);
+  color: #fff;
+}
+.atlas-hydro-details dl { display: grid; gap: 12px; margin: 12px 0; }
+.atlas-hydro-details dt { color: var(--brand-muted); font-size: 13px; }
+.atlas-hydro-details dd { margin: 0; font-variant-numeric: tabular-nums; }
+.atlas-inspector .atlas-hydro-level dd { color: var(--brand-navy); font-size: 30px; font-weight: 720; line-height: 1.25; }
+.atlas-hydro-level dd small { font-size: 16px; }
+.atlas-hydro-change { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.atlas-hydro-change dd { font-weight: 650; }
+.atlas-inspector-frame .atlas-inspector .atlas-hydro-details p { font-size: 12px; }
+
 :where(.dashboard-shell--map) .atlas-inspector-frame .atlas-inspector-label {
   display: block;
 }

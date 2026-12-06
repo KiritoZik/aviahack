@@ -215,7 +215,7 @@ function limitOrigin(leg: CarrierLimit) {
   if (leg.status === "unknown") return evidenceStatus.unknown;
   if (leg.limit_kind === "depth") {
     if (leg.status === "observed") return "Допущение сценария · промер диспетчера";
-    if (leg.status === "forecast") return "Расчёт системы";
+    if (leg.status === "forecast") return "Прогноз глубины · расчёт системы";
   }
   if (leg.limit_kind === "wind" && /noaa|gefs/i.test(leg.source_ref ?? "")) {
     return "Внешний прогноз ветра · предел по допущению сценария";
@@ -259,7 +259,7 @@ export function LegLimits({ limits, loadKg }: { limits: CarrierLimit[]; loadKg?:
       {status && <PassageStatus status={status}/>}
       <p><strong>{leg.segment}</strong> · {limitLabel[leg.limit_kind]} · {limitOrigin(leg)}</p>
       <p>{displayTime(leg.start)} — {displayTime(leg.end)}</p>
-      <p>{leg.reason}{leg.depth_cm != null && ` · глубина ${number.format(leg.depth_cm)} см`}
+      <p><span>{leg.reason}</span>{leg.depth_cm != null && ` · глубина ${number.format(leg.depth_cm)} см`}
         {leg.required_depth_cm != null && ` · требуется ${number.format(leg.required_depth_cm)} см`}
         {leg.spare_cm != null && ` · запас к порогу ${number.format(leg.spare_cm)} см`}
         {leg.known_at && <> · известно с {displayTime(leg.known_at)}</>}</p>
@@ -271,6 +271,47 @@ export function LegLimits({ limits, loadKg }: { limits: CarrierLimit[]; loadKg?:
       {leg.source_ref && <SourceLink source={leg.source_ref}/>}
     </li>;
   })}</ul>;
+}
+
+function TripEvidence({ trip }: { trip: Calculation["trips"][number] }) {
+  const limits = trip.leg_limits ?? [];
+  const depth = trip.limiting_depth_index == null ? undefined : limits[trip.limiting_depth_index];
+  const reference = trip.reference_sounding;
+  const depthLabel = depth?.status === "forecast" ? "Прогноз глубины"
+    : depth?.status === "scenario" ? "Глубина по сценарию" : "Глубина";
+  const weather = limits.filter(row => (row.limit_kind === "wind" || row.limit_kind === "ice")
+    && (row.max_kg === 0 || row.status === "unknown"));
+  const otherReasons = trip.reasons.filter(reason => !limits.some(row => row.reason === reason));
+  return <div className="carrier-replan-limit">
+    <PassageStatus status={trip.status}/>
+    <p><strong>{trip.label}</strong> · {trip.max_kg === null ? "Предел пути по массе неизвестен" : `Предел пути по массе ${tonnes(trip.max_kg)}`}</p>
+    {weather.map((row, index) => <div key={index} className="carrier-replan-basis">
+      <strong>{row.reason}</strong>
+      <p>{limitLabel[row.limit_kind]} · {limitOrigin(row)}</p>
+      <LimitSource row={row}/>
+    </div>)}
+    {depth && <div className="carrier-replan-basis" role="group" aria-label="Ограничение по глубине">
+      <strong>{depth.depth_cm == null ? "Глубина не подтверждена"
+        : `${depthLabel} · ${number.format(depth.depth_cm)} см`}</strong>
+      <LimitSource row={depth}/>
+      {reference && <p>Опорный промер · {number.format(reference.depth_cm)} см · известно с {displayTime(reference.known_at)}
+        {" · "}<SourceLink source={reference.source_ref} label="Источник промера"/></p>}
+    </div>}
+    {otherReasons.length > 0 && <ul className="carrier-replan-reasons">{otherReasons.map(reason => <li key={reason}>{reason}</li>)}</ul>}
+    {!limits.length && trip.event_source_ref && <SourceLink source={trip.event_source_ref} label="Источник промера"/>}
+    {limits.some(limit => limit.limit_kind === "depth") && <p>Требуемая глубина и запас для порожнего судна · 0 т</p>}
+    {limits.length > 0 && <LegLimits limits={limits}/>}
+  </div>;
+}
+
+function LimitSource({ row }: { row: CarrierLimit }) {
+  const forecast = row.limit_kind === "depth" && row.status === "forecast";
+  return <>
+    <p>{row.segment} · {displayTime(row.start)} — {displayTime(row.end)}</p>
+    {row.leg_start && row.leg_end && <p>Весь переход · {displayTime(row.leg_start)} — {displayTime(row.leg_end)}</p>}
+    <p>{row.known_at && <>{forecast ? "Выпуск прогноза доступен с" : "Известно с"} {displayTime(row.known_at)} · </>}
+      {row.source_ref ? <SourceLink source={row.source_ref} label={forecast ? "Источник прогноза" : "Открыть источник"}/> : "Нет подтверждающего источника"}</p>
+  </>;
 }
 
 function Assignments({ plan, points }: { plan: Plan; points?: Record<string, string> }) {
@@ -428,7 +469,7 @@ function Comparison({ scenarioId, result, plan, lot, onLot, onStrategy, canChoos
     </p>}
     <div className="carrier-replan-event">
       <Icon name={seasonal === "winter" ? "route" : "waves"} size={17}/>
-      {event ? <><span>Учебный промер · {event.segment} · <strong>{number.format(event.depth_cm)} см</strong></span><span>Доступно с {displayTime(event.known_at)}</span></>
+      {event ? <><span>Учебный промер для пересчёта · {event.segment} · <strong>{number.format(event.depth_cm)} см</strong></span><span>Доступно с {displayTime(event.known_at)}</span></>
         : <span>Расчёт системы · условия на {displayTime(result.preview.as_of)}</span>}
     </div>
     <div className="carrier-replan-outcomes">
@@ -468,6 +509,7 @@ function Comparison({ scenarioId, result, plan, lot, onLot, onStrategy, canChoos
       </details>
       <details className="carrier-replan-disclosure">
         <summary><Icon name="layers" size={17}/>Источники и ограничения по участкам</summary>
+        {event && <strong>Промер, запустивший пересчёт · {number.format(event.depth_cm)} см</strong>}
         {event && <dl className="carrier-replan-detail">
           <div><dt>Участок</dt><dd>{event.segment}</dd></div>
           {event.validity && <div><dt>Период действия</dt><dd>{displayTime(event.validity.start)} — {displayTime(event.validity.end)}</dd></div>}
@@ -479,13 +521,7 @@ function Comparison({ scenarioId, result, plan, lot, onLot, onStrategy, canChoos
         {trips.some(trip => trip.max_kg !== null) && <p className="carrier-replan-context">
           Предел пути по массе указан до учёта грузового объёма и распределения партий.
         </p>}
-        {trips.map(trip => <div className="carrier-replan-limit" key={trip.path_id}>
-          <PassageStatus status={trip.status}/>
-          <p><strong>{trip.label}</strong> · {trip.max_kg === null ? "Предел пути по массе неизвестен" : `Предел пути по массе ${tonnes(trip.max_kg)}`}</p>
-          <ul className="carrier-replan-reasons">{trip.reasons.map((reason, index) => <li key={`${reason}-${index}`}>{reason}</li>)}</ul>
-          {trip.event_source_ref && <SourceLink source={trip.event_source_ref}/>}
-          {Boolean(trip.leg_limits?.length) && <>{trip.leg_limits?.some(limit => limit.limit_kind === "depth") && <p>Требуемая глубина и запас для порожнего судна · 0 т</p>}<LegLimits limits={trip.leg_limits ?? []}/></>}
-        </div>)}
+        {trips.map(trip => <TripEvidence key={trip.path_id} trip={trip}/>)}
         {after.search && !seasonal && <p className="carrier-replan-context">Перебрано вариантов загрузки: {number.format(after.search.enumerated)}. Шаг {number.format(after.search.loading_unit_kg)} кг.</p>}
       </details>
     </div>

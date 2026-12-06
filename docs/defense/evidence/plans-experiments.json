@@ -1,5 +1,5 @@
 {
-  "calculation_sha256": "e13632d1bc9186d73cccfbbec113f45bafd6863955db987abe746ef26e2a0fde",
+  "calculation_sha256": "cff7f5bf850ec2dd5d5706098857205e9691b2b92fed1b667bb725b0a9696147",
   "calculation_sources_sha256": {
     "apps/api/arcticflow/__init__.py": "24bd8e256e0c3adad941a4bfbbb0bf1813b5b2ba9bc0f36d82534a2811441525",
     "apps/api/arcticflow/api/__init__.py": "a9a3c298ac7e04d2a99c36074aac55684553104bdc1fc1ae2186b9214b5e20c5",
@@ -10,7 +10,7 @@
     "apps/api/arcticflow/monitoring/__init__.py": "b2301f1d25f58ff72cd5c9ef15f1f33cfa692620ad6425553c9a1059b9f05208",
     "apps/api/arcticflow/monitoring/affected.py": "5830e6ef52f818b2ef332ee0db4a355808082ef221e16d6920ef064c841d7c94",
     "apps/api/arcticflow/monitoring/carrier_ledger.py": "8c4c77534ed66498214da7ddef3626592d947659e8b96164afaafc1d8d49f177",
-    "apps/api/arcticflow/monitoring/carrier_replay.py": "a106dcde2a5f489f743e9b593ce085e76b1bf51ee1cad303bd8c1df67857c7c4",
+    "apps/api/arcticflow/monitoring/carrier_replay.py": "0712c383cf7591316814a2821b0645d72bceda91401c49cbaf4a2a406fa8199a",
     "apps/api/arcticflow/monitoring/catalog.py": "89731e7e5990d567d9f4e73ab144868037331683de1be5e82499cafd4a278de3",
     "apps/api/arcticflow/monitoring/commitments.py": "74188b9080a3eceb5ce5aa9dd830f015e102a211f779832f456fb522040d12ca",
     "apps/api/arcticflow/monitoring/diagnostics.py": "d7544ef1e5bcd6fe49583bce0a4726771edb21e05a1fd727b8d6b843c8b6e4d3",
@@ -32,13 +32,13 @@
     "packages/contracts/__init__.py": "8d1d009240ae6f854a6708d761f64b92fd35149291dbed3b39126bad6c5ae643",
     "packages/contracts/contingency.py": "8d5993ddb351597a025080fa4f233fafb010d77f0c57d39605420ebe966a6611",
     "packages/contracts/decision.py": "9f333982e07524dfe507d90995c50f3c7af7a58ff7512794d4e13d8d2c750272",
-    "packages/contracts/event_replan.py": "2ddd23a34498cc633160c13da76e5b15933efe33e8d688c11c0bc509a6cd75ce",
+    "packages/contracts/event_replan.py": "8ce7544a180b8f78db9cce5bee63493a9df08754d04b2d22ec057b2f9986a15f",
     "packages/contracts/pilot.py": "e2eead18534feca0252ee32c92b4900dfab83d9cbf140e9ce9a042214c2315f2",
     "packages/contracts/scenario.py": "e3671e490678d31c1b8ba22fe8ba643456d98a3fee3788898132f38ffee181e3",
     "packages/contracts/seasonal.py": "da4893fb7696f8841784b80a2fd0168af5987c619f322671b5acaf7f7fca04e7",
     "packages/forecast/__init__.py": "180bd3f2f4d04d8cd2edac0ed7445f3d4c31e2971509883d738223f6c69ad18b",
     "packages/forecast/evidence.py": "5444147f74630ad8a4837d1368d4b884794769f63b4873255c256ed62abc6abf",
-    "packages/forecast/hydrometeo.py": "7d577ad20be5148d6a9edbcd865b302ee0d9f8f49787cf0a72090dec9cda46df",
+    "packages/forecast/hydrometeo.py": "6c10ef2847a428053d9e7b19573e6c5075d925e11e291dceed542d70329ebefc",
     "packages/forecast/ice.py": "0b27e0a85ba4f5d0e72af1d0dfabc6b97506f488f3a5c5067c96f3a944a42ece",
     "packages/forecast/operating.py": "7a701d5e044d2c1c53db1dcaa81f1c6f74e97c3c302b382ab0ebb1d84edca8c8",
     "packages/forecast/river.py": "ebcb216fd049202f283b096e36e2fba2ad858c480f029aa0002ebb02e0080cee",
@@ -55,8 +55,8 @@
     "packages/logistics/routing/__init__.py": "9a23e544349490aaaab8b7cc97fa6a689607ea817153abef83e56e688688b1c2",
     "packages/logistics/routing/allocation.py": "733f4db95e271f47da10f91c2e7a182a0b915aa01d272dd09bdcd9aaa22ba423",
     "packages/logistics/routing/combined.py": "ab297119f5deb395b35d44d4467582e5d96f2d2a96316a521611a784fab14437",
-    "packages/logistics/routing/event_constraints.py": "2fe49f84e505b03c465499b04320bb2bbb634cfbb788c2d2054a6b7f436d595a",
-    "packages/logistics/routing/event_replan.py": "32879a6fb3eaf845d2ac7578815028da01f3342748db8fd517bf94c8143d1082",
+    "packages/logistics/routing/event_constraints.py": "1e5fe36b0e08f3539e65125e11c54187b96b1b0657f4000ab3915e1fe267c2cf",
+    "packages/logistics/routing/event_replan.py": "57a6571c6382ee58c45f26ea9591b8b4cb8cce4b76d2558bdf5568f265066b37",
     "packages/logistics/routing/event_replan_fixture.py": "c4994634e7af25a43bae674b6cebcd3255977661b8b12861d24c381cc821638a",
     "packages/logistics/routing/event_replan_v1.py": "8e36849315c508b4ac523351b408c0b6776daf81a59560dd7b7a24aade160219",
     "packages/logistics/routing/paths.py": "c23fb0fb9b3b549959e2b2693bd29e52a002530d650f60258c3139d9026bd5e1",
@@ -231,7 +231,7 @@
   "execution_case": {
     "act": {
       "accepted_kg": 2000,
-      "decision_id": "decision-66df937b37740677769470154f7b7bff10927bd177abdf564586c96cc7f402fc",
+      "decision_id": "decision-76477f1e9ea296a2ce75ba11c5eab5acd11f33a7d4918053b6dfd1ec3fc9af0d",
       "kind": "final",
       "known_at": "2026-09-24T06:10:00Z",
       "lot_id": "yana-food-lot-v1",
@@ -245,17 +245,17 @@
     "after": {
       "accepted_kg": 2000,
       "remaining_kg": 6000,
-      "snapshot_id": "snapshot-839814039087e59b599b0605434ba7c6b6c1fcdd3d68ec6539fc6369714d5bd1"
+      "snapshot_id": "snapshot-079feb7132410929c971a0f5747250b9c242f84a01286c2bcca43bc6a0d3eeb0"
     },
     "as_of": "2026-09-24T06:10:00Z",
     "before": {
       "accepted_kg": 0,
       "remaining_kg": 8000,
-      "snapshot_id": "snapshot-d30817ba86fd019b81bc4d0d94121232ec73ffb36f66379cbb8c0ae18b41df6a"
+      "snapshot_id": "snapshot-95207d32a9e2507774fc3c8848f32c1d9cb019d15eadad6db323203111b8092a"
     },
-    "decision_id": "decision-66df937b37740677769470154f7b7bff10927bd177abdf564586c96cc7f402fc",
-    "initial_snapshot_id": "snapshot-468316d27a2916cbc2e920d6f0b75d85aec1a306de5e17e534e5ae829589c9d8",
-    "planning_run_id": "run-2229a1406abc51d3c1630c1efa7252c22e7dffb6ce7e5c01da6c343aabbde6c3",
+    "decision_id": "decision-76477f1e9ea296a2ce75ba11c5eab5acd11f33a7d4918053b6dfd1ec3fc9af0d",
+    "initial_snapshot_id": "snapshot-e3a88598d5fe9aafe54ebd1240752f55dd3e62908f672c8ce5adc6bd1a01af14",
+    "planning_run_id": "run-9aa10af374446075b3287b0c81508f0e37d10131fffa19498a3c23540b84561d",
     "recorded_cost": {
       "direct_cost_rub": 169000,
       "shortfall_cost_rub": 420000,
@@ -267,7 +267,7 @@
     "01-control-104": {
       "changed_input_paths": [],
       "comparison": null,
-      "input_sha256": "275d3d96b9750d8014a3ebe92709f29122339cc6bea37e9d112a3a97cd589665",
+      "input_sha256": "e2956887cf2b7d6889d61791447cc21c2de8f96c393656057f4459329b6a72b4",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -564,8 +564,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -581,6 +583,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -589,7 +593,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -794,8 +798,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -811,6 +817,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -819,7 +827,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -1024,8 +1032,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -1041,6 +1051,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -1049,7 +1061,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -1135,7 +1147,7 @@
             "total_cost_rub": 589000
           }
         ],
-        "revision": "860d84a14303f57bfa932712b9d1f2fb03bcf7c3c8a1e94c1b6429ca93d2322a",
+        "revision": "2c1461645dd38805e71fb3400e308fb56abc10d772b34c72b4be1148837af0cf",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
@@ -1257,8 +1269,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -1274,6 +1288,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -1282,7 +1298,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -1487,8 +1503,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -1504,6 +1522,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -1512,7 +1532,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -1717,8 +1737,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -1734,6 +1756,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -1742,7 +1766,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -1877,6 +1901,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 4000,
             "path_id": "yana-shared-voyage",
             "reasons": [
@@ -1911,8 +1936,10 @@
               },
               {
                 "depth_cm": null,
-                "end": "2026-09-24T06:00:00Z",
+                "end": "2026-09-23T18:00:00Z",
                 "known_at": "2026-09-21T22:02:25Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -1928,6 +1955,8 @@
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
                 "known_at": "2026-09-21T22:12:51Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -1936,10 +1965,11 @@
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                 "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                 "spare_cm": null,
-                "start": "2026-09-23T16:00:00Z",
+                "start": "2026-09-23T18:00:00Z",
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 4500,
             "path_id": "yana-reserve",
             "reasons": [
@@ -1959,7 +1989,7 @@
         "/events/1/depth_cm"
       ],
       "comparison": "01-control-104",
-      "input_sha256": "816a32be3755811f11438431af6f329b472b09d16a645bf10b63f950a138cc6b",
+      "input_sha256": "e3ef40a2fbd857a629d8cc50022ea830d4a0b3117500148b9c5a93d357edfb48",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -2117,8 +2147,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -2134,6 +2166,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -2142,7 +2176,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -2281,8 +2315,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -2298,6 +2334,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -2306,7 +2344,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -2445,8 +2483,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -2462,6 +2502,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -2470,7 +2512,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -2559,7 +2601,7 @@
             "total_cost_rub": 2555000
           }
         ],
-        "revision": "0264b386b86657672fd116d9be3c81502c60a344ab0387bc04ebde334871a781",
+        "revision": "caf9b12ad3ad92763a4a07848e85096ffe3f36032eeabfdaae3d106105b85c11",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
@@ -2612,8 +2654,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -2629,6 +2673,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -2637,7 +2683,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -2776,8 +2822,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -2793,6 +2841,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -2801,7 +2851,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -2940,8 +2990,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -2957,6 +3009,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -2965,7 +3019,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -3103,6 +3157,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "yana-shared-voyage",
             "reasons": [
@@ -3137,8 +3192,10 @@
               },
               {
                 "depth_cm": null,
-                "end": "2026-09-24T06:00:00Z",
+                "end": "2026-09-23T18:00:00Z",
                 "known_at": "2026-09-21T22:02:25Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -3154,6 +3211,8 @@
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
                 "known_at": "2026-09-21T22:12:51Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -3162,10 +3221,11 @@
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                 "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                 "spare_cm": null,
-                "start": "2026-09-23T16:00:00Z",
+                "start": "2026-09-23T18:00:00Z",
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 1000,
             "path_id": "yana-reserve",
             "reasons": [
@@ -3183,7 +3243,7 @@
     "03a-weather-previous-issue": {
       "changed_input_paths": [],
       "comparison": null,
-      "input_sha256": "93a0766fcb07933dec5f56d58921340604b31959595653b440e21d620e46cdf7",
+      "input_sha256": "d3b6f913b4e3ea43480ee2d632c0538affd381acd3762569c7ba3a8a14d2d9e7",
       "result": {
         "as_of": "2026-09-22T05:00:00Z",
         "baseline": {
@@ -3344,8 +3404,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -3361,6 +3423,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -3369,7 +3433,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -3511,8 +3575,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -3528,6 +3594,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -3536,7 +3604,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -3678,8 +3746,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -3695,6 +3765,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -3703,7 +3775,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -3795,7 +3867,7 @@
             "total_cost_rub": 1688000
           }
         ],
-        "revision": "b4e9ef0ecc37fc1700dc7e9f86c23411725b81ecac7ea8fb1c5e73da213ecb5a",
+        "revision": "ead52c26e155249e87ccb011bc87fd24a4b5843e2c1f61b1fd7a13bde87cda45",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
@@ -3848,8 +3920,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -3865,6 +3939,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -3873,7 +3949,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -4015,8 +4091,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -4032,6 +4110,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -4040,7 +4120,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -4182,8 +4262,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -4199,6 +4281,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -4207,7 +4291,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -4348,6 +4432,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "yana-shared-voyage",
             "reasons": [
@@ -4361,8 +4446,8 @@
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
             "depth_cm": 112.8,
-            "event_id": "event-ea5e668278dc61f597ce037ab3bc884101da60a2e523f0cf590d4855ced8ad8d",
-            "event_source_ref": "Учебный исходный промер № 1399. Сценарий «Северный Альянс».",
+            "event_id": null,
+            "event_source_ref": null,
             "label": "Учебное резервное судно · малый трюм",
             "latest_start": "2026-09-23T08:00:00Z",
             "leg_limits": [
@@ -4383,8 +4468,10 @@
               },
               {
                 "depth_cm": null,
-                "end": "2026-09-24T06:00:00Z",
+                "end": "2026-09-23T18:00:00Z",
                 "known_at": "2026-09-21T22:02:25Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -4400,6 +4487,8 @@
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
                 "known_at": "2026-09-21T22:12:51Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -4408,10 +4497,11 @@
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                 "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                 "spare_cm": null,
-                "start": "2026-09-23T16:00:00Z",
+                "start": "2026-09-23T18:00:00Z",
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 5000,
             "path_id": "yana-reserve",
             "reasons": [
@@ -4420,6 +4510,19 @@
               "yana-training-reserve · трюм 8 м³ вмещает 4000 кг",
               "yana-training-reserve · груз несовместим"
             ],
+            "reference_sounding": {
+              "depth_cm": 135.0,
+              "event_id": "event-ea5e668278dc61f597ce037ab3bc884101da60a2e523f0cf590d4855ced8ad8d",
+              "known_at": "2026-09-22T00:00:00Z",
+              "measured_at": "2026-09-21T22:00:00Z",
+              "origin_class": "synthetic",
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "source_ref": "Учебный исходный промер № 1399. Сценарий «Северный Альянс».",
+              "validity": {
+                "end": "2026-09-24T06:00:00Z",
+                "start": "2026-09-21T22:00:00Z"
+              }
+            },
             "source_ref": "Учебная кривая осадки и фиксированная ставка малого резерва.",
             "status": "feasible"
           }
@@ -4549,7 +4652,7 @@
         "/scenarios/2/conditions/17/air_temp_max_c"
       ],
       "comparison": "03a-weather-previous-issue",
-      "input_sha256": "87b784148e6e1ef00a72489e79a5bcb1dee10a6c4b820300527cd5d2236365b7",
+      "input_sha256": "b381543a7ed9026236de432f9841e9f67f77c939e1221bd6b1bedb3254ca00b0",
       "result": {
         "as_of": "2026-09-22T05:00:00Z",
         "baseline": {
@@ -4645,7 +4748,7 @@
           "2": 0
         },
         "plans": [],
-        "revision": "44bd113d8011dc6aaebbbf0cb346aaab7ad26693eb9037289bfe3669d80d5639",
+        "revision": "7a88574ae5ae255d616bcb2d48ab7c65bd38808c4b78506848dc849863428095",
         "same_volume_plans": [],
         "search": {
           "candidate_paths": [
@@ -4696,6 +4799,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "yana-shared-voyage",
             "reasons": [
@@ -4709,8 +4813,8 @@
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
             "depth_cm": 112.8,
-            "event_id": "event-ea5e668278dc61f597ce037ab3bc884101da60a2e523f0cf590d4855ced8ad8d",
-            "event_source_ref": "Учебный исходный промер № 1399. Сценарий «Северный Альянс».",
+            "event_id": null,
+            "event_source_ref": null,
             "label": "Учебное резервное судно · малый трюм",
             "latest_start": "2026-09-23T08:00:00Z",
             "leg_limits": [
@@ -4731,8 +4835,10 @@
               },
               {
                 "depth_cm": null,
-                "end": "2026-09-24T06:00:00Z",
+                "end": "2026-09-24T00:00:00Z",
                 "known_at": "2026-09-22T04:02:38Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": 0,
@@ -4748,6 +4854,8 @@
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
                 "known_at": "2026-09-22T04:11:30Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": 0,
@@ -4756,10 +4864,11 @@
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                 "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260922/00/atmos/pgrb2ap5/gec00.t00z.pgrb2a.0p50.f048",
                 "spare_cm": null,
-                "start": "2026-09-23T16:00:00Z",
+                "start": "2026-09-24T00:00:00Z",
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "yana-reserve",
             "reasons": [
@@ -4768,6 +4877,19 @@
               "yana-training-reserve · трюм 8 м³ вмещает 4000 кг",
               "yana-training-reserve · груз несовместим"
             ],
+            "reference_sounding": {
+              "depth_cm": 135.0,
+              "event_id": "event-ea5e668278dc61f597ce037ab3bc884101da60a2e523f0cf590d4855ced8ad8d",
+              "known_at": "2026-09-22T00:00:00Z",
+              "measured_at": "2026-09-21T22:00:00Z",
+              "origin_class": "synthetic",
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "source_ref": "Учебный исходный промер № 1399. Сценарий «Северный Альянс».",
+              "validity": {
+                "end": "2026-09-24T06:00:00Z",
+                "start": "2026-09-21T22:00:00Z"
+              }
+            },
             "source_ref": "Учебная кривая осадки и фиксированная ставка малого резерва.",
             "status": "excluded"
           }
@@ -4777,7 +4899,7 @@
     "04a-sounding-135": {
       "changed_input_paths": [],
       "comparison": null,
-      "input_sha256": "beeff508e495209769fce7541ed0b3505bcb0107cd813b4df34afffb78d1a860",
+      "input_sha256": "ebdc10cad230513b6f0a2efc28bd5b64046608856a7da9bd36d18355bfb29c15",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -5412,7 +5534,7 @@
             "total_cost_rub": 501000
           }
         ],
-        "revision": "c796dd1021082b0a0d61081aecb6a1ed64c22dcf647b8338fd2ba2e41b148422",
+        "revision": "f5c6f321cabe7217080e01841c13b263a079291a818ad5d3f5165ee8321797ec",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-23T12:00:00Z",
@@ -5914,6 +6036,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 10000,
             "path_id": "yana-shared-voyage",
             "reasons": [
@@ -5926,8 +6049,8 @@
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
             "depth_cm": 112.8,
-            "event_id": "event-92ef11919ed662598fdfe89bd628385d0842d9e267f3837b9eab7e51f26a7a93",
-            "event_source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+            "event_id": null,
+            "event_source_ref": null,
             "label": "Учебное резервное судно · малый трюм",
             "latest_start": "2026-09-23T08:00:00Z",
             "leg_limits": [
@@ -5948,8 +6071,10 @@
               },
               {
                 "depth_cm": null,
-                "end": "2026-09-24T06:00:00Z",
+                "end": "2026-09-23T18:00:00Z",
                 "known_at": "2026-09-21T22:02:25Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -5965,6 +6090,8 @@
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
                 "known_at": "2026-09-21T22:12:51Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -5973,10 +6100,11 @@
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                 "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                 "spare_cm": null,
-                "start": "2026-09-23T16:00:00Z",
+                "start": "2026-09-23T18:00:00Z",
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 5000,
             "path_id": "yana-reserve",
             "reasons": [
@@ -5986,6 +6114,19 @@
               "yana-training-reserve · груз несовместим",
               "Общие рейсы вмещают утверждённые назначения"
             ],
+            "reference_sounding": {
+              "depth_cm": 135.0,
+              "event_id": "event-92ef11919ed662598fdfe89bd628385d0842d9e267f3837b9eab7e51f26a7a93",
+              "known_at": "2026-09-22T03:30:00Z",
+              "measured_at": "2026-09-22T03:00:00Z",
+              "origin_class": "synthetic",
+              "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
+              "source_ref": "Учебный внеочередной промер № 1399. Сценарий «Северный Альянс».",
+              "validity": {
+                "end": "2026-09-24T06:00:00Z",
+                "start": "2026-09-22T03:00:00Z"
+              }
+            },
             "source_ref": "Учебная кривая осадки и фиксированная ставка малого резерва.",
             "status": "standby"
           }
@@ -5997,7 +6138,7 @@
         "/events/1/depth_cm"
       ],
       "comparison": "04a-sounding-135",
-      "input_sha256": "275d3d96b9750d8014a3ebe92709f29122339cc6bea37e9d112a3a97cd589665",
+      "input_sha256": "e2956887cf2b7d6889d61791447cc21c2de8f96c393656057f4459329b6a72b4",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -6294,8 +6435,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -6311,6 +6454,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -6319,7 +6464,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -6524,8 +6669,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -6541,6 +6688,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -6549,7 +6698,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -6754,8 +6903,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -6771,6 +6922,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -6779,7 +6932,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -6865,7 +7018,7 @@
             "total_cost_rub": 589000
           }
         ],
-        "revision": "860d84a14303f57bfa932712b9d1f2fb03bcf7c3c8a1e94c1b6429ca93d2322a",
+        "revision": "2c1461645dd38805e71fb3400e308fb56abc10d772b34c72b4be1148837af0cf",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
@@ -6987,8 +7140,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -7004,6 +7159,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -7012,7 +7169,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -7217,8 +7374,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -7234,6 +7393,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -7242,7 +7403,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -7447,8 +7608,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -7464,6 +7627,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -7472,7 +7637,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -7607,6 +7772,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 4000,
             "path_id": "yana-shared-voyage",
             "reasons": [
@@ -7641,8 +7807,10 @@
               },
               {
                 "depth_cm": null,
-                "end": "2026-09-24T06:00:00Z",
+                "end": "2026-09-23T18:00:00Z",
                 "known_at": "2026-09-21T22:02:25Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -7658,6 +7826,8 @@
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
                 "known_at": "2026-09-21T22:12:51Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -7666,10 +7836,11 @@
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                 "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                 "spare_cm": null,
-                "start": "2026-09-23T16:00:00Z",
+                "start": "2026-09-23T18:00:00Z",
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 4500,
             "path_id": "yana-reserve",
             "reasons": [
@@ -7689,7 +7860,7 @@
         "/fleet/1/bookings"
       ],
       "comparison": "01-control-104",
-      "input_sha256": "7af14a31b6d2882265c2e38c9b9fbfd81c7fed3ac8e28b1757101e25fa0edea2",
+      "input_sha256": "cbeb9f66f4a13aef0342d0227bf1dbb5ceffc4b72dfead53b138257e793a9cd2",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -7850,8 +8021,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -7867,6 +8040,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -7875,7 +8050,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -8017,8 +8192,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -8034,6 +8211,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -8042,7 +8221,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -8184,8 +8363,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -8201,6 +8382,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -8209,7 +8392,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -8301,7 +8484,7 @@
             "total_cost_rub": 1688000
           }
         ],
-        "revision": "e6ea2efd4a85e20381c0945e94d0afca57bd54b302b23bbbd56815dd286f745c",
+        "revision": "66d12fe72076910034f599e41fe7fddba36b1608bd7fc404b86d9bb8d0a082c3",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
@@ -8354,8 +8537,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -8371,6 +8556,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -8379,7 +8566,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -8521,8 +8708,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -8538,6 +8727,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -8546,7 +8737,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -8688,8 +8879,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -8705,6 +8898,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -8713,7 +8908,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -8854,6 +9049,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "yana-shared-voyage",
             "reasons": [
@@ -8889,8 +9085,10 @@
               },
               {
                 "depth_cm": null,
-                "end": "2026-09-24T06:00:00Z",
+                "end": "2026-09-23T18:00:00Z",
                 "known_at": "2026-09-21T22:02:25Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -8906,6 +9104,8 @@
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
                 "known_at": "2026-09-21T22:12:51Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -8914,10 +9114,11 @@
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                 "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                 "spare_cm": null,
-                "start": "2026-09-23T16:00:00Z",
+                "start": "2026-09-23T18:00:00Z",
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 4500,
             "path_id": "yana-reserve",
             "reasons": [
@@ -8937,7 +9138,7 @@
         "/indivisible_lots"
       ],
       "comparison": "01-control-104",
-      "input_sha256": "d7adbcdd81445aefcb820b3fe56a382b5c2e82ba25a5b02a175dee94091bde8e",
+      "input_sha256": "abbdf9da8b2fc847a7963b6fb9a5cf06a648f43c4056e3d1bd5f1fc5fea4e97d",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -9550,7 +9751,7 @@
             "total_cost_rub": 2561000
           }
         ],
-        "revision": "decaefdc37885df198a621c2c2253abaeb2ee4e9120c9eb011144c8e2000baf9",
+        "revision": "a4eed578799de5c3132edf521246ff55b613e4cd77c629097b6146f69e5e7653",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-23T12:00:00Z",
@@ -10034,6 +10235,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 4000,
             "path_id": "yana-shared-voyage",
             "reasons": [
@@ -10069,8 +10271,10 @@
               },
               {
                 "depth_cm": null,
-                "end": "2026-09-24T06:00:00Z",
+                "end": "2026-09-23T18:00:00Z",
                 "known_at": "2026-09-21T22:02:25Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -10086,6 +10290,8 @@
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
                 "known_at": "2026-09-21T22:12:51Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -10094,10 +10300,11 @@
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                 "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                 "spare_cm": null,
-                "start": "2026-09-23T16:00:00Z",
+                "start": "2026-09-23T18:00:00Z",
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "yana-reserve",
             "reasons": [
@@ -10118,7 +10325,7 @@
         "/events"
       ],
       "comparison": "01-control-104",
-      "input_sha256": "72a2cdc27e2c50d242d33d799ced29b5396113626888836bf202d01bc9a05160",
+      "input_sha256": "ca2f664d66fb9eab4a9b48f026bf7aa03ec6c6860aaf020109af4c71acd5d717",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -10214,7 +10421,7 @@
         "effects": [],
         "hard_floor_kg": null,
         "plans": [],
-        "revision": "9278ccc820ff8ccaa67d63705e829bebc46a890fe51d3f71938fd0f5b7b42356",
+        "revision": "37e5e32daa87b73a6f3e6915781544224f27ea7825025d870d39287248a61c19",
         "same_volume_plans": [],
         "search": {
           "candidate_paths": [
@@ -10265,6 +10472,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": null,
             "path_id": "yana-shared-voyage",
             "reasons": [
@@ -10300,8 +10508,10 @@
               },
               {
                 "depth_cm": null,
-                "end": "2026-09-24T06:00:00Z",
+                "end": "2026-09-23T18:00:00Z",
                 "known_at": "2026-09-21T22:02:25Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -10317,6 +10527,8 @@
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
                 "known_at": "2026-09-21T22:12:51Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -10325,10 +10537,11 @@
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                 "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                 "spare_cm": null,
-                "start": "2026-09-23T16:00:00Z",
+                "start": "2026-09-23T18:00:00Z",
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": null,
             "path_id": "yana-reserve",
             "reasons": [
@@ -10349,7 +10562,7 @@
         "/manifest/demands/0/shipment/priority"
       ],
       "comparison": "01-control-104",
-      "input_sha256": "8ca0940bba19ca6a3c503c50ca9c39b31793b3a2f29be30b195ce4b7e81cb67b",
+      "input_sha256": "c263cb8588fc35928058cc1e538e22fe20b908a226261a56dfc1fd6c012a8903",
       "result": {
         "as_of": "2026-09-22T03:30:00Z",
         "baseline": {
@@ -10645,8 +10858,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -10662,6 +10877,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -10670,7 +10887,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -11018,8 +11235,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -11035,6 +11254,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -11043,7 +11264,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -11128,7 +11349,7 @@
             "total_cost_rub": 309000
           }
         ],
-        "revision": "14f3e0a63d61e593cb411e79fdea3c67038d03095e0f87e4b9f562d8152e0a7c",
+        "revision": "24a0e873815e621f78fae820f3178efd6c25eceaaa64a25c62bc72dce9578465",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-24T06:00:00Z",
@@ -11250,8 +11471,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -11267,6 +11490,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -11275,7 +11500,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -11479,8 +11704,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -11496,6 +11723,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -11504,7 +11733,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -11708,8 +11937,10 @@
                   },
                   {
                     "depth_cm": null,
-                    "end": "2026-09-24T06:00:00Z",
+                    "end": "2026-09-23T18:00:00Z",
                     "known_at": "2026-09-21T22:02:25Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -11725,6 +11956,8 @@
                     "depth_cm": null,
                     "end": "2026-09-24T06:00:00Z",
                     "known_at": "2026-09-21T22:12:51Z",
+                    "leg_end": "2026-09-24T06:00:00Z",
+                    "leg_start": "2026-09-23T16:00:00Z",
                     "limit_kind": "wind",
                     "margin_cm": null,
                     "max_kg": null,
@@ -11733,7 +11966,7 @@
                     "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                     "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                     "spare_cm": null,
-                    "start": "2026-09-23T16:00:00Z",
+                    "start": "2026-09-23T18:00:00Z",
                     "status": "scenario"
                   }
                 ],
@@ -11867,6 +12100,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 4000,
             "path_id": "yana-shared-voyage",
             "reasons": [
@@ -11901,8 +12135,10 @@
               },
               {
                 "depth_cm": null,
-                "end": "2026-09-24T06:00:00Z",
+                "end": "2026-09-23T18:00:00Z",
                 "known_at": "2026-09-21T22:02:25Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -11918,6 +12154,8 @@
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
                 "known_at": "2026-09-21T22:12:51Z",
+                "leg_end": "2026-09-24T06:00:00Z",
+                "leg_start": "2026-09-23T16:00:00Z",
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
@@ -11926,10 +12164,11 @@
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
                 "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260921/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f048",
                 "spare_cm": null,
-                "start": "2026-09-23T16:00:00Z",
+                "start": "2026-09-23T18:00:00Z",
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 4500,
             "path_id": "yana-reserve",
             "reasons": [
@@ -11947,7 +12186,7 @@
     "09a-before-act": {
       "changed_input_paths": [],
       "comparison": null,
-      "input_sha256": "4726d0ce163b607c72a186e094c98223d8a96aefba0b3a5457aedaac667e99e5",
+      "input_sha256": "c8e8987538b7d3cbbe1f99a6fd943669aeb332c119241e4c7b11c6480d98c697",
       "result": {
         "as_of": "2026-09-24T06:10:00Z",
         "baseline": {
@@ -12058,10 +12297,10 @@
               "priority": 2,
               "reasons": [
                 "В утверждённом манифесте 3000 кг; к сроку 0 кг",
-                "Совместный учебный рейс Северный — Усть-Куйга · Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                "Совместный учебный рейс Северный — Усть-Куйга · Нет прогноза ветра на этот интервал для проверки учебного предела",
                 "Совместный учебный рейс Северный — Усть-Куйга · yana-training-shared · занят в интервале подхода или работы",
                 "Совместный учебный рейс Северный — Усть-Куйга · Прошёл срок мобилизации",
-                "Учебное резервное судно · малый трюм · Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                "Учебное резервное судно · малый трюм · Нет прогноза ветра на этот интервал для проверки учебного предела",
                 "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим",
                 "Учебное резервное судно · малый трюм · yana-training-reserve · занят в интервале подхода или работы",
                 "Учебное резервное судно · малый трюм · Прошёл срок мобилизации"
@@ -12076,10 +12315,10 @@
               "priority": 3,
               "reasons": [
                 "В утверждённом манифесте 2000 кг; к сроку 0 кг",
-                "Совместный учебный рейс Северный — Усть-Куйга · Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                "Совместный учебный рейс Северный — Усть-Куйга · Нет прогноза ветра на этот интервал для проверки учебного предела",
                 "Совместный учебный рейс Северный — Усть-Куйга · yana-training-shared · занят в интервале подхода или работы",
                 "Совместный учебный рейс Северный — Усть-Куйга · Прошёл срок мобилизации",
-                "Учебное резервное судно · малый трюм · Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                "Учебное резервное судно · малый трюм · Нет прогноза ветра на этот интервал для проверки учебного предела",
                 "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим",
                 "Учебное резервное судно · малый трюм · yana-training-reserve · занят в интервале подхода или работы",
                 "Учебное резервное судно · малый трюм · Прошёл срок мобилизации"
@@ -12125,7 +12364,7 @@
           "2": 0
         },
         "plans": [],
-        "revision": "b22d86ce7624bd1f04cfcf0c6205955ea692a7357770f45ff4405e6b0f741dcf",
+        "revision": "59c112aec1d8216765529514e8b5af4b9b30bca0ef7d48211ea8e08c8ee778fa",
         "same_volume_plans": [],
         "search": {
           "candidate_paths": [
@@ -12163,24 +12402,25 @@
               {
                 "depth_cm": null,
                 "end": "2026-09-23T12:00:00Z",
-                "known_at": "2026-09-23T22:28:54Z",
+                "known_at": null,
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
-                "reason": "Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                "reason": "Нет прогноза ветра на этот интервал для проверки учебного предела",
                 "required_depth_cm": null,
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+                "source_ref": null,
                 "spare_cm": null,
                 "start": "2026-09-23T00:00:00Z",
                 "status": "unknown"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "yana-shared-voyage",
             "reasons": [
               "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
-              "Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+              "Нет прогноза ветра на этот интервал для проверки учебного предела",
               "yana-training-shared · занят в интервале подхода или работы",
               "Прошёл срок мобилизации"
             ],
@@ -12213,24 +12453,25 @@
               {
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
-                "known_at": "2026-09-23T22:28:54Z",
+                "known_at": null,
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
-                "reason": "Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                "reason": "Нет прогноза ветра на этот интервал для проверки учебного предела",
                 "required_depth_cm": null,
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+                "source_ref": null,
                 "spare_cm": null,
                 "start": "2026-09-23T16:00:00Z",
                 "status": "unknown"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "yana-reserve",
             "reasons": [
               "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4500 кг",
-              "Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+              "Нет прогноза ветра на этот интервал для проверки учебного предела",
               "yana-training-reserve · груз несовместим",
               "yana-training-reserve · занят в интервале подхода или работы",
               "Прошёл срок мобилизации"
@@ -12247,7 +12488,7 @@
         "/locked_moves/0"
       ],
       "comparison": "09a-before-act",
-      "input_sha256": "3418d97349cb517f785211cac2a342821636ab73c2408b76695804a8f579b661",
+      "input_sha256": "0272c1f842e82e12b4fac1688ffa522443c90113b1f14258161c4f99bc980ca8",
       "result": {
         "as_of": "2026-09-24T06:10:00Z",
         "baseline": {
@@ -12359,10 +12600,10 @@
               "priority": 2,
               "reasons": [
                 "В утверждённом манифесте 3000 кг; к сроку 0 кг",
-                "Совместный учебный рейс Северный — Усть-Куйга · Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                "Совместный учебный рейс Северный — Усть-Куйга · Нет прогноза ветра на этот интервал для проверки учебного предела",
                 "Совместный учебный рейс Северный — Усть-Куйга · yana-training-shared · занят в интервале подхода или работы",
                 "Совместный учебный рейс Северный — Усть-Куйга · Прошёл срок мобилизации",
-                "Учебное резервное судно · малый трюм · Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                "Учебное резервное судно · малый трюм · Нет прогноза ветра на этот интервал для проверки учебного предела",
                 "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим",
                 "Учебное резервное судно · малый трюм · yana-training-reserve · занят в интервале подхода или работы",
                 "Учебное резервное судно · малый трюм · Прошёл срок мобилизации"
@@ -12377,10 +12618,10 @@
               "priority": 3,
               "reasons": [
                 "В утверждённом манифесте 2000 кг; к сроку 0 кг",
-                "Совместный учебный рейс Северный — Усть-Куйга · Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                "Совместный учебный рейс Северный — Усть-Куйга · Нет прогноза ветра на этот интервал для проверки учебного предела",
                 "Совместный учебный рейс Северный — Усть-Куйга · yana-training-shared · занят в интервале подхода или работы",
                 "Совместный учебный рейс Северный — Усть-Куйга · Прошёл срок мобилизации",
-                "Учебное резервное судно · малый трюм · Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                "Учебное резервное судно · малый трюм · Нет прогноза ветра на этот интервал для проверки учебного предела",
                 "Учебное резервное судно · малый трюм · yana-training-reserve · груз несовместим",
                 "Учебное резервное судно · малый трюм · yana-training-reserve · занят в интервале подхода или работы",
                 "Учебное резервное судно · малый трюм · Прошёл срок мобилизации"
@@ -12426,7 +12667,7 @@
           "2": 0
         },
         "plans": [],
-        "revision": "cebbadd4d6ec565006b9c83055c2e5ea4788cfabf771b3e054ef39d57d92ec09",
+        "revision": "bd3b905a7ca35daa69cc941a423899370745ada0481df8ba38abb52c94ce1bf2",
         "same_volume_plans": [],
         "search": {
           "candidate_paths": [
@@ -12464,24 +12705,25 @@
               {
                 "depth_cm": null,
                 "end": "2026-09-23T12:00:00Z",
-                "known_at": "2026-09-23T22:28:54Z",
+                "known_at": null,
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
-                "reason": "Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                "reason": "Нет прогноза ветра на этот интервал для проверки учебного предела",
                 "required_depth_cm": null,
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+                "source_ref": null,
                 "spare_cm": null,
                 "start": "2026-09-23T00:00:00Z",
                 "status": "unknown"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "yana-shared-voyage",
             "reasons": [
               "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4000 кг",
-              "Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+              "Нет прогноза ветра на этот интервал для проверки учебного предела",
               "yana-training-shared · занят в интервале подхода или работы",
               "Прошёл срок мобилизации"
             ],
@@ -12514,24 +12756,25 @@
               {
                 "depth_cm": null,
                 "end": "2026-09-24T06:00:00Z",
-                "known_at": "2026-09-23T22:28:54Z",
+                "known_at": null,
                 "limit_kind": "wind",
                 "margin_cm": null,
                 "max_kg": null,
-                "reason": "Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+                "reason": "Нет прогноза ветра на этот интервал для проверки учебного предела",
                 "required_depth_cm": null,
                 "segment": "Яна · Усть-Куйга — Северный (№ 1399, 126 км)",
-                "source_ref": "https://noaa-gefs-pds.s3.amazonaws.com/gefs.20260923/18/atmos/pgrb2ap5/gec00.t18z.pgrb2a.0p50.f120",
+                "source_ref": null,
                 "spare_cm": null,
                 "start": "2026-09-23T16:00:00Z",
                 "status": "unknown"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "yana-reserve",
             "reasons": [
               "Глубина 104 см, запас под килем 10 см, предел массы по осадке 4500 кг",
-              "Для проверки учебного предела нужен прогноз ветра на весь интервал перехода",
+              "Нет прогноза ветра на этот интервал для проверки учебного предела",
               "yana-training-reserve · груз несовместим",
               "yana-training-reserve · занят в интервале подхода или работы",
               "Прошёл срок мобилизации"
@@ -12545,7 +12788,7 @@
     "10a-indigirka-early": {
       "changed_input_paths": [],
       "comparison": null,
-      "input_sha256": "906aab6c1228db5e997ed4d0ef8a29813dd23ef771f5d13006d38000819f0f0c",
+      "input_sha256": "402ea514589dfc1091850fc36f5583378baf707d9c2e8e998ba631fac89ae260",
       "result": {
         "as_of": "2026-09-22T00:00:00Z",
         "baseline": {
@@ -13368,7 +13611,7 @@
             "total_cost_rub": 300000
           }
         ],
-        "revision": "e44a053507c20db33e5f12f210e4c71cb4c52408d90071cc1f7f8f4c040f2950",
+        "revision": "80d57357b8027e068981b6d523c9215a27afb15e6a03ce78d2e469563afb599f",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-26T12:00:00Z",
@@ -14095,6 +14338,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 50000,
             "path_id": "direct",
             "reasons": [
@@ -14157,6 +14401,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "busy",
             "reasons": [
@@ -14222,6 +14467,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 45000,
             "path_id": "compact",
             "reasons": [
@@ -14287,6 +14533,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 45000,
             "path_id": "lighter",
             "reasons": [
@@ -14351,6 +14598,7 @@
                 "status": "unknown"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": null,
             "path_id": "unsurveyed",
             "reasons": [
@@ -15023,7 +15271,7 @@
         "/stock_kg_by_node/demo-coal-lot/chokurdakh"
       ],
       "comparison": "10a-indigirka-early",
-      "input_sha256": "d483762edf883281a89c04815de4de516cb8d051979c2eae618645e563d3416e",
+      "input_sha256": "16e37cd2a1df89143d22fdd9fb23ea544d2ecd0e4ad3f25f7d8d397f9f9d690a",
       "result": {
         "as_of": "2026-09-24T00:00:00Z",
         "baseline": {
@@ -15506,7 +15754,7 @@
             "total_cost_rub": 880000
           }
         ],
-        "revision": "a9cc44f0846523e1805af05bd1f0895793cd78ac5a16672fc0e8c522ce9eb2bd",
+        "revision": "8402c6260cc1488cea6383596fc5ceac03a6a241029d50006e57cdc21ac73530",
         "same_volume_plans": [
           {
             "acceptance_at": "2026-09-26T12:00:00Z",
@@ -15888,6 +16136,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 50000,
             "path_id": "direct",
             "reasons": [
@@ -15950,6 +16199,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "busy",
             "reasons": [
@@ -16016,6 +16266,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "compact",
             "reasons": [
@@ -16082,6 +16333,7 @@
                 "status": "scenario"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "lighter",
             "reasons": [
@@ -16147,6 +16399,7 @@
                 "status": "unknown"
               }
             ],
+            "limiting_depth_index": 0,
             "max_kg": 0,
             "path_id": "unsurveyed",
             "reasons": [
@@ -16166,11 +16419,11 @@
   "source_sha256": {
     "data/fixtures/yana-carrier-104.json": "1712e51a69104b30a3a0c81aa13bf84f8d293335c2f35fd883935faf5c327de2",
     "data/processed/gefs-operating-v1.json": "4b76c5889a8acabdd76aa391d9e805682fe14608ceeb80bac255f1319ff4671d",
-    "data/synthetic/carrier/demo-indigirka-coal-v1.json": "951639217935d010772745d97b3c5697be0a2534c4c5416b591824db6ae712a0",
-    "data/synthetic/carrier/october-indigirka-v1.json": "eb4eca1f2eca31302cb7e0f48aae87d146cab3d4c62deb7831ffae6e90bcd8ad",
-    "data/synthetic/carrier/september-yana-air-v1.json": "e2b87202b2723eb1d95c432c4ceb87752f068c36f3964c2ca7370bc54e813ba3",
-    "data/synthetic/carrier/winter-yana-v1.json": "715df2943ce2b1cc5ccb88e5c17d306982e9c73979e97e1e9ca60d4c5bf7068a",
-    "data/synthetic/carrier/yana-food-v2.json": "290e23c818be2a8c9ea41f6b94d6f147c0edd4d5ef4b55c37113f73fdcc9d754",
+    "data/synthetic/carrier/demo-indigirka-coal-v1.json": "b548b8da1abef6c6620197e316a859d9ad48294e0a0d5e310138ce804c58267b",
+    "data/synthetic/carrier/october-indigirka-v1.json": "5b6919f82d1951a226898318e68541b5e655af3212c4bb6e7040b19818713cac",
+    "data/synthetic/carrier/september-yana-air-v1.json": "52301f306c6b46dc2f1a3a9ea97f6a75dfbdc18c0092bbc5d223a3adcccaa03b",
+    "data/synthetic/carrier/winter-yana-v1.json": "b6fdcee1dca989a5cbaf960fd20555ff9815f717b9569c495fe9420baa448c9d",
+    "data/synthetic/carrier/yana-food-v2.json": "67cc7552ec0203ccfce343b8f16b123e5aa1ccc17106cbde5ffd046fe8cdaffb",
     "data/synthetic/catalog.json": "fc1085b5436c9e0b8416ff9c6dc347eb5b7851335cfe32634eca3699df24d406",
     "data/synthetic/demo-indigirka-coal-v1.json": "efc315bd4fbb3f3eee93a931f56431e0b9931faa4b4cde96cc197a63741bb05c",
     "data/synthetic/demo-indigirka-coal-v1.outcomes.json": "52d36fe552e707c43054e4e9883190fe57c618328f2ab7e02c12451c1fdf108a",

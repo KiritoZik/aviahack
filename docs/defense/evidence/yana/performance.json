@@ -1,0 +1,19 @@
+{
+  "as_of": "2026-09-22T00:00:00+00:00",
+  "n_readings_supplied": 120,
+  "n_readings_available": 117,
+  "daily_depth_values_per_call": 7,
+  "warmups": 5,
+  "replicates": 101,
+  "median_wall_ms": 2.92,
+  "p95_wall_ms": 3.81,
+  "median_process_cpu_ms": 2.89,
+  "peak_total_process_rss_MiB": 35.9,
+  "environment": {
+    "python": "3.12.16",
+    "pydantic": "2.14.3",
+    "os": "Darwin",
+    "architecture": "arm64"
+  },
+  "scope": "Warm prepared function calls; RSS includes interpreter, imports and loaded data. No API, DB or planner."
+}

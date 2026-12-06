@@ -11,7 +11,7 @@ from pydantic import StringConstraints, model_validator
 
 from arcticflow.api.carrier import Actor, database
 from arcticflow.monitoring import carrier_ledger as ledger
-from arcticflow.monitoring.carrier_replay import SEASONAL_ALGORITHM, SnapshotRequest
+from arcticflow.monitoring.carrier_replay import PREVIOUS_SEASONAL_ALGORITHM, SEASONAL_ALGORITHM, SnapshotRequest
 from arcticflow.monitoring.resource_events import STAGE, resource_events_at
 from arcticflow.monitoring.scheduling import freeze, load_source, public_snapshot, queue_run, required_record
 
@@ -79,7 +79,7 @@ def list_resource_events(scenario_id: str, as_of: UTC, actor: Actor, response: R
             snapshot = public_snapshot(record)
             if snapshot.scenario_id != scenario_id or snapshot.as_of != as_of:
                 raise HTTPException(409, "carrier_snapshot_run_mismatch")
-            if snapshot.versions.get("algorithm") != SEASONAL_ALGORITHM:
+            if snapshot.versions.get("algorithm") not in {PREVIOUS_SEASONAL_ALGORITHM, SEASONAL_ALGORITHM}:
                 raise HTTPException(422, "Отказы ресурсов доступны для сезонных манифестов")
             inputs = EventReplanInput.model_validate(record["after_input"])
             pinned = {event.event_id for event in inputs.disruptions}
